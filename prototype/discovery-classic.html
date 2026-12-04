@@ -1,0 +1,452 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Discovery Classic — Prototype</title><style>
+:root{color-scheme:dark;font:16px system-ui;color:#eaf3ff;background:#091426;--cyan:#63ddf5;--line:#314764}*{box-sizing:border-box}body{margin:0}button,input,textarea{font:inherit}button,a{color:inherit}button{cursor:pointer;background:#172b46;border:1px solid #46617e;border-radius:10px;padding:11px 15px}button:hover,button:focus-visible{border-color:var(--cyan)}button:disabled{opacity:.4;cursor:not-allowed}button[aria-pressed=true],.selected{background:#164d59;border-color:#6fe8d9}header{position:sticky;top:0;background:#0a1629;z-index:3;border-bottom:1px solid var(--line);padding:14px 4%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-weight:900;letter-spacing:.1em}.brand small,.kicker{display:block;color:var(--cyan);font-size:.72rem;font-weight:800;letter-spacing:.12em}.stats{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.stats strong{color:#ffe19a}main{max-width:1240px;margin:auto;padding:24px 20px 48px}.notice{color:#adbed4;font-size:.85rem}.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;margin-top:20px}nav{display:grid;gap:8px;align-content:start;position:sticky;top:100px;height:max-content}nav button{text-align:left}.panel{background:#102039;border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:16px}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(1.7rem,3vw,2.5rem);margin-bottom:8px}h2{font-size:1.25rem}p{line-height:1.55;color:#c5d4e7}.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,36%);gap:22px;align-items:center}.hero img,.lens img{width:100%;border-radius:12px;display:block;object-fit:cover;aspect-ratio:16/9}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:#14263e;border:1px solid var(--line);border-radius:12px;padding:16px}.card p{font-size:.9rem}.lens button{width:100%;text-align:left;margin-top:10px}.chip{display:inline-block;border:1px solid #397c83;background:#133b46;border-radius:20px;padding:5px 10px;margin:3px;color:#b9f7ec;font-size:.8rem}.actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}.primary{background:#63ddf5;color:#071b2a;font-weight:800;border-color:#63ddf5}.progress{height:7px;background:#263a53;border-radius:10px;overflow:hidden;margin:12px 0}.progress i{display:block;height:100%;background:#63ddc9}.question{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:12px}.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.options button{text-align:left}textarea,input{width:100%;background:#09182b;color:white;border:1px solid #48617d;border-radius:8px;padding:12px}textarea{min-height:100px}dialog{color:inherit;background:#102039;border:1px solid #527390;border-radius:16px;width:min(840px,94vw);max-height:90vh;overflow:auto;padding:22px}dialog::backdrop{background:#020915cc}video{width:100%;max-height:65vh}.muted{color:#a8bad1;font-size:.8rem}details{margin:12px 0}summary{cursor:pointer;color:var(--cyan)}.error{color:#ffcb91}dt{font-weight:700}dd{margin:5px 0 14px;color:#c5d4e7}@media(max-width:750px){.layout{grid-template-columns:1fr}nav{position:static;display:flex;overflow:auto}nav button{white-space:nowrap}.hero,.grid,.options{grid-template-columns:1fr}.panel{padding:16px}}@media print{body{background:white;color:black}header,nav,.actions,.notice{display:none!important}dialog{position:static;width:100%;max-height:none;border:0;background:white;color:black}dialog p,dialog dd{color:black}dialog button{display:none}main{display:none}}
+</style></head><body><header><div class="brand">LEVEL UP <small>DISCOVERY · CLASSIC</small></div><div class="stats"><strong id="xp"></strong><span id="count"></span><button id="snapshot">Coach Snapshot</button></div></header><main><div class="notice">Standalone design prototype · no sign-in, cloud sync, or live XP. Existing artwork and narration load from Level Up online. Use fictional responses.</div><div class="layout"><nav id="nav"></nav><section id="lesson"></section></div></main><dialog id="modal"></dialog><script>const hotspot=(left,top,width,height)=>({left,top,width,height});const asset=(slide,type)=>"assets/discovery/scenes/"+(type==="image"?"slide":"narration")+"-"+String(slide).padStart(2,"0")+(type==="image"?".webp":".mp4");
+const STRENGTH_OPTIONS = [
+  "I enjoy helping people.",
+  "I stay calm when things get stressful.",
+  "I like solving problems.",
+  "I enjoy building or fixing things.",
+  "I'm creative.",
+  "I'm dependable.",
+  "I enjoy learning new things.",
+  "I work well with others.",
+  "I like being organized.",
+  "I enjoy leading others.",
+  "I'm a good listener.",
+  "I adapt quickly to change.",
+];
+
+const VALUE_OPTIONS = ["Helping Others", "Independence", "Family", "Adventure", "Creativity", "Learning", "Stability", "Respect", "Leadership", "Financial Security"];
+
+const ACTIVITIES = [
+  {
+    id: "strengths",
+    label: "Strengths",
+    prompt: "Discover Your Strengths",
+    intro: "Everyone has strengths—even if they haven't recognized them yet. There are no right or wrong answers.",
+    questions: [
+      { id: "most_like_me", prompt: "Which of these feels most like you?", type: "multi", options: STRENGTH_OPTIONS, max: 3, allowOther: true },
+      { id: "proudest_strength", prompt: "Which strength are you most proud of?", type: "single", options: STRENGTH_OPTIONS, required: true, allowOther: true },
+      { id: "strength_setting", prompt: "Where have you used this strength? Choose all that apply.", type: "multi", required: true, options: ["At school", "At work", "At home", "Playing sports", "Helping family", "Volunteering", "With friends", "In another situation"] },
+      { id: "strength_story", prompt: "Tell us about that moment.", type: "text", required: true, long: true },
+      { id: "growth_skill", prompt: "Which skill would you like to grow even more?", type: "single", required: true, options: ["Communication", "Leadership", "Problem Solving", "Teamwork", "Organization", "Creativity", "Confidence", "Adaptability", "Time Management", "Helping Others", "Technical Skills", "Learning New Things"] },
+    ],
+  },
+  {
+    id: "values",
+    label: "Values",
+    prompt: "Choose What Matters",
+    intro: "Your Guiding Stars can help you recognize the opportunities that fit you best.",
+    questions: [
+      { id: "guiding_stars", prompt: "Choose FIVE Guiding Stars that matter most to you today.", type: "multi", options: VALUE_OPTIONS, min: 5, max: 5 },
+      { id: "brightest_star", prompt: "Which ONE of those Guiding Stars shines the brightest for you today?", type: "single", options: VALUE_OPTIONS },
+      { id: "value_reason", prompt: "Tell me why you chose that one.", type: "text", required: true, long: true },
+    ],
+  },
+  {
+    id: "purpose",
+    label: "Purpose",
+    prompt: "Discover Your Why",
+    intro: "Look for the ideas and motivations that can keep you moving toward the future you want.",
+    questions: [
+      { id: "purpose_statement", prompt: "Which of these statements feels most like you?", type: "single", required: true, options: ["I love helping people succeed.", "I enjoy solving difficult problems.", "I like building or creating things.", "I enjoy teaching or explaining.", "I like bringing people together.", "I enjoy improving how things work.", "I enjoy protecting or serving others.", "I love learning and discovering new ideas.", "Something else completely."] },
+      { id: "common_thread", prompt: "When doing activities that feel most like you, what do those moments have in common?", type: "text", required: true, long: true },
+      { id: "five_years", prompt: "Five years from now, I hope people describe me as someone who…", type: "text", required: true, long: true },
+      { id: "keep_going", prompt: "If life becomes difficult, which statement would help you keep going?", type: "single", required: true, allowOther: true, options: ["My future is worth working for.", "My family is counting on me.", "I want to prove to myself that I can succeed.", "Every small step matters.", "I want opportunities I didn't have before.", "I don't know yet…but I'm ready to find out."] },
+    ],
+  },
+  {
+    id: "support",
+    label: "Support",
+    prompt: "Identify Your Support",
+    intro: "Naming a challenge is a first step toward finding the people and resources that can help.",
+    questions: [
+      { id: "challenges", prompt: "What challenges could make it harder for you to reach your goals over the next 6–12 months?", type: "multi", required: true, options: ["I don't have reliable transportation.", "I need help getting to work or training.", "I need to finish high school or earn my GED.", "I want more education or training.", "Money is a challenge right now.", "I need help paying for work-related expenses.", "Childcare or family responsibilities.", "Caring for someone else.", "Stable housing is a concern.", "Physical health.", "Mental health.", "Recovery.", "Balancing work, school, and family.", "I'm not sure where to start.", "I worry I'm not ready.", "Something else I'd like to discuss with my Career Coach."] },
+      { id: "biggest_difference", prompt: "Which one of these challenges, if solved, would make the biggest difference in helping you move forward?", type: "text", required: true, long: true },
+    ],
+  },
+  {
+    id: "nextQuest",
+    label: "Next Quest",
+    prompt: "Choose Your Next Quest",
+    intro: "Turn what you discovered into one clear next step.",
+    questions: [
+      { id: "goal", prompt: "What is one goal that would move you closer to the future you want to build?", type: "single", required: true, allowOther: true, options: ["Complete a Paid Work Experience", "Earn a credential", "Graduate High School / GED", "Get my driver's license", "Find a job", "Improve my résumé", "Practice interviewing", "Explore careers", "Attend college", "Complete training", "Start an apprenticeship", "Build confidence"] },
+      { id: "goal_reason", prompt: "Why does that goal matter to you?", type: "text", required: true, long: true },
+    ],
+  },
+];
+
+const STAGES = ACTIVITIES.map(({ id, label, prompt }) => ({ id, label, prompt }));
+
+const STRENGTH_LENS = [
+  {
+    id: "build-teach",
+    title: "Problem Solving & Teaching",
+    happening: "A young person is building an electronics project with a child and helping them participate in the process.",
+    evidence: "They are working carefully with small parts, testing how pieces fit, and guiding someone else with patience.",
+    strengths: ["Problem solving", "Teaching", "Patience", "Technical thinking"],
+    careers: "These strengths can show up in technical support, education, repair, manufacturing, and team training.",
+    hotspot: hotspot("0%", "0%", "34.5%", "38.5%"),
+    cropImage: "assets/discovery/strength-lens/build-teach.webp",
+  },
+  {
+    id: "listen-connect",
+    title: "Listening & Communication",
+    happening: "Two young people are having a focused conversation at an outdoor table.",
+    evidence: "They are facing each other, listening closely, and taking turns sharing ideas instead of talking past one another.",
+    strengths: ["Listening", "Communication", "Empathy", "Building trust"],
+    careers: "These strengths matter in customer service, healthcare, leadership, counseling, sales, and almost every team environment.",
+    hotspot: hotspot("34.5%", "0%", "34%", "38.5%"),
+    cropImage: "assets/discovery/strength-lens/listen-connect.webp",
+  },
+  {
+    id: "repair-persist",
+    title: "Troubleshooting & Persistence",
+    happening: "A young person is examining and repairing the moving parts of a bicycle.",
+    evidence: "They are staying with the problem, inspecting details, and making a practical adjustment rather than giving up.",
+    strengths: ["Troubleshooting", "Persistence", "Attention to detail", "Working with your hands"],
+    careers: "These strengths can travel into automotive work, maintenance, construction, manufacturing, utilities, and IT support.",
+    hotspot: hotspot("68.5%", "0%", "31.5%", "38.5%"),
+    cropImage: "assets/discovery/strength-lens/repair-persist.webp",
+  },
+  {
+    id: "create-design",
+    title: "Creativity & Digital Skills",
+    happening: "A young person is using a digital drawing tablet to develop an original visual design.",
+    evidence: "They are combining imagination with a technical tool, making choices, and refining details as the idea develops.",
+    strengths: ["Creativity", "Digital skills", "Visual thinking", "Focus"],
+    careers: "These strengths can appear in design, marketing, media, engineering, architecture, communications, and technology.",
+    hotspot: hotspot("0%", "38.5%", "30.5%", "43.5%"),
+    cropImage: "assets/discovery/strength-lens/create-design.webp",
+  },
+  {
+    id: "solve-together",
+    title: "Teamwork & Technical Thinking",
+    happening: "A group of young people is working together on a wiring or electronics challenge.",
+    evidence: "One person is handling the equipment while the others observe, discuss, and contribute to the solution.",
+    strengths: ["Teamwork", "Technical thinking", "Cooperation", "Shared problem solving"],
+    careers: "These strengths are valuable in skilled trades, IT, engineering, manufacturing, logistics, and project teams.",
+    hotspot: hotspot("30.5%", "38.5%", "26.5%", "43.5%"),
+    cropImage: "assets/discovery/strength-lens/solve-together.webp",
+  },
+  {
+    id: "learn-help",
+    title: "Helping, Learning & Patience",
+    happening: "A young person is preparing food alongside an older adult and learning through a shared task.",
+    evidence: "They are paying attention, contributing to the work, and building connection while learning from someone else.",
+    strengths: ["Helping others", "Learning", "Patience", "Following a process"],
+    careers: "These strengths can show up in healthcare, hospitality, education, food service, community work, and caregiving.",
+    hotspot: hotspot("57%", "38.5%", "25%", "43.5%"),
+    cropImage: "assets/discovery/strength-lens/learn-help.webp",
+  },
+  {
+    id: "show-up",
+    title: "Dependability & Supporting Others",
+    happening: "A young person is carrying groceries and helping with an everyday responsibility.",
+    evidence: "They noticed something that needed to be done, followed through, and made another person's day easier.",
+    strengths: ["Dependability", "Helping others", "Responsibility", "Initiative"],
+    careers: "These strengths are essential in healthcare, customer service, operations, logistics, public service, and leadership.",
+    hotspot: hotspot("82%", "38.5%", "18%", "43.5%"),
+    cropImage: "assets/discovery/strength-lens/show-up.webp",
+  },
+];
+
+const SCENES = [
+  { slide: 1, phase: "strengths", title: "Your Discovery Begins", image: asset(1, "image"), video: asset(1, "video") },
+  { slide: 2, phase: "strengths", title: "Meet Your Guide", image: asset(2, "image"), video: asset(2, "video") },
+  { slide: 3, phase: "strengths", title: "Your Story", image: asset(3, "image"), video: asset(3, "video") },
+  { slide: 4, phase: "strengths", title: "Notice Your Strengths", image: asset(4, "image"), video: asset(4, "video") },
+  {
+    slide: 5,
+    phase: "strengths",
+    title: "Strengths in Action",
+    description: "A collage showing a young person building electronics with a child, listening to a friend, repairing a bicycle, creating digital art, solving a technical problem with peers, preparing food with an older adult, and helping carry groceries.",
+    image: asset(5, "image"),
+    video: asset(5, "video"),
+    resource: {
+      label: "Awaken, Nurture and Empower Your Strengths",
+      href: "https://youtu.be/U_l0p2v4nfg?si=pWw6mUcBFdsB6s8M",
+      hotspot: hotspot("14%", "67%", "20%", "19%"),
+    },
+    nextGraphic: true,
+  },
+  {
+    slide: 6,
+    phase: "strengths",
+    title: "Strengths Reflection",
+    image: asset(6, "image"),
+    video: asset(6, "video"),
+    activity: "strengths",
+    activityHotspot: hotspot("72%", "17%", "12%", "20%"),
+    nextGraphic: true,
+  },
+  { slide: 7, phase: "values", title: "Values Around You", image: asset(7, "image"), video: asset(7, "video") },
+  { slide: 8, phase: "values", title: "What Matters", image: asset(8, "image"), video: asset(8, "video") },
+  {
+    slide: 9,
+    phase: "values",
+    title: "Explore Your Values",
+    image: asset(9, "image"),
+    video: asset(9, "video"),
+    resource: {
+      label: "Values Video",
+      href: "https://youtu.be/aKNUkN3yWTw?si=Nsjgs6lJIWU5ulrS",
+      hotspot: hotspot("27%", "20%", "15%", "26%"),
+    },
+    nextGraphic: true,
+  },
+  {
+    slide: 10,
+    phase: "values",
+    title: "Values Reflection",
+    image: asset(10, "image"),
+    video: asset(10, "video"),
+    activity: "values",
+    activityHotspot: hotspot("32%", "67%", "21%", "18%"),
+    nextGraphic: true,
+  },
+  { slide: 11, phase: "purpose", title: "Purpose Begins", image: asset(11, "image"), video: asset(11, "video") },
+  { slide: 12, phase: "purpose", title: "Your Story and Motivation", image: asset(12, "image"), video: asset(12, "video") },
+  {
+    slide: 13,
+    phase: "purpose",
+    title: "Explore Your Why",
+    image: asset(13, "image"),
+    video: asset(13, "video"),
+    resource: {
+      label: "Find Fulfillment — Find Your Why",
+      href: "https://youtu.be/rvqvLF5UpRk?si=szoChvTy8Xj6mQYM",
+      hotspot: hotspot("39%", "62%", "21%", "22%"),
+    },
+    nextGraphic: true,
+  },
+  {
+    slide: 14,
+    phase: "purpose",
+    title: "Purpose Reflection",
+    image: asset(14, "image"),
+    video: asset(14, "video"),
+    activity: "purpose",
+    activityHotspot: hotspot("1.5%", "50%", "22%", "34%"),
+    nextGraphic: true,
+  },
+  { slide: 15, phase: "support", title: "The Road Ahead", image: asset(15, "image"), video: asset(15, "video") },
+  { slide: 16, phase: "support", title: "Strength for the Journey", image: asset(16, "image"), video: asset(16, "video") },
+  {
+    slide: 17,
+    phase: "support",
+    title: "Support Reflection",
+    image: asset(17, "image"),
+    video: asset(17, "video"),
+    activity: "support",
+    activityHotspot: hotspot("29%", "28%", "32%", "45%"),
+    nextGraphic: true,
+  },
+  { slide: 18, phase: "nextQuest", title: "Your Growth", image: asset(18, "image"), video: asset(18, "video") },
+  { slide: 19, phase: "nextQuest", title: "Knowing Yourself", image: asset(19, "image"), video: asset(19, "video") },
+  {
+    slide: 20,
+    phase: "nextQuest",
+    title: "Prepare for Your Next Step",
+    image: asset(20, "image"),
+    video: asset(20, "video"),
+    resource: {
+      label: "Your Next Step Video",
+      href: "https://youtu.be/4KwWbkho68E?si=7UkryJ06rPNnEkDW",
+      hotspot: hotspot("61.5%", "58%", "14%", "20%"),
+    },
+    nextGraphic: true,
+  },
+  {
+    slide: 21,
+    phase: "nextQuest",
+    title: "Choose Your Next Quest",
+    image: asset(21, "image"),
+    video: asset(21, "video"),
+    activity: "nextQuest",
+    activityHotspot: hotspot("34%", "39%", "21%", "39%"),
+    nextGraphic: true,
+  },
+  { slide: 22, phase: "map", title: "Level Up Journey Map", image: asset(22, "image"), video: asset(22, "video") },
+];
+
+const SCENE_DESCRIPTIONS = {
+  1: "A young person stands at a glowing overlook above the Level Up city, ready to begin a journey of self-discovery.",
+  2: "The learner meets a guide in a futuristic discovery space filled with pathways representing strengths, values, purpose, and support.",
+  3: "Memory-like scenes surround the learner, showing that everyday experiences can reveal skills, interests, and personal strengths.",
+  4: "Two contrasting moments show the learner feeling overwhelmed by one task and deeply focused while building something meaningful.",
+  5: "A collage shows strengths in action: building electronics, listening, repairing a bicycle, creating digital art, teamwork, cooking, and helping with groceries.",
+  6: "The learner reaches the Strengths reflection portal, where they can identify strengths they already use and skills they want to grow.",
+  7: "A lively neighborhood scene shows values through choices, relationships, work, creativity, learning, independence, and helping others.",
+  8: "Glowing symbols represent possible guiding values and invite the learner to notice what matters most to them.",
+  9: "A collection of everyday decisions shows how values guide choices about people, work, learning, money, and the future.",
+  10: "The Values reflection portal invites the learner to choose five guiding stars and identify the value that shines brightest.",
+  11: "The path continues into Purpose, where the learner begins connecting strengths and values to a reason for moving forward.",
+  12: "Scenes from the learner's story suggest motivations such as helping, creating, teaching, solving problems, and improving things.",
+  13: "Purpose-related moments gather around the learner, inviting them to find a common thread in experiences that feel meaningful.",
+  14: "The Purpose reflection portal asks the learner to explore their why, the future they want, and what can keep them going.",
+  15: "The learner faces a winding road, recognizing that goals can include uncertainty, obstacles, and moments when support matters.",
+  16: "A backpack represents what the learner carries forward: discovered strengths, guiding values, purpose, and growing confidence.",
+  17: "The Support reflection portal invites the learner to name challenges and consider which support would make the biggest difference.",
+  18: "The learner looks back across the journey, seeing growth built from honest reflection and the willingness to ask for support.",
+  19: "Strengths, values, purpose, and support come together as a clearer picture of who the learner is and where they can go next.",
+  20: "A next-step scene invites the learner to turn self-knowledge into one practical goal and prepare for the path ahead.",
+  21: "The Next Quest portal asks the learner to choose a goal and explain why that goal matters.",
+  22: "A city map shows the Level Up journey. Discovery is complete, Resume District is unlocked, and later districts remain ahead.",
+};
+
+const VALUE_SYMBOLS = [
+  {
+    id: "heart",
+    title: "Care & Connection",
+    values: ["Helping Others", "Family"],
+    examples: [
+      "Checking in on someone who is having a hard day.",
+      "Choosing work where you can help people or your community.",
+      "Making time for family or people who depend on you.",
+    ],
+    hotspot: hotspot("66.7%", "28.1%", "7.0%", "11.8%"),
+  },
+  {
+    id: "star-shield",
+    title: "Pride & Leadership",
+    values: ["Leadership", "Respect"],
+    examples: [
+      "Doing your best even when no one is watching.",
+      "Taking responsibility when a group needs direction.",
+      "Earning trust through the way you show up and follow through.",
+    ],
+    hotspot: hotspot("89.4%", "27.9%", "7.0%", "11.9%"),
+  },
+  {
+    id: "shield",
+    title: "Stability & Security",
+    values: ["Stability", "Financial Security"],
+    examples: [
+      "Wanting dependable work and a predictable schedule.",
+      "Saving money or planning ahead before taking a risk.",
+      "Choosing a path that helps you feel safe and secure.",
+    ],
+    hotspot: hotspot("65.4%", "59.6%", "7.1%", "12.1%"),
+  },
+  {
+    id: "handshake",
+    title: "Respect & Trust",
+    values: ["Respect", "Helping Others"],
+    examples: [
+      "Keeping your word and following through.",
+      "Listening to people whose experiences are different from yours.",
+      "Working with others toward a shared goal.",
+    ],
+    hotspot: hotspot("73.1%", "70.8%", "7.5%", "12.6%"),
+  },
+  {
+    id: "person",
+    title: "Independence & Growth",
+    values: ["Independence", "Adventure"],
+    examples: [
+      "Wanting room to make your own choices.",
+      "Trying something new because it could help you grow.",
+      "Building a future that feels like your own.",
+    ],
+    hotspot: hotspot("83.8%", "59.5%", "7.1%", "12.2%"),
+  },
+];
+
+const BACKPACK_PATCHES = [
+  { id: "strengths", title: "Strengths", hotspot: hotspot("73.9%", "31.7%", "6.9%", "13.4%") },
+  { id: "values", title: "Values", hotspot: hotspot("80.8%", "33.0%", "7.4%", "13.7%") },
+  { id: "purpose", title: "Purpose", hotspot: hotspot("73.8%", "45.1%", "7.1%", "14.0%") },
+  { id: "support", title: "Support", hotspot: hotspot("71.6%", "59.2%", "8.3%", "14.0%") },
+];
+
+const SCENE_EXPLORERS = {
+  3: { title: "Your Story Lens", intro: "Ordinary moments leave clues about who you are becoming.", prompts: [
+    { title: "Notice the action", detail: "Look for a moment where someone chose to try, help, learn, create, or keep going.", cue: "What did the person actually do?" },
+    { title: "Name the clue", detail: "An action can reveal patience, curiosity, courage, responsibility, or another strength.", cue: "What quality might that action show?" },
+    { title: "Connect it to you", detail: "Your own story contains moments like these—even when they did not feel important at the time.", cue: "What moment from your life comes to mind?" },
+  ]},
+  4: { title: "Energy Check", intro: "The same person can feel very different in two situations.", prompts: [
+    { title: "Drained", detail: "Overwhelm can be a clue that the task, setting, support, or timing is not working yet.", cue: "What could make this moment easier?" },
+    { title: "Engaged", detail: "Focus and energy often appear when a task connects with an interest or a strength.", cue: "What is helping the person stay engaged?" },
+    { title: "The difference", detail: "Strength discovery is not about being good at everything. It is about noticing where you come alive and what helps you succeed.", cue: "When do you feel most focused?" },
+  ]},
+  7: { title: "Values in the Neighborhood", intro: "Values become visible through choices and priorities.", themes: ["Helping Others", "Family", "Respect", "Belonging", "Learning", "Creativity", "Independence", "Stability"], bridge: "Which values do you notice in the scene? Choose any that stand out.", prompts: [
+    { title: "People", detail: "Helping, family, friendship, respect, and belonging can guide how someone spends time and treats others.", cue: "Where do you see connection?" },
+    { title: "Possibility", detail: "Learning, creativity, independence, stability, and adventure can shape what opportunities feel right.", cue: "Where do you see someone building a future?" },
+    { title: "Your choice", detail: "Two people can choose differently and both be acting from meaningful values.", cue: "Which part of this scene draws you first?" },
+  ]},
+  9: { title: "Values in Action", intro: "Explore each moment to see how a choice can reveal what matters.", themes: VALUE_OPTIONS, bridge: "Select any values that feel meaningful to you.", visualItems: [
+    { id: "comfort-friend", title: "Belonging to a Team", image: "assets/discovery/value-lens/comfort-friend.webp", happening: "Teammates gather around a player who is down on the court.", evidence: "They stop, stay close, and make sure the person is not facing the moment alone.", theme: "Respect" },
+    { id: "honest-talk", title: "Having an Honest Conversation", image: "assets/discovery/value-lens/honest-talk.webp", happening: "Two people speak face-to-face during a serious conversation.", evidence: "They remain present, listen, and give the conversation their full attention.", theme: "Respect" },
+    { id: "responsibility", title: "Handling Responsibilities", image: "assets/discovery/value-lens/responsibility.webp", happening: "A young person manages groceries and an everyday responsibility.", evidence: "They are taking care of a practical need and following through for themselves or others.", theme: "Stability" },
+    { id: "shared-project", title: "Solving Something Together", image: "assets/discovery/value-lens/shared-project.webp", happening: "Two people work side-by-side on a hands-on technical project.", evidence: "They share tools, ideas, and attention while working toward the same result.", theme: "Creativity" },
+    { id: "think-it-through", title: "Investing in the Future", image: "assets/discovery/value-lens/think-it-through.webp", happening: "A young person studies independently at a focused workspace.", evidence: "They devote time and effort now to build knowledge and future options.", theme: "Learning" },
+    { id: "support-family", title: "Empathy & Being Present", image: "assets/discovery/value-lens/support-family.webp", happening: "A young person notices that someone appears upset and stays beside them.", evidence: "They lean in, pay attention, and give the other person space to be heard.", theme: "Helping Others" },
+  ], prompts: [
+    { title: "What is being protected?", detail: "A decision may protect time, family, independence, safety, learning, or financial stability.", cue: "What matters enough to influence the choice?" },
+    { title: "What is the tradeoff?", detail: "Real decisions can involve two important values pulling in different directions.", cue: "What might the person gain or give up?" },
+    { title: "What fits you?", detail: "Knowing your values helps you explain why one opportunity may fit better than another.", cue: "What would guide your decision?" },
+  ]},
+  12: { title: "Motivation Lens", intro: "Purpose often grows from repeated moments that feel meaningful.", themes: ["Helping", "Teaching", "Creating", "Encouraging", "Building", "Learning", "Improving", "Solving"], bridge: "Which motivations appear to repeat?", prompts: [
+    { title: "Look for a pattern", detail: "Helping, building, explaining, protecting, learning, and improving are possible threads.", cue: "What action repeats across the memories?" },
+    { title: "Notice who benefits", detail: "Purpose can connect to yourself, people you care about, a community, or a problem you want to solve.", cue: "Who or what becomes better?" },
+    { title: "Name the feeling", detail: "Pride, energy, curiosity, connection, and usefulness can signal that a moment matters.", cue: "How might this moment feel?" },
+  ]},
+  13: { title: "Find the Pattern in Your Why", intro: "Explore the memories and uncover the motivation beneath each action.", themes: ["Helping", "Teaching", "Creating", "Encouraging", "Building", "Learning", "Improving"], bridge: "Select the motivations you feel drawn toward. You can revise them during your reflection.", visualItems: [
+    { id: "younger-student", title: "Helping a Younger Student", image: "assets/discovery/why-lens/younger-student.webp", happening: "A young person works beside a younger student on a detailed project.", evidence: "They slow down, share attention, and help someone else participate successfully.", theme: "Helping" },
+    { id: "building-models", title: "Building Models", image: "assets/discovery/why-lens/building-models.webp", happening: "A young person concentrates on assembling and refining a model.", evidence: "They turn an idea into something tangible through focus and repeated adjustment.", theme: "Building" },
+    { id: "teaching-basketball", title: "Teaching Basketball", image: "assets/discovery/why-lens/teaching-basketball.webp", happening: "A young person shows a child how to handle a basketball.", evidence: "They demonstrate, explain, and encourage someone who is still learning.", theme: "Teaching" },
+    { id: "helping-family", title: "Helping Family", image: "assets/discovery/why-lens/helping-family.webp", happening: "A young person carries groceries alongside an older family member.", evidence: "They contribute to an everyday need and make the responsibility easier to manage.", theme: "Helping" },
+    { id: "repairing-bike", title: "Repairing a Bike", image: "assets/discovery/why-lens/repairing-bike.webp", happening: "A young person and an older adult work together on a bicycle repair.", evidence: "They examine the problem, use tools, and improve something that was not working.", theme: "Improving" },
+    { id: "volunteering", title: "Volunteering", image: "assets/discovery/why-lens/volunteering.webp", happening: "A young person helps organize or distribute supplies with a group.", evidence: "They give time and effort toward a shared community need.", theme: "Encouraging" },
+    { id: "drawing-ideas", title: "Drawing Ideas", image: "assets/discovery/why-lens/drawing-ideas.webp", happening: "A young person develops an idea through drawing and design.", evidence: "They imagine possibilities and make those ideas visible.", theme: "Creating" },
+    { id: "learning-skills", title: "Learning New Skills", image: "assets/discovery/why-lens/learning-skills.webp", happening: "A young person studies and practices at a focused workspace.", evidence: "They invest attention and effort in becoming more capable over time.", theme: "Learning" },
+  ], prompts: [
+    { title: "Explore the photographs", detail: "Helping a student, building models, teaching basketball, helping family, repairing, drawing, volunteering, and learning are all visible actions.", cue: "Which moments feel meaningful to you?" },
+    { title: "Follow the connections", detail: "Different activities can share the same motivation. Building a model and repairing a bike may both connect to creating or improving.", cue: "Which labels connect more than one experience?" },
+    { title: "Find your possible thread", detail: "A purpose is not a job title. It can be a motivation that travels with you into many roles.", cue: "What motivation would you want more of in your future?" },
+  ]},
+  16: { title: "Open Your Discovery Backpack", intro: "You are not starting the next part of the journey empty-handed.", prompts: [
+    { title: "Strengths", detail: "Skills and qualities you already use can help you take the next step.", cue: "Which strength will you carry forward?" },
+    { title: "Values", detail: "Your guiding stars can help you evaluate opportunities and make choices.", cue: "What must your next step honor?" },
+    { title: "Purpose", detail: "Your why can help you keep moving when the path becomes difficult.", cue: "What reason will help you persist?" },
+  ]},
+  17: { title: "Support Scanner", intro: "A challenge is information—not a judgment about your ability.", themes: ["Transportation", "Education or training", "Work expenses", "Family responsibilities", "Housing", "Health and wellness", "Balancing responsibilities", "Confidence and direction", "Career coach support"], bridge: "Which kinds of support could make the path easier?", prompts: [
+    { title: "Practical barriers", detail: "Transportation, schedules, money, housing, childcare, or equipment can affect the path.", cue: "What practical support could remove friction?" },
+    { title: "Learning support", detail: "Training, practice, clear information, and a coach can turn uncertainty into a plan.", cue: "What would help you feel more prepared?" },
+    { title: "People support", detail: "Family, peers, mentors, employers, and career coaches can each play a different role.", cue: "Who could be part of your support team?" },
+  ]},
+  20: { title: "Next-Step Builder", intro: "A strong next step is clear enough to begin and meaningful enough to matter.", prompts: [
+    { title: "Make it specific", detail: "Choose one action you can describe clearly instead of trying to solve everything at once.", cue: "What exactly will you do?" },
+    { title: "Make it reachable", detail: "The next step should stretch you without requiring every future answer today.", cue: "What could you begin soon?" },
+    { title: "Connect it to your why", detail: "A goal becomes more durable when you know why it matters to you.", cue: "What will this step make possible?" },
+  ]},
+};
+
+
+const BASE="https://pinalworkforce1-del.github.io/LU_Discovery/";
+const state={name:"",scene:0,completed:[],answers:Object.fromEntries(ACTIVITIES.map(a=>[a.id,{}])),exploredStrengths:[],strengthLensResponses:{},explorationSelections:{},exploredVisuals:{},completionDate:""};
+const starts=[0,6,10,14,17];const $=id=>document.getElementById(id);const modal=$("modal");const E=s=>String(s??"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));const img=(path,alt)=>'<img loading="lazy" src="'+BASE+E(path)+'" alt="'+E(alt)+'">';const btn=(label,action,cls="")=>'<button type="button" class="'+cls+'" data-action="'+E(action)+'">'+E(label)+'</button>';const xp=()=>100*(state.completed.length+state.exploredStrengths.length);
+let draft=null,questionIndex=0;function go(n){state.scene=Math.max(0,Math.min(21,n));draft=null;render();window.scrollTo({top:0,behavior:"instant"})}
+function open(html){modal.innerHTML=html;if(!modal.open)modal.showModal()}function close(){modal.close();modal.innerHTML=""}function stats(){$("xp").textContent=xp()+" XP";$("count").textContent=state.completed.length+"/5 reflections"}
+function response(a,q){let v=state.answers[a.id][q.id];return (Array.isArray(v)?v:v?[v]:[]).map(x=>x==="Other"?state.answers[a.id][q.id+"__other"]||x:x).join(" • ")||"Not answered yet"}
+function render(){stats();const s=SCENES[state.scene],ex=SCENE_EXPLORERS[s.slide];$("nav").innerHTML=ACTIVITIES.map((a,i)=>'<button data-action="stage:'+i+'" '+(i&&!state.completed.includes(ACTIVITIES[i-1].id)?"disabled":"")+' aria-pressed="'+(s.phase===a.id)+'">'+(state.completed.includes(a.id)?"✓ ":i+1+". ")+E(a.label)+'</button>').join("")+'<div class="muted">Your progress</div><div class="progress"><i style="width:'+state.completed.length*20+'%"></i></div>'+btn("Journey Map","go:21") .replace("<button","<button "+(state.completed.length<5?"disabled":""));
+let out='<article class="panel hero"><div><div class="kicker">'+E(s.phase==="map"?"DISCOVERY COMPLETE":s.phase.toUpperCase())+' · LESSON '+s.slide+' OF 22</div><h1>'+E(s.title)+'</h1><p>'+E(s.description||SCENE_DESCRIPTIONS[s.slide])+'</p>'+btn("Play original narration","video")+'</div>'+img(s.image,s.description||SCENE_DESCRIPTIONS[s.slide])+'</article>';
+if(s.slide===1)out+='<section class="panel"><label for="name">Your name (optional, prototype only)</label><input id="name" value="'+E(state.name)+'"></section>';
+if(s.slide===5)out+='<section class="panel"><div class="kicker">STRENGTH LENS · '+state.exploredStrengths.length+'/7 EXPLORED</div><h2>Strengths in action</h2><p>Strengths become visible through actions and choices.</p><div class="grid">'+STRENGTH_LENS.map(x=>'<article class="card lens">'+img(x.cropImage,x.happening)+btn((state.exploredStrengths.includes(x.id)?"✓ ":"")+x.title,"strength:"+x.id)+'<p>'+ (state.exploredStrengths.includes(x.id)?"Explored":"Explore · +100 XP")+'</p></article>').join("")+'</div></section>';
+if(ex){out+='<section class="panel"><h2>'+E(ex.title)+'</h2><p>'+E(ex.intro)+'</p><div class="grid">'+ex.prompts.map(p=>'<article class="card"><h3>'+E(p.title)+'</h3><p>'+E(p.detail)+'</p><strong>'+E(p.cue)+'</strong></article>').join("")+'</div>';if(ex.visualItems)out+='<div class="grid" style="margin-top:16px">'+ex.visualItems.map(x=>'<article class="card lens">'+img(x.image,x.happening)+btn(((state.exploredVisuals[s.slide]||[]).includes(x.id)?"✓ ":"")+x.title,"visual:"+x.id)+'</article>').join("")+'</div>';if(ex.themes)out+='<p style="margin-top:16px">'+E(ex.bridge||"")+'</p><div class="options">'+ex.themes.map(x=>'<button data-action="theme:'+E(x)+'" aria-pressed="'+(state.explorationSelections[s.slide]||[]).includes(x)+'">'+E(x)+'</button>').join("")+'</div>';out+='</section>'}
+if(s.slide===8)out+='<section class="panel"><h2>Explore guiding values</h2><div class="grid">'+VALUE_SYMBOLS.map(x=>'<article class="card"><h3>'+E(x.title)+'</h3>'+x.values.map(v=>'<span class="chip">'+E(v)+'</span>').join("")+'<ul>'+x.examples.map(v=>'<li>'+E(v)+'</li>').join("")+'</ul></article>').join("")+'</div></section>';
+if(s.slide===20)out+='<section class="panel"><h2>Your Discovery Backpack</h2>'+ACTIVITIES.slice(0,4).map(a=>'<details><summary>'+E(a.label)+'</summary><dl>'+a.questions.map(q=>'<dt>'+E(q.prompt)+'</dt><dd>'+E(response(a,q))+'</dd>').join("")+'</dl></details>').join("")+'</section>';
+if(s.resource)out+='<section class="panel"><h2>Watch and explore</h2><a target="_blank" rel="noopener" href="'+E(s.resource.href)+'">'+E(s.resource.label)+' ↗</a></section>';
+if(s.activity){const a=ACTIVITIES.find(x=>x.id===s.activity);out+='<section class="panel"><h2>'+E(a.prompt)+'</h2><p>'+E(a.intro)+'</p>'+btn(state.completed.includes(a.id)?"Review reflection":"Begin reflection · +100 XP","activity","primary")+'</section>'}
+if(s.phase==="map")out+='<section class="panel"><h2>Your Discovery is complete</h2><p>Review your Coach Snapshot or print a prototype completion summary.</p>'+btn("Coach Snapshot","snapshot")+btn("Review Discovery","go:0")+'</section>';
+out+='<div class="actions">'+(state.scene?btn("← Previous","go:"+(state.scene-1)):"<span></span>")+(state.scene<21?btn(s.activity&&!state.completed.includes(s.activity)?"Complete reflection":"Continue →","next","primary"):"")+'</div>';$("lesson").innerHTML=out}
+function strength(id){const x=STRENGTH_LENS.find(y=>y.id===id);if(!state.exploredStrengths.includes(id))state.exploredStrengths.push(id);render();open('<div class="kicker">STRENGTH LENS</div><h1>'+E(x.title)+'</h1><div class="hero"><div><h3>What is happening?</h3><p>'+E(x.happening)+'</p><h3>How do we know?</h3><p>'+E(x.evidence)+'</p></div>'+img(x.cropImage,x.happening)+'</div><h3>Strengths in action</h3>'+x.strengths.map(v=>'<span class="chip">'+E(v)+'</span>').join("")+'<h3>Where can it show up?</h3><p>'+E(x.careers)+'</p><h3>Have you used strengths like these before?</h3><div class="options">'+["Yes — this feels like me","Sometimes — it depends on the situation","Not yet — I haven't had much opportunity to use it","No — this doesn't really feel like me"].map(v=>'<button aria-pressed="'+(state.strengthLensResponses[id]===v)+'" data-action="respond:'+E(id)+':'+E(v)+'">'+E(v)+'</button>').join("")+'</div><div class="actions">'+btn("All scenes","close")+btn("Next example","strength:"+STRENGTH_LENS[(STRENGTH_LENS.indexOf(x)+1)%7].id,"primary")+'</div>')}
+function activity(){const a=ACTIVITIES.find(x=>x.id===SCENES[state.scene].activity);if(!draft){draft=structuredClone(state.answers[a.id]);questionIndex=0}const q=a.questions[questionIndex],v=draft[q.id],chosen=Array.isArray(v)?v:v?[v]:[],opts=q.id==="brightest_star"&&draft.guiding_stars?.length?draft.guiding_stars:q.options||[];open('<div class="kicker">'+E(a.label)+' · QUESTION '+(questionIndex+1)+' OF '+a.questions.length+'</div><h1>'+E(a.prompt)+'</h1><p>'+E(a.intro)+'</p><div class="progress"><i style="width:'+100*(questionIndex+1)/a.questions.length+'%"></i></div><section class="question"><h2>'+E(q.prompt)+'</h2><p class="muted">'+(q.min===q.max&&q.min?"Choose exactly "+q.min:q.max?"Choose up to "+q.max:q.type==="single"?"Choose one.":q.type==="multi"?"Choose all that apply.":"Answer in your own words.")+(q.required||q.min?" Required.":" Optional.")+'</p>'+(q.type==="text"?'<textarea id="answer">'+E(v||"")+'</textarea>':'<div class="options">'+[...opts,...(q.allowOther?["Other"]:[])].map(x=>'<button aria-pressed="'+chosen.includes(x)+'" data-action="choose:'+E(x)+'">'+E(x)+'</button>').join("")+'</div>')+(chosen.includes("Other")?'<label>Tell us what you would add<input id="other" value="'+E(draft[q.id+"__other"]||"")+'"></label>':"")+'<p id="validation" class="error" role="alert"></p></section><div class="actions">'+btn(questionIndex?"← Back":"Not yet","qback")+btn(questionIndex===a.questions.length-1?"Save activity":"Next question","qnext","primary")+'</div>')}
+function snapshot(){open('<div class="kicker">LEVEL UP · DISCOVERY</div><h1>Discovery Coach Snapshot</h1><p>'+E(state.name||"Participant")+' · '+xp()+' XP · '+state.completed.length+'/5 reflections</p><h2>Alignment snapshot</h2><p>'+E([response(ACTIVITIES[0],ACTIVITIES[0].questions[1]),response(ACTIVITIES[1],ACTIVITIES[1].questions[1]),response(ACTIVITIES[2],ACTIVITIES[2].questions[0]),response(ACTIVITIES[4],ACTIVITIES[4].questions[0])].join(" • "))+'</p><h2>What the participant explored</h2><p>'+E(STRENGTH_LENS.filter(x=>state.exploredStrengths.includes(x.id)).map(x=>x.title).join(" • ")||"No Strength Lens scenes selected yet.")+'</p><p>'+E(Object.values(state.explorationSelections).flat().join(" • "))+'</p>'+ACTIVITIES.map(a=>'<h2>'+E(a.label)+'</h2><dl>'+a.questions.map(q=>'<dt>'+E(q.prompt)+'</dt><dd>'+E(response(a,q))+'</dd>').join("")+'</dl>').join("")+'<h2>Conversation starters</h2><ol><li>Which discovery feels most accurate or important to you right now?</li><li>Where have you already used these strengths or values in school, work, family, or community life?</li><li>How does your next quest connect with what matters to you and the future you described?</li><li>What support would make the next step more realistic, and who could help provide it?</li></ol><p>Prototype only — not a test result or fixed career prescription.</p><div class="actions">'+btn("Return to Discovery","close")+btn("Print / Save PDF","print")+'</div>')}
+document.addEventListener("input",e=>{if(e.target.id==="name")state.name=e.target.value;if(draft&&["answer","other"].includes(e.target.id)){const a=ACTIVITIES.find(x=>x.id===SCENES[state.scene].activity),q=a.questions[questionIndex];draft[q.id+(e.target.id==="other"?"__other":"")]=e.target.value}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(!b)return;const [act,...rest]=b.dataset.action.split(":");const val=rest.join(":");const s=SCENES[state.scene],a=ACTIVITIES.find(x=>x.id===s.activity);switch(act){case"go":go(+val);break;case"stage":go(starts[+val]);break;case"next":if(a&&!state.completed.includes(a.id))activity();else go(state.scene+1);break;case"video":open('<h2>'+E(s.title)+'</h2><video controls playsinline src="'+BASE+E(s.video)+'"></video><p class="muted">Original narration video, including original scene artwork.</p>'+btn("Close","close"));break;case"close":close();draft=null;break;case"strength":strength(val);break;case"respond":state.strengthLensResponses[rest[0]]=rest.slice(1).join(":");strength(rest[0]);break;case"theme":{const t=state.explorationSelections[s.slide]||[];state.explorationSelections[s.slide]=t.includes(val)?t.filter(x=>x!==val):[...t,val];render();break}case"visual":{const x=SCENE_EXPLORERS[s.slide].visualItems.find(y=>y.id===val);const t=state.exploredVisuals[s.slide]||[];if(!t.includes(val))state.exploredVisuals[s.slide]=[...t,val];render();open('<h1>'+E(x.title)+'</h1>'+img(x.image,x.happening)+'<h3>What is happening?</h3><p>'+E(x.happening)+'</p><h3>How do we know?</h3><p>'+E(x.evidence)+'</p><span class="chip">'+E(x.theme)+'</span><div>'+btn("Close","close")+'</div>');break}case"activity":activity();break;case"choose":{const q=a.questions[questionIndex],v=draft[q.id];if(q.type==="single")draft[q.id]=v===val?"":val;else{const t=Array.isArray(v)?v:[];draft[q.id]=t.includes(val)?t.filter(x=>x!==val):q.max&&t.length>=q.max?t:[...t,val]}activity();break}case"qback":if(questionIndex){questionIndex--;activity()}else{draft=null;close()}break;case"qnext":{const q=a.questions[questionIndex],v=draft[q.id],t=Array.isArray(v)?v:v?[v]:[];const valid=q.type==="text"?(!q.required||String(v||"").trim()):(!q.required||t.length)&&(!q.min||t.length>=q.min)&&(!q.max||t.length<=q.max)&&(!t.includes("Other")||String(draft[q.id+"__other"]||"").trim());if(!valid){$("validation").textContent="Please complete the required response before continuing.";break}if(questionIndex<a.questions.length-1){questionIndex++;activity()}else{state.answers[a.id]=draft;if(!state.completed.includes(a.id))state.completed.push(a.id);draft=null;close();render()}break}case"snapshot":snapshot();break;case"print":window.print();break}});
+$("snapshot").onclick=snapshot;modal.addEventListener("close",()=>{modal.innerHTML="";draft=null});render();
+</script></body></html>
