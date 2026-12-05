@@ -1,0 +1,123 @@
+{
+  "chapter": "ch01",
+  "slug": "strengths",
+  "assets": [
+    {
+      "screen_id": "dc_ch01_sc01",
+      "filename": "dc_ch01_sc01_hero_future-overlook.webp",
+      "alt": "Young person overlooking Opportunity City at sunset.",
+      "width": 1600,
+      "height": 900,
+      "bytes": 243896
+    },
+    {
+      "screen_id": "dc_ch01_sc02",
+      "filename": "dc_ch01_sc02_concept_helping-someone-learn.webp",
+      "alt": "Young person helping a child with homework.",
+      "width": 1200,
+      "height": 900,
+      "bytes": 152336
+    },
+    {
+      "screen_id": "dc_ch01_sc02",
+      "filename": "dc_ch01_sc02_concept_fixing-something.webp",
+      "alt": "Young person repairing a bicycle.",
+      "width": 1200,
+      "height": 900,
+      "bytes": 187468
+    },
+    {
+      "screen_id": "dc_ch01_sc02",
+      "filename": "dc_ch01_sc02_concept_working-with-others.webp",
+      "alt": "Three young people collaborating on a robotics project.",
+      "width": 1200,
+      "height": 900,
+      "bytes": 183530
+    },
+    {
+      "screen_id": "dc_ch01_sc03",
+      "filename": "dc_ch01_sc03_concept_feeling-drained.webp",
+      "alt": "Young person overwhelmed by paperwork.",
+      "width": 900,
+      "height": 1200,
+      "bytes": 121086
+    },
+    {
+      "screen_id": "dc_ch01_sc03",
+      "filename": "dc_ch01_sc03_concept_feeling-engaged.webp",
+      "alt": "Young person focused on building a small robot.",
+      "width": 900,
+      "height": 1200,
+      "bytes": 176104
+    },
+    {
+      "screen_id": "dc_ch01_sc04",
+      "filename": "dc_ch01_sc04_activity_problem-solving-teaching.webp",
+      "alt": "Young person teaching a child how to build a circuit.",
+      "width": 1200,
+      "height": 900,
+      "bytes": 155776
+    },
+    {
+      "screen_id": "dc_ch01_sc04",
+      "filename": "dc_ch01_sc04_activity_listening-communication.webp",
+      "alt": "Two young people talking and listening outdoors.",
+      "width": 1200,
+      "height": 900,
+      "bytes": 179830
+    },
+    {
+      "screen_id": "dc_ch01_sc04",
+      "filename": "dc_ch01_sc04_activity_troubleshooting-persistence.webp",
+      "alt": "Young person adjusting bicycle gears.",
+      "width": 1200,
+      "height": 900,
+      "bytes": 201764
+    },
+    {
+      "screen_id": "dc_ch01_sc04",
+      "filename": "dc_ch01_sc04_activity_creativity-digital-skills.webp",
+      "alt": "Young person creating art on a digital tablet.",
+      "width": 1200,
+      "height": 900,
+      "bytes": 137560
+    },
+    {
+      "screen_id": "dc_ch01_sc04",
+      "filename": "dc_ch01_sc04_activity_teamwork-technical-thinking.webp",
+      "alt": "Two young people working together on a robot.",
+      "width": 1200,
+      "height": 900,
+      "bytes": 174804
+    },
+    {
+      "screen_id": "dc_ch01_sc04",
+      "filename": "dc_ch01_sc04_activity_helping-learning-patience.webp",
+      "alt": "Young person preparing food alongside an older woman.",
+      "width": 1200,
+      "height": 900,
+      "bytes": 171480
+    },
+    {
+      "screen_id": "dc_ch01_sc04",
+      "filename": "dc_ch01_sc04_activity_dependability-supporting-others.webp",
+      "alt": "Young person helping an older neighbor carry groceries.",
+      "width": 1200,
+      "height": 900,
+      "bytes": 180718
+    },
+    {
+      "screen_id": "dc_ch01_sc06",
+      "filename": "dc_ch01_sc06_summary_strengths-snapshot.webp",
+      "alt": "Young person reflecting on a park bench overlooking the city.",
+      "width": 1600,
+      "height": 900,
+      "bytes": 319512
+    }
+  ],
+  "notes": [
+    "Screen 03 uses matched 3:4 portrait artwork.",
+    "Screen 06 uses the separately generated alternate city-overlook illustration rather than cropping the collage.",
+    "Screen 05 intentionally has no dedicated image."
+  ]
+}
