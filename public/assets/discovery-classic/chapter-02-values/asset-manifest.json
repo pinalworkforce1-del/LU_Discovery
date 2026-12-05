@@ -1,0 +1,143 @@
+{
+  "chapter": "ch02",
+  "slug": "values",
+  "assets": [
+    {
+      "screen_id": "dc_ch02_sc01",
+      "filename": "dc_ch02_sc01_hero_future-crossroads.webp",
+      "alt": "Young person looking toward branching paths and a city skyline.",
+      "width": 1600,
+      "height": 900,
+      "bytes": 294924
+    },
+    {
+      "screen_id": "dc_ch02_sc02",
+      "filename": "dc_ch02_sc02_concept_people-connection.webp",
+      "alt": "Young person sharing a meal with family.",
+      "width": 1200,
+      "height": 900,
+      "bytes": 238618
+    },
+    {
+      "screen_id": "dc_ch02_sc02",
+      "filename": "dc_ch02_sc02_concept_growth-possibility.webp",
+      "alt": "Young person exploring drone design with a laptop and tools.",
+      "width": 1200,
+      "height": 900,
+      "bytes": 246842
+    },
+    {
+      "screen_id": "dc_ch02_sc02",
+      "filename": "dc_ch02_sc02_concept_security-independence.webp",
+      "alt": "Young person reviewing finances and future plans.",
+      "width": 1200,
+      "height": 900,
+      "bytes": 226644
+    },
+    {
+      "screen_id": "dc_ch02_sc04",
+      "filename": "dc_ch02_sc04_activity_belonging-to-a-team.webp",
+      "alt": "Basketball teammates offering a hand to a fallen player.",
+      "width": 1200,
+      "height": 900,
+      "bytes": 251306
+    },
+    {
+      "screen_id": "dc_ch02_sc04",
+      "filename": "dc_ch02_sc04_activity_honest-conversation.webp",
+      "alt": "Two young adults talking attentively outdoors.",
+      "width": 1200,
+      "height": 900,
+      "bytes": 198246
+    },
+    {
+      "screen_id": "dc_ch02_sc04",
+      "filename": "dc_ch02_sc04_activity_handling-responsibilities.webp",
+      "alt": "Young woman planning tasks at home while family members study nearby.",
+      "width": 1200,
+      "height": 900,
+      "bytes": 191676
+    },
+    {
+      "screen_id": "dc_ch02_sc04",
+      "filename": "dc_ch02_sc04_activity_solving-something-together.webp",
+      "alt": "Four young adults discussing a technical project.",
+      "width": 1200,
+      "height": 900,
+      "bytes": 219126
+    },
+    {
+      "screen_id": "dc_ch02_sc04",
+      "filename": "dc_ch02_sc04_activity_investing-in-the-future.webp",
+      "alt": "Young adult studying independently with books and a laptop.",
+      "width": 1200,
+      "height": 900,
+      "bytes": 157582
+    },
+    {
+      "screen_id": "dc_ch02_sc04",
+      "filename": "dc_ch02_sc04_activity_empathy-being-present.webp",
+      "alt": "Young woman offering reassurance to a seated friend.",
+      "width": 1200,
+      "height": 900,
+      "bytes": 192278
+    },
+    {
+      "screen_id": "dc_ch02_sc06",
+      "filename": "dc_ch02_sc06_summary_values-snapshot.webp",
+      "alt": "Young adult beside a signpost with symbols of life priorities.",
+      "width": 1600,
+      "height": 900,
+      "bytes": 308712
+    }
+  ],
+  "media": [
+    {
+      "screen_id": "dc_ch02_sc01",
+      "audio": "audio/dc_ch02_sc01_narration.mp3",
+      "captions": "captions/dc_ch02_sc01_captions.vtt",
+      "duration_seconds": 37.538,
+      "last_caption_end_seconds": 37.44
+    },
+    {
+      "screen_id": "dc_ch02_sc02",
+      "audio": "audio/dc_ch02_sc02_narration.mp3",
+      "captions": "captions/dc_ch02_sc02_captions.vtt",
+      "duration_seconds": 43.285,
+      "last_caption_end_seconds": 43.232
+    },
+    {
+      "screen_id": "dc_ch02_sc03",
+      "audio": "audio/dc_ch02_sc03_narration.mp3",
+      "captions": "captions/dc_ch02_sc03_captions.vtt",
+      "duration_seconds": 46.498,
+      "last_caption_end_seconds": 46.445
+    },
+    {
+      "screen_id": "dc_ch02_sc04",
+      "audio": "audio/dc_ch02_sc04_narration.mp3",
+      "captions": "captions/dc_ch02_sc04_captions.vtt",
+      "duration_seconds": 46.968,
+      "last_caption_end_seconds": 46.915
+    },
+    {
+      "screen_id": "dc_ch02_sc05",
+      "audio": "audio/dc_ch02_sc05_narration.mp3",
+      "captions": "captions/dc_ch02_sc05_captions.vtt",
+      "duration_seconds": 43.05,
+      "last_caption_end_seconds": 42.997
+    },
+    {
+      "screen_id": "dc_ch02_sc06",
+      "audio": "audio/dc_ch02_sc06_narration.mp3",
+      "captions": "captions/dc_ch02_sc06_captions.vtt",
+      "duration_seconds": 49.293,
+      "last_caption_end_seconds": 49.24
+    }
+  ],
+  "notes": [
+    "Handling Responsibilities uses the approved planning scene; instructional description should match.",
+    "Ensemble cast intentionally varies across scenes.",
+    "Screens 03 and 05 use interface elements, not dedicated illustrations."
+  ]
+}
