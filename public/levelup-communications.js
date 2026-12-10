@@ -13,7 +13,7 @@ async function post(body){
  if(!res.ok)throw Error(data.error||"Communications request failed ("+res.status+")");
  return data;
 }
-function clearPreview(){epoch++;preview=null;requestId=null;send.disabled=true;frame.hidden=true;frame.srcdoc="";}
+function clearPreview(){epoch++;preview=null;requestId=null;send.disabled=true;frame.hidden=true;frame.shadowRoot?.replaceChildren();}
 function selectOption(el,value,label){const o=node("option",label);o.value=value;el.append(o);}
 function field(label,tag,attrs={}){
  const wrap=node("label"),el=node(tag);wrap.append(node("span",label),el);
@@ -49,16 +49,39 @@ function payload(){
  if(!fields.person.value&&!fields.email.value.trim())throw Error("Enter a recipient email.");
  return {region_key:fields.region.value,template:fields.template.value,person_key:fields.person.value,name:fields.name.value,email:fields.email.value,subject:fields.subject.value,note:fields.note.value,mode:fields.mode.value};
 }
-function safePreview(html){
- const d=new DOMParser().parseFromString(html,"text/html");
- d.querySelectorAll("script,iframe,object,embed,link,meta,base,img,form,svg,video,audio,source").forEach(e=>e.remove());
- d.querySelectorAll("*").forEach(e=>{for(const a of [...e.attributes])if(/^on/i.test(a.name)||["href","src","srcset","action","formaction","poster","background"].includes(a.name.toLowerCase()))e.removeAttribute(a.name);});
- const meta=d.createElement("meta");meta.httpEquiv="Content-Security-Policy";meta.content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";d.head.prepend(meta);
- return "<!doctype html>"+d.documentElement.outerHTML;
+function renderPreview(html){
+ if(typeof html!=="string"||!html.trim())throw Error("No email content was returned. Please try preview again.");
+ const input=document.createElement("template");input.innerHTML=html;
+ const allowed=new Set(["TABLE","TBODY","THEAD","TFOOT","TR","TD","TH","P","H1","H2","H3","DIV","SPAN","STRONG","B","EM","I","BR","A"]);
+ const props=new Set(["margin","margin-top","margin-bottom","margin-left","margin-right","padding","padding-top","padding-bottom","padding-left","padding-right","background","background-color","color","font-family","font-size","font-weight","font-style","letter-spacing","line-height","text-align","text-decoration","display","width","max-width","min-width","border","border-left","border-radius","border-collapse","vertical-align","overflow-wrap"]);
+ function copy(node){
+  if(node.nodeType===Node.TEXT_NODE)return document.createTextNode(node.textContent||"");
+  if(node.nodeType!==Node.ELEMENT_NODE||!allowed.has(node.tagName))return null;
+  const tag=node.tagName==="A"?"span":node.tagName.toLowerCase(),out=document.createElement(tag);
+  for(const name of ["align","width","height","cellpadding","cellspacing","bgcolor","role","colspan","rowspan"]){
+   const value=node.getAttribute(name);if(value!==null&&/^[a-zA-Z0-9#% -]{1,40}$/.test(value))out.setAttribute(name,value);
+  }
+  for(const prop of props){
+   const val=node.style.getPropertyValue(prop);if(!val)continue;
+   // CSSOM serializes hex colors as rgb(...) and can expand background shorthands.
+   // Permit only numeric color functions, then reject every remaining function,
+   // escape, URL, and active CSS token before copying the allowlisted property.
+   const checked=val.replace(/\b(?:rgba?|hsla?)\(\s*[-\d.,%+\s/]+\)/gi,"COLOR");
+   if(props.has(prop)&&!/[()\\]/.test(checked)&&!/@|url|expression|var\s*\(/i.test(checked))out.style.setProperty(prop,val);
+  }
+  for(const child of node.childNodes){const safe=copy(child);if(safe)out.appendChild(safe);}
+  return out;
+ }
+ const wrapper=document.createElement("div");
+ wrapper.style.cssText="font-family:Arial,sans-serif;color:#182d45;background:#eef2f6;font-size:15px;overflow-wrap:anywhere";
+ for(const node of input.content.childNodes){const safe=copy(node);if(safe)wrapper.appendChild(safe);}
+ if(!wrapper.textContent.trim())throw Error("Email preview could not be rendered. Sending is disabled.");
+ (frame.shadowRoot||frame.attachShadow({mode:"open"})).replaceChildren(wrapper);
 }
+
 async function doPreview(){
  if(busy)return;clearPreview();const generation=epoch;busy=true;previewBtn.disabled=true;
- try{const b=payload(),r=await post({action:"preview",...b});if(generation!==epoch||!dialog.open)return;preview={data:r,payload:b};requestId=crypto.randomUUID();frame.srcdoc=safePreview(r.html);frame.hidden=false;send.disabled=false;say("Preview: "+r.subject+" | To: "+r.to+(r.mode==="test"?" (test only)":""));}
+ try{const b=payload(),r=await post({action:"preview",...b});if(generation!==epoch||!dialog.open)return;renderPreview(r.html);preview={data:r,payload:b};requestId=crypto.randomUUID();frame.hidden=false;send.disabled=false;say("Preview: "+r.subject+" | To: "+r.to+(r.mode==="test"?" (test only)":""));}
  catch(e){say(error(e));}finally{busy=false;previewBtn.disabled=false;}
 }
 async function doSend(){
@@ -97,7 +120,7 @@ async function open(personKey=""){
  }catch(e){say(error(e));}
 }
 function build(){
- const style=node("style");style.textContent=".lu-comms-dialog{color:#183247;background:#f5f8fa;border:1px solid #b8ccd8;border-radius:18px;width:min(920px,94vw);max-height:90vh;padding:24px;box-shadow:0 20px 75px #10263e55;overflow:auto}.lu-comms-dialog::backdrop{background:#10263e99}.lu-comms-dialog h2,.lu-comms-dialog h3{margin:0 0 10px;color:#15334b}.lu-comms-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.lu-comms-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.lu-comms-grid label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700}.lu-comms-grid input,.lu-comms-grid select,.lu-comms-grid textarea{box-sizing:border-box;width:100%;padding:10px;border:1px solid #aac0cd;border-radius:8px;background:white;color:#183247;font:inherit;min-width:0}.lu-comms-grid label:last-child{grid-column:1/-1}.lu-comms-button{border:0;background:#17677e;color:white;font:inherit;font-weight:700;padding:10px 15px;border-radius:8px;cursor:pointer}.lu-comms-button:disabled{opacity:.5;cursor:not-allowed}.lu-comms-actions{display:flex;gap:10px;flex-wrap:wrap}.lu-comms-frame{width:100%;height:480px;border:1px solid #aac0cd;background:white;margin:12px 0;border-radius:10px;pointer-events:none}.lu-comms-history-row{display:grid;gap:4px;background:white;padding:12px;border-bottom:1px solid #dce6eb}.lu-comms-dialog p{line-height:1.45}.lu-comms-dialog [hidden]{display:none!important}@media(max-width:650px){.lu-comms-grid{grid-template-columns:1fr}.lu-comms-dialog{padding:14px}}";
+ const style=node("style");style.textContent=".lu-comms-dialog{color:#183247;background:#f5f8fa;border:1px solid #b8ccd8;border-radius:18px;width:min(920px,94vw);max-height:90vh;padding:24px;box-shadow:0 20px 75px #10263e55;overflow:auto}.lu-comms-dialog::backdrop{background:#10263e99}.lu-comms-dialog h2,.lu-comms-dialog h3{margin:0 0 10px;color:#15334b}.lu-comms-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.lu-comms-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.lu-comms-grid label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700}.lu-comms-grid input,.lu-comms-grid select,.lu-comms-grid textarea{box-sizing:border-box;width:100%;padding:10px;border:1px solid #aac0cd;border-radius:8px;background:white;color:#183247;font:inherit;min-width:0}.lu-comms-grid label:last-child{grid-column:1/-1}.lu-comms-button{border:0;background:#17677e;color:white;font:inherit;font-weight:700;padding:10px 15px;border-radius:8px;cursor:pointer}.lu-comms-button:disabled{opacity:.5;cursor:not-allowed}.lu-comms-actions{display:flex;gap:10px;flex-wrap:wrap}.lu-comms-frame{box-sizing:border-box;width:100%;max-height:650px;overflow:auto;border:1px solid #aac0cd;background:white;margin:12px 0;border-radius:10px}.lu-comms-history-row{display:grid;gap:4px;background:white;padding:12px;border-bottom:1px solid #dce6eb}.lu-comms-dialog p{line-height:1.45}.lu-comms-dialog [hidden]{display:none!important}@media(max-width:650px){.lu-comms-grid{grid-template-columns:1fr}.lu-comms-dialog{padding:14px}}";
  document.head.append(style);
  dialog=node("dialog");dialog.className="lu-comms-dialog";dialog.setAttribute("aria-labelledby","luCommsTitle");
  const top=node("div");top.className="lu-comms-top";const title=node("h2","Level Up Communications Center");title.id="luCommsTitle";top.append(title,button("Close",()=>dialog.close()));dialog.append(top,node("p","Branded emails for Opportunity City, Career Tree and Career Quest. Use only approved participant contact details; do not include sensitive information in email."));
@@ -107,7 +130,7 @@ function build(){
  fields.person.onchange=syncPerson;
  dialog.append(grid);const actions=node("div");actions.className="lu-comms-actions";previewBtn=button("Preview email",doPreview);send=button("Send confirmed email",doSend);send.disabled=true;actions.append(previewBtn,send);dialog.append(actions);
  status=node("p");status.setAttribute("role","status");status.setAttribute("aria-live","polite");dialog.append(status);
- frame=node("iframe");frame.className="lu-comms-frame";frame.title="Read-only email preview";frame.setAttribute("sandbox","");frame.referrerPolicy="no-referrer";frame.hidden=true;dialog.append(frame);
+ frame=node("div");frame.className="lu-comms-frame";frame.setAttribute("role","region");frame.setAttribute("aria-label","Read-only email preview");frame.hidden=true;dialog.append(frame);
  const heading=node("div");heading.className="lu-comms-top";heading.append(node("h3","My communications history"),button("Refresh history",history));historyBox=node("div");dialog.append(heading,historyBox);
  dialog.addEventListener("close",()=>{clearPreview();config=null;for(const f of Object.values(fields)){if(f.tagName==="SELECT")f.replaceChildren();else f.value="";}historyBox.replaceChildren();say("");});
  document.body.append(dialog);
