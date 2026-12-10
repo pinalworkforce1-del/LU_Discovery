@@ -2,7 +2,7 @@
 "use strict";
 const endpoint="https://dnijrzotfyvmmnmueknk.supabase.co/functions/v1/levelup-communications";
 const node=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e;};
-let dialog,launch,opts,config,preview,requestId,busy=false,epoch=0,fields={},status,frame,send,previewBtn,historyBox,confirmBox,ack;
+let dialog,launch,opts,config,preview,requestId,busy=false,epoch=0,fields={},status,frame,send,previewBtn,historyBox,confirmBox,ack,alertPref,alertPrefWrap;
 const error=(e)=>e instanceof Error?e.message:String(e);
 function say(t){if(status)status.textContent=t;}
 async function post(body){
@@ -102,10 +102,11 @@ async function history(){
 async function open(personKey=""){
  if(!dialog){build();}
  if(dialog.open)return;
- config=null;clearPreview();fields.region.replaceChildren();fields.template.replaceChildren();fields.person.replaceChildren();fields.mode.replaceChildren();fields.name.value="";fields.email.value="";fields.note.value="";fields.subject.value="";historyBox.replaceChildren();
+ config=null;alertPrefWrap.hidden=true;clearPreview();fields.region.replaceChildren();fields.template.replaceChildren();fields.person.replaceChildren();fields.mode.replaceChildren();fields.name.value="";fields.email.value="";fields.note.value="";fields.subject.value="";historyBox.replaceChildren();
  dialog.showModal();previewBtn.disabled=true;say("Loading authorized regional profiles…");
  const generation=epoch;
  try{const c=await post({action:"config"});if(!dialog.open||generation!==epoch)return;config=c;
+ alertPref.checked=c.alert_enabled===true;alertPref.disabled=!c.alert_eligible;alertPrefWrap.hidden=!c.alert_eligible;
  if(!config.regions?.length)throw Error("No authorized profiles.");
  for(const r of config.regions)selectOption(fields.region,r.key,r.label);
  let person=(opts.getRecords()||[]).find(p=>p.person_key===personKey);
@@ -124,6 +125,10 @@ function build(){
  document.head.append(style);
  dialog=node("dialog");dialog.className="lu-comms-dialog";dialog.setAttribute("aria-labelledby","luCommsTitle");
  const top=node("div");top.className="lu-comms-top";const title=node("h2","Level Up Communications Center");title.id="luCommsTitle";top.append(title,button("Close",()=>dialog.close()));dialog.append(top,node("p","Branded emails for Opportunity City, Career Tree and Career Quest. Use only approved participant contact details; do not include sensitive information in email."));
+ alertPrefWrap=node("div");alertPrefWrap.className="lu-comms-confirm";alertPrefWrap.hidden=true;
+ const prefLabel=node("label");alertPref=node("input");alertPref.type="checkbox";prefLabel.append(alertPref,node("span","Email me when my assigned participants complete Level Up activities."));
+ alertPrefWrap.append(prefLabel);dialog.append(alertPrefWrap);
+ alertPref.onchange=async()=>{const desired=alertPref.checked;alertPref.disabled=true;try{await post({action:"alert_preference",enabled:desired});say(desired?"Coach milestone alerts enabled.":"Coach milestone alerts disabled.");}catch(e){alertPref.checked=!desired;say(error(e));}finally{alertPref.disabled=false;}};
  const grid=node("div");grid.className="lu-comms-grid";
  grid.append(field("Regional profile","select",{id:"region"}),field("Email template","select",{id:"template"}),field("Recipient","select",{id:"person"}),field("Send mode","select",{id:"mode"}),field("Participant name","input",{id:"name",maxLength:120}),field("Participant email","input",{id:"email",type:"email",maxLength:254}),field("Subject","input",{id:"subject",maxLength:150}),field("Personal message (optional unless template requires it)","textarea",{id:"note",rows:4,maxLength:2000}));
  fields.template.onchange=()=>{fields.subject.value=config?.templates.find(t=>t.key===fields.template.value)?.subject||"";clearPreview();};
