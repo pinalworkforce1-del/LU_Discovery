@@ -2,7 +2,7 @@
 "use strict";
 const endpoint="https://dnijrzotfyvmmnmueknk.supabase.co/functions/v1/levelup-communications";
 const node=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e;};
-let dialog,launch,opts,config,preview,requestId,busy=false,epoch=0,fields={},status,frame,send,previewBtn,historyBox;
+let dialog,launch,opts,config,preview,requestId,busy=false,epoch=0,fields={},status,frame,send,previewBtn,historyBox,confirmBox,ack;
 const error=(e)=>e instanceof Error?e.message:String(e);
 function say(t){if(status)status.textContent=t;}
 async function post(body){
@@ -13,7 +13,7 @@ async function post(body){
  if(!res.ok)throw Error(data.error||"Communications request failed ("+res.status+")");
  return data;
 }
-function clearPreview(){epoch++;preview=null;requestId=null;send.disabled=true;frame.hidden=true;frame.shadowRoot?.replaceChildren();}
+function clearPreview(){epoch++;preview=null;requestId=null;send.disabled=true;ack.checked=false;confirmBox.hidden=true;frame.hidden=true;frame.shadowRoot?.replaceChildren();frame.scrollTop=0;}
 function selectOption(el,value,label){const o=node("option",label);o.value=value;el.append(o);}
 function field(label,tag,attrs={}){
  const wrap=node("label"),el=node(tag);wrap.append(node("span",label),el);
@@ -81,16 +81,16 @@ function renderPreview(html){
 
 async function doPreview(){
  if(busy)return;clearPreview();const generation=epoch;busy=true;previewBtn.disabled=true;
- try{const b=payload(),r=await post({action:"preview",...b});if(generation!==epoch||!dialog.open)return;renderPreview(r.html);preview={data:r,payload:b};requestId=crypto.randomUUID();frame.hidden=false;send.disabled=false;say("Preview: "+r.subject+" | To: "+r.to+(r.mode==="test"?" (test only)":""));}
+ try{const b=payload(),r=await post({action:"preview",...b});if(generation!==epoch||!dialog.open)return;renderPreview(r.html);preview={data:r,payload:b};requestId=crypto.randomUUID();frame.hidden=false;frame.scrollTop=0;confirmBox.hidden=false;ack.checked=false;send.disabled=true;say("Preview: "+r.subject+" | To: "+r.to+(r.mode==="test"?" (test only)":""));}
  catch(e){say(error(e));}finally{busy=false;previewBtn.disabled=false;}
 }
 async function doSend(){
- if(busy||!preview)return;
- const current=preview,id=requestId;if(!confirm("Send "+(current.data.mode==="test"?"test ":"")+"email to "+current.data.to+"?"))return;
- busy=true;send.disabled=true;previewBtn.disabled=true;
- try{await post({action:"send",...current.payload,confirmed:true,preview_id:current.data.preview_id,request_id:id});clearPreview();say(current.data.mode==="test"?"Test email submitted. Check your staff inbox.":"Email submitted successfully.");await history();}
+ if(busy||!preview||!ack.checked)return;
+ const current=preview,id=requestId;
+ busy=true;send.disabled=true;previewBtn.disabled=true;ack.disabled=true;say("Submitting email…");
+ try{await post({action:"send",...current.payload,confirmed:true,preview_id:current.data.preview_id,request_id:id});clearPreview();say(current.data.mode==="test"?"Test email sent. Check your staff inbox.":"Email sent successfully.");await history();}
  catch(e){clearPreview();say(error(e)+" Check history before retrying.");await history();}
- finally{busy=false;previewBtn.disabled=false;}
+ finally{busy=false;previewBtn.disabled=false;ack.disabled=false;}
 }
 async function history(){
  historyBox.replaceChildren(node("p","Loading communication history…"));
@@ -120,7 +120,7 @@ async function open(personKey=""){
  }catch(e){say(error(e));}
 }
 function build(){
- const style=node("style");style.textContent=".lu-comms-dialog{color:#183247;background:#f5f8fa;border:1px solid #b8ccd8;border-radius:18px;width:min(920px,94vw);max-height:90vh;padding:24px;box-shadow:0 20px 75px #10263e55;overflow:auto}.lu-comms-dialog::backdrop{background:#10263e99}.lu-comms-dialog h2,.lu-comms-dialog h3{margin:0 0 10px;color:#15334b}.lu-comms-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.lu-comms-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.lu-comms-grid label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700}.lu-comms-grid input,.lu-comms-grid select,.lu-comms-grid textarea{box-sizing:border-box;width:100%;padding:10px;border:1px solid #aac0cd;border-radius:8px;background:white;color:#183247;font:inherit;min-width:0}.lu-comms-grid label:last-child{grid-column:1/-1}.lu-comms-button{border:0;background:#17677e;color:white;font:inherit;font-weight:700;padding:10px 15px;border-radius:8px;cursor:pointer}.lu-comms-button:disabled{opacity:.5;cursor:not-allowed}.lu-comms-actions{display:flex;gap:10px;flex-wrap:wrap}.lu-comms-frame{box-sizing:border-box;width:100%;max-height:650px;overflow:auto;border:1px solid #aac0cd;background:white;margin:12px 0;border-radius:10px}.lu-comms-history-row{display:grid;gap:4px;background:white;padding:12px;border-bottom:1px solid #dce6eb}.lu-comms-dialog p{line-height:1.45}.lu-comms-dialog [hidden]{display:none!important}@media(max-width:650px){.lu-comms-grid{grid-template-columns:1fr}.lu-comms-dialog{padding:14px}}";
+ const style=node("style");style.textContent=".lu-comms-dialog{color:#183247;background:#f5f8fa;border:1px solid #b8ccd8;border-radius:18px;width:min(920px,94vw);max-height:90vh;padding:24px;box-shadow:0 20px 75px #10263e55;overflow:auto}.lu-comms-dialog::backdrop{background:#10263e99}.lu-comms-dialog h2,.lu-comms-dialog h3{margin:0 0 10px;color:#15334b}.lu-comms-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.lu-comms-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.lu-comms-grid label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700}.lu-comms-grid input,.lu-comms-grid select,.lu-comms-grid textarea{box-sizing:border-box;width:100%;padding:10px;border:1px solid #aac0cd;border-radius:8px;background:white;color:#183247;font:inherit;min-width:0}.lu-comms-grid label:last-child{grid-column:1/-1}.lu-comms-button{border:0;background:#17677e;color:white;font:inherit;font-weight:700;padding:10px 15px;border-radius:8px;cursor:pointer}.lu-comms-button:disabled{opacity:.5;cursor:not-allowed}.lu-comms-actions{display:flex;gap:10px;flex-wrap:wrap}.lu-comms-frame{box-sizing:border-box;width:100%;max-height:650px;overflow:auto;border:1px solid #aac0cd;background:white;margin:12px 0;border-radius:10px}.lu-comms-confirm{background:#edf6f6;border:1px solid #b8d5d6;border-radius:10px;padding:16px;margin:12px 0 20px;display:grid;gap:12px}.lu-comms-confirm label{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.5;cursor:pointer}.lu-comms-confirm input{width:18px;height:18px;flex-shrink:0;margin:2px 0 0;accent-color:#17677e}.lu-comms-confirm button{justify-self:start}.lu-comms-history-row{display:grid;gap:4px;background:white;padding:12px;border-bottom:1px solid #dce6eb}.lu-comms-dialog p{line-height:1.45}.lu-comms-dialog [hidden]{display:none!important}@media(max-width:650px){.lu-comms-grid{grid-template-columns:1fr}.lu-comms-dialog{padding:14px}}";
  document.head.append(style);
  dialog=node("dialog");dialog.className="lu-comms-dialog";dialog.setAttribute("aria-labelledby","luCommsTitle");
  const top=node("div");top.className="lu-comms-top";const title=node("h2","Level Up Communications Center");title.id="luCommsTitle";top.append(title,button("Close",()=>dialog.close()));dialog.append(top,node("p","Branded emails for Opportunity City, Career Tree and Career Quest. Use only approved participant contact details; do not include sensitive information in email."));
@@ -128,9 +128,13 @@ function build(){
  grid.append(field("Regional profile","select",{id:"region"}),field("Email template","select",{id:"template"}),field("Recipient","select",{id:"person"}),field("Send mode","select",{id:"mode"}),field("Participant name","input",{id:"name",maxLength:120}),field("Participant email","input",{id:"email",type:"email",maxLength:254}),field("Subject","input",{id:"subject",maxLength:150}),field("Personal message (optional unless template requires it)","textarea",{id:"note",rows:4,maxLength:2000}));
  fields.template.onchange=()=>{fields.subject.value=config?.templates.find(t=>t.key===fields.template.value)?.subject||"";clearPreview();};
  fields.person.onchange=syncPerson;
- dialog.append(grid);const actions=node("div");actions.className="lu-comms-actions";previewBtn=button("Preview email",doPreview);send=button("Send confirmed email",doSend);send.disabled=true;actions.append(previewBtn,send);dialog.append(actions);
+ dialog.append(grid);const actions=node("div");actions.className="lu-comms-actions";previewBtn=button("Preview email",doPreview);send=button("Send confirmed email",doSend);send.disabled=true;actions.append(previewBtn);dialog.append(actions);
  status=node("p");status.setAttribute("role","status");status.setAttribute("aria-live","polite");dialog.append(status);
  frame=node("div");frame.className="lu-comms-frame";frame.setAttribute("role","region");frame.setAttribute("aria-label","Read-only email preview");frame.hidden=true;dialog.append(frame);
+ confirmBox=node("div");confirmBox.className="lu-comms-confirm";confirmBox.hidden=true;
+ const ackLabel=node("label");ack=node("input");ack.type="checkbox";ack.id="luCommsAck";ackLabel.append(ack,node("span","I have reviewed the recipient, subject and email content and confirm this message is ready to send."));
+ ack.onchange=()=>{send.disabled=busy||!preview||!ack.checked;};
+ confirmBox.append(ackLabel,send);dialog.append(confirmBox);
  const heading=node("div");heading.className="lu-comms-top";heading.append(node("h3","My communications history"),button("Refresh history",history));historyBox=node("div");dialog.append(heading,historyBox);
  dialog.addEventListener("close",()=>{clearPreview();config=null;for(const f of Object.values(fields)){if(f.tagName==="SELECT")f.replaceChildren();else f.value="";}historyBox.replaceChildren();say("");});
  document.body.append(dialog);
