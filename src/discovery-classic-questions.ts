@@ -1,5 +1,6 @@
 // Generated from the approved Discovery Classic course. Keep question IDs stable.
-export const CLASSIC_QUESTIONS = [
+export type ClassicQuestion = { id:string; prompt:string; type:"single"|"multi"|"text"; options?:string[]; required?:boolean; min?:number; max?:number; allowOther?:boolean; exclusive?:string[] };
+export const CLASSIC_QUESTIONS: {id:string; questions:ClassicQuestion[]}[] = [
   {
     "id": "strengths",
     "questions": [
