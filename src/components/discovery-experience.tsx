@@ -45,6 +45,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { authRedirectUrl, supabase, supabaseConfigured } from "@/lib/supabase";
+import ClassicCourse from "../ClassicCourse";
+import { discoveryPoints, discoveryComplete, normalizeDiscovery, reconcileDiscovery, type SharedDiscovery } from "../discovery-classic-progress";
+import { CLASSIC_QUESTIONS } from "../discovery-classic-questions";
 
 type StageId = "strengths" | "values" | "purpose" | "support" | "nextQuest";
 type ScenePhase = StageId | "map";
@@ -60,6 +63,7 @@ type Question = {
   max?: number;
   allowOther?: boolean;
   long?: boolean;
+  exclusive?: string[];
 };
 type Activity = Stage & { intro: string; questions: Question[] };
 type StrengthLensItem = {
@@ -91,7 +95,7 @@ type SceneExplorer = { title: string; intro: string; prompts: { title: string; d
 type ResponseValue = string | string[];
 type ActivityResponse = Record<string, ResponseValue>;
 type Answers = Record<StageId, ActivityResponse>;
-type SavedJourney = {
+type SavedJourney = SharedDiscovery & {
   name: string;
   completed: StageId[];
   answers: Answers;
@@ -191,6 +195,25 @@ const ACTIVITIES: Activity[] = [
   },
 ];
 
+// The five reflection IDs are shared across learning environments. Use the
+// same selectable values and validation, retaining historical answers on review.
+for (const activity of ACTIVITIES) {
+  const revised = CLASSIC_QUESTIONS.find(a => a.id === activity.id);
+  if (!revised) continue;
+  for (const question of activity.questions) {
+    const shared = revised.questions.find(q => q.id === question.id);
+    if (shared) {
+      question.prompt = shared.prompt;
+      question.options = shared.options;
+      question.required = shared.required;
+      question.allowOther = shared.allowOther;
+      question.exclusive = shared.exclusive;
+      question.min = shared.min;
+      question.max = shared.max;
+      if (question.id === "brightest_star") question.required = true;
+    }
+  }
+}
 const STAGES: Stage[] = ACTIVITIES.map(({ id, label, prompt }) => ({ id, label, prompt }));
 
 const STRENGTH_LENS: StrengthLensItem[] = [
@@ -557,12 +580,41 @@ const DEFAULT_JOURNEY: SavedJourney = {
   exploredVisuals: {},
 };
 
-function xpForJourney(value: Pick<SavedJourney, "completed" | "exploredStrengths">) {
-  return (value.completed.length + value.exploredStrengths.length) * 100;
+const xpForJourney = discoveryPoints;
+const MODE_KEY = "level-up-home-world-v1";
+const CITY_URL = "https://pinalworkforce1-del.github.io/Level_Up_Portal/?from=discovery";
+function readClassic(){try{return localStorage.getItem(MODE_KEY)==="alternate"}catch{return false}}
+function normalize(raw:unknown,xp=0,complete=false,completedAt=""){
+  const j=normalizeDiscovery(DEFAULT_JOURNEY,raw,xp,complete,completedAt);
+  return {...j,scene:Number.isInteger(j.scene)?Math.max(0,Math.min(j.scene,SCENES.length-1)):0,name:typeof j.name==="string"?j.name:""};
 }
 
 export function DiscoveryExperience() {
-  const [journey, setJourney] = useState<SavedJourney>(DEFAULT_JOURNEY);
+  const [journey, setJourneyState] = useState<SavedJourney>(DEFAULT_JOURNEY);
+  const latest = useRef<SavedJourney>(DEFAULT_JOURNEY);
+  function setJourney(update:SavedJourney|((previous:SavedJourney)=>SavedJourney)){
+    const next=typeof update==="function"?update(latest.current):update;
+    latest.current=next;
+    if(account.current)try{localStorage.setItem(storageKeyFor(account.current),JSON.stringify(next))}catch{}
+    setJourneyState(next);
+  }
+  const [classic,setClassic]=useState(readClassic);
+  const [hydratedId,setHydratedId]=useState("");
+  const revision=useRef<string|null|undefined>(undefined);
+  const account=useRef("");
+  const baseline=useRef("");
+  const saveChain=useRef<Promise<boolean>>(Promise.resolve(true));
+  const leaving=useRef(false);
+  const [leavingCity,setLeavingCity]=useState(false);
+  function changeMode(next:boolean){
+    if(next===classic)return;
+    videoRef.current?.pause();setPlaying(false);setNarrationStarted(false);setNarrationDone(false);
+    setActivityOpen(false);setStrengthLensOpen(false);setExplorerOpen(false);setCoachSummaryOpen(false);setCertificateOpen(false);setHelpOpen(false);setAccessibilityOpen(false);
+    try{localStorage.setItem(MODE_KEY,next?"alternate":"original")}catch{}
+    setClassic(next);
+  }
+  useEffect(()=>{const read=(e:StorageEvent)=>{if(e.key===MODE_KEY)setClassic(readClassic())};window.addEventListener("storage",read);return()=>window.removeEventListener("storage",read)},[]);
+
   const [ready, setReady] = useState(false);
   const [started, setStarted] = useState(false);
   const [activityOpen, setActivityOpen] = useState(false);
@@ -605,7 +657,7 @@ export function DiscoveryExperience() {
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession);
       setAuthReady(true);
-      setCloudReady(!nextSession);
+      if(!nextSession){revision.current=undefined;account.current="";setHydratedId("");setReady(false);setCloudReady(false);}
     });
     return () => {
       active = false;
@@ -613,118 +665,65 @@ export function DiscoveryExperience() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!authReady || !session) return;
-    const key = storageKeyFor(session.user.id);
-    const frame = window.requestAnimationFrame(() => {
-      const saved = window.localStorage.getItem(key);
-      const cachedName = (window.localStorage.getItem(profileNameKey(session.user.id)) || "").trim();
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved) as SavedJourney;
-          const localName = cachedName || (parsed.name || "").trim();
-          setJourney({
-            ...DEFAULT_JOURNEY,
-            ...parsed,
-            name: localName,
-            exploredStrengths: parsed.exploredStrengths ?? [],
-            strengthLensResponses: parsed.strengthLensResponses ?? {},
-            explorationSelections: parsed.explorationSelections ?? {},
-            completionDate: parsed.completionDate ?? "",
-            exploredVisuals: parsed.exploredVisuals ?? {},
-            scene: Math.min(parsed.scene ?? 0, SCENES.length - 1),
-          });
-          setDraftName(localName);
-          setStarted(Boolean(localName));
-        } catch {
-          window.localStorage.removeItem(key);
-          setJourney(cachedName ? { ...DEFAULT_JOURNEY, name: cachedName } : DEFAULT_JOURNEY);
-          setDraftName(cachedName);
-          setStarted(Boolean(cachedName));
-        }
-      } else {
-        setJourney(cachedName ? { ...DEFAULT_JOURNEY, name: cachedName } : DEFAULT_JOURNEY);
-        setDraftName(cachedName);
-        setStarted(Boolean(cachedName));
-      }
-      setReady(true);
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [authReady, session?.user.id]);
-
-  useEffect(() => {
-    if (!ready || !session) return;
-    window.localStorage.setItem(storageKeyFor(session.user.id), JSON.stringify(journey));
-    (window as any).LevelUpOfflineProgress?.save(MODULE_ID, journey, {
-      xp: xpForJourney(journey),
-      isComplete: journey.completed.length === STAGES.length,
-      completedAt: journey.completionDate || null,
-    });
-  }, [journey, ready]);
-
-  useEffect(() => {
-    if (!ready || !authReady || !session || !supabase) return;
-    let active = true;
-    setCloudReady(false);
+  // Hydrate the signed-in account before enabling any cloud write. Never upload
+  // a default journey over a prior record if the initial read fails.
+  useEffect(()=>{
+    if(!authReady)return;
+    if(!session){setReady(!supabaseConfigured);return;}
+    const id=session.user.id,key=storageKeyFor(id);
+    let active=true;
+    account.current=id;revision.current=undefined;baseline.current="";saveChain.current=Promise.resolve(true);
+    setReady(false);setCloudReady(false);setHydratedId("");
+    let local=normalize(null),localExists=false,localRevision:string|null|undefined;
+    try{
+      const raw=localStorage.getItem(key);
+      if(raw){local=normalize(JSON.parse(raw));localExists=true}
+      const rev=localStorage.getItem(key+":revision");
+      localRevision=rev===null?undefined:JSON.parse(rev);
+      if(!local.name)local.name=(localStorage.getItem(profileNameKey(id))||"").trim();
+    }catch{}
+    if(!supabase){setJourney(local);setReady(true);setHydratedId(id);return}
     Promise.all([
-      supabase.from("module_progress")
-        .select("journey_state")
-        .eq("user_id", session.user.id)
-        .eq("module_id", MODULE_ID)
-        .maybeSingle(),
-      supabase.from("profiles")
-        .select("display_name")
-        .eq("user_id", session.user.id)
-        .maybeSingle(),
-    ]).then(([progress, profile]) => {
-      if (!active) return;
-      if (progress.error || profile.error) {
-        setSyncStatus("error");
-        toast.error("Cloud progress could not be loaded. Device progress is still available.");
-        setCloudReady(true);
-        return;
+      supabase.from("module_progress").select("journey_state,xp,is_complete,completed_at,updated_at").eq("user_id",id).eq("module_id",MODULE_ID).maybeSingle(),
+      supabase.from("profiles").select("display_name").eq("user_id",id).maybeSingle()
+    ]).then(([progress,profile])=>{
+      if(!active)return;
+      let merged=local;
+      if(progress.error){
+        setSyncStatus("error");toast.error("Cloud progress could not be loaded. Device progress is still available; reload to retry.");
+      }else{
+        const row=progress.data;
+        revision.current=row?.updated_at??null;
+        if(row){
+          const remote=normalize(row.journey_state,row.xp,row.is_complete,row.completed_at||"");
+          baseline.current=JSON.stringify(remote);
+          try{(window as any).LevelUpOfflineProgress?.save(MODULE_ID,remote,{xp:row.xp,isComplete:row.is_complete,completedAt:row.completed_at,pending:false})}catch{}
+          merged=localExists?reconcileDiscovery(remote,local,localRevision!==undefined&&localRevision===revision.current):remote;
+        }else baseline.current=JSON.stringify(normalize(null));
+        setSyncStatus("saved");setCloudReady(true);
       }
-
-      const canonicalName = (profile.data?.display_name || "").trim();
-      if (canonicalName) window.localStorage.setItem(profileNameKey(session.user.id), canonicalName);
-      let merged = journey;
-
-      if (progress.data?.journey_state) {
-        const remote = progress.data.journey_state as unknown as SavedJourney;
-        const normalizedRemote = {
-          ...DEFAULT_JOURNEY,
-          ...remote,
-          exploredStrengths: remote.exploredStrengths ?? [],
-          strengthLensResponses: remote.strengthLensResponses ?? {},
-          explorationSelections: remote.explorationSelections ?? {},
-          completionDate: remote.completionDate ?? "",
-          exploredVisuals: remote.exploredVisuals ?? {},
-          scene: Math.min(remote.scene ?? 0, SCENES.length - 1),
-        };
-        const localIsFurther =
-          journey.completed.length > normalizedRemote.completed.length ||
-          (journey.completed.length === normalizedRemote.completed.length && journey.scene > normalizedRemote.scene);
-        merged = localIsFurther ? journey : normalizedRemote;
-      }
-
-      if (canonicalName) merged = { ...merged, name: canonicalName };
+      const name=(profile.data?.display_name||merged.name||local.name||"").trim();
+      if(profile.data?.display_name)try{localStorage.setItem(profileNameKey(id),name)}catch{}
+      merged={...merged,name};
       setJourney(merged);
-      setDraftName(canonicalName);
-      setStarted(Boolean(canonicalName));
-      setSyncStatus("saved");
-      setCloudReady(true);
+      if(!progress.error)try{localStorage.setItem(key+":revision",JSON.stringify(revision.current))}catch{}
+      setDraftName(name);setStarted(Boolean(name));setHydratedId(id);setReady(true);
+    }).catch(()=>{
+      if(!active)return;setJourney(local);setDraftName(local.name);setStarted(Boolean(local.name));setHydratedId(id);setReady(true);setSyncStatus("error");
     });
-    return () => { active = false; };
-  }, [ready, authReady, session?.user.id]);
+    return()=>{active=false;};
+  },[authReady,session?.user.id]);
 
-  useEffect(() => {
-    if (!ready || !cloudReady || !session || !supabase) return;
+  useEffect(()=>{
+    if(!ready||!session||hydratedId!==session.user.id)return;
+    try{localStorage.setItem(storageKeyFor(session.user.id),JSON.stringify(journey));}catch{}
+    // Publish only synchronized snapshots to the cross-module offline cache.
+    // Unsaved work stays in the Discovery-specific cache for safe reconciliation.
+    if(!cloudReady||JSON.stringify(journey)===baseline.current)return;
     setSyncStatus("saving");
-    const timer = window.setTimeout(async () => {
-      await persistJourney(journey);
-    }, 900);
-    return () => window.clearTimeout(timer);
-  }, [journey, ready, cloudReady, session?.user.id]);
+    const timer=window.setTimeout(()=>{void persistJourney(latest.current)},500);
+    return()=>window.clearTimeout(timer);
+  },[journey,ready,cloudReady,hydratedId,session?.user.id]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -742,7 +741,7 @@ export function DiscoveryExperience() {
       document.head.appendChild(preload);
       return () => preload.remove();
     }
-  }, [journey.scene]);
+  }, [journey.scene,classic]);
 
   useEffect(() => {
     if (videoRef.current) videoRef.current.playbackRate = journey.playbackRate;
@@ -758,8 +757,8 @@ export function DiscoveryExperience() {
   const stage = activity;
   const currentPhase = scene.phase === "map" ? null : STAGES.find((item) => item.id === scene.phase)!;
   const xp = xpForJourney(journey);
-  const percent = journey.completed.length * 20;
-  const allComplete = journey.completed.length === STAGES.length;
+  const allComplete = discoveryComplete(journey);
+  const percent = allComplete ? 100 : journey.completed.length * 20;
   const controlsVisible = started && narrationDone;
   const activityComplete = scene.activity ? journey.completed.includes(scene.activity) : true;
   const summary = useMemo(() => STAGES.map((item) => ({
@@ -768,7 +767,7 @@ export function DiscoveryExperience() {
   })), [journey.answers]);
 
   function canOpenStage(index: number) {
-    return index === 0 || journey.completed.includes(STAGES[index - 1].id);
+    return journey.legacyComplete===true || index === 0 || journey.completed.includes(STAGES[index - 1].id);
   }
 
   function replayNarration() {
@@ -824,7 +823,7 @@ export function DiscoveryExperience() {
     setNarrationDone(false);
     const nextJourney = { ...journey, scene: safeIndex };
     setJourney(nextJourney);
-    if (cloudReady) void persistJourney(nextJourney, true);
+
     if (play) window.setTimeout(replayNarration, 160);
   }
 
@@ -887,12 +886,13 @@ export function DiscoveryExperience() {
     const alreadyComplete = journey.completed.includes(stage.id);
     const nextJourney: SavedJourney = {
       ...journey,
-      answers: { ...journey.answers, [stage.id]: responses },
+      answers: { ...journey.answers, [stage.id]: { ...journey.answers[stage.id], ...responses } },
+      classicState: journey.classicState ? {...journey.classicState,drafts:{...(journey.classicState.drafts as Record<string,unknown>||{}),[stage.id]:{}},steps:{...(journey.classicState.steps as Record<string,unknown>||{}),[stage.id]:0}} : undefined,
       completed: alreadyComplete ? journey.completed : [...journey.completed, stage.id],
       completionDate: stage.id === "nextQuest" ? (journey.completionDate || new Date().toISOString()) : journey.completionDate,
     };
     setJourney(nextJourney);
-    if (cloudReady) void persistJourney(nextJourney, true);
+
     setActivityOpen(false);
     setStrengthLensOpen(false);
     toast.success(alreadyComplete ? "Reflection updated" : "+100 XP — Reflection complete", {
@@ -906,31 +906,52 @@ export function DiscoveryExperience() {
   }
 
   function resetJourney() {
-    if (!window.confirm("Restart Discovery and clear the saved reflections on this device?")) return;
-    setJourney(DEFAULT_JOURNEY);
-    setDraftName("");
-    setStarted(false);
-    setActivityOpen(false);
-    setNarrationStarted(false);
-    setNarrationDone(false);
-    if (cloudReady) void persistJourney(DEFAULT_JOURNEY, true);
-    toast("Discovery restarted");
+    if (!window.confirm("Review Discovery from the beginning? Your reflections and earned points will be kept.")) return;
+    goToScene(0,false);setActivityOpen(false);toast("Review Discovery from the beginning");
   }
 
-  async function persistJourney(nextJourney: SavedJourney, quiet = false) {
-    if (!session || !supabase) return;
-    setSyncStatus("saving");
-    const { error } = await supabase.from("module_progress").upsert({
-      user_id: session.user.id,
-      module_id: MODULE_ID,
-      journey_state: nextJourney,
-      xp: xpForJourney(nextJourney),
-      is_complete: nextJourney.completed.length === STAGES.length,
-      completed_at: nextJourney.completionDate || null,
-    }, { onConflict: "user_id,module_id" });
-    setSyncStatus(error ? "error" : "saved");
-    if (!error) (window as any).LevelUpOfflineProgress?.markSynced(MODULE_ID);
-    if (error && !quiet) toast.error("Cloud save paused. Progress remains saved on this device.");
+  function persistJourney(nextJourney: SavedJourney, quiet = false):Promise<boolean>{
+    const id=session?.user.id, client=supabase;
+    if(!id||!client||account.current!==id||revision.current===undefined)return Promise.resolve(false);
+    const run=async()=>{
+      if(account.current!==id||revision.current===undefined)return false;
+      const snapshot=latest.current,serialized=JSON.stringify(snapshot);
+      if(serialized===baseline.current)return true;
+      setSyncStatus("saving");
+      const payload={user_id:id,module_id:MODULE_ID,journey_state:snapshot,xp:xpForJourney(snapshot),
+        is_complete:discoveryComplete(snapshot),completed_at:snapshot.completionDate||null};
+      try{
+        const result=revision.current===null
+          ? await client.from("module_progress").insert(payload).select("updated_at").single()
+          : await client.from("module_progress").update(payload).eq("user_id",id).eq("module_id",MODULE_ID).eq("updated_at",revision.current).select("updated_at").maybeSingle();
+        if(account.current!==id)return false;
+        if(result.error||!result.data){
+          // A different device or a coach may have saved first. Preserve both
+          // copies; reload to reconcile instead of blindly overwriting cloud data.
+          if(!result.data&&!result.error||result.error?.code==="23505"){revision.current=undefined;setCloudReady(false)}
+          setSyncStatus("error");if(!quiet)toast.error("Cloud save paused. Progress remains on this device; reload Discovery to retry.");return false;
+        }
+        revision.current=result.data.updated_at;baseline.current=serialized;
+        try{
+          localStorage.setItem(storageKeyFor(id),JSON.stringify(latest.current));
+          localStorage.setItem(storageKeyFor(id)+":revision",JSON.stringify(revision.current));
+          (window as any).LevelUpOfflineProgress?.save(MODULE_ID,snapshot,{xp:payload.xp,isComplete:payload.is_complete,completedAt:payload.completed_at,pending:false});
+        }catch{}
+        setSyncStatus("saved");return true;
+      }catch{if(account.current===id)setSyncStatus("error");return false}
+    };
+    void nextJourney;
+    const pending=saveChain.current.catch(()=>false).then(run);
+    saveChain.current=pending;return pending;
+  }
+  async function returnToCity(){
+    if(leaving.current)return;
+    leaving.current=true;setLeavingCity(true);
+    const saved=await persistJourney(latest.current,true);
+    if(!saved&&session&&!window.confirm("Your latest Discovery progress is saved on this device, but cloud sync could not finish. Return to Opportunity City anyway?")){
+      leaving.current=false;setLeavingCity(false);return;
+    }
+    window.location.assign(CITY_URL);
   }
 
   async function sendMagicLink() {
@@ -948,13 +969,14 @@ export function DiscoveryExperience() {
   }
 
   async function signOut() {
+    if(session && !await persistJourney(latest.current,true) && !window.confirm("Cloud sync could not finish. Sign out anyway?"))return;
     await supabase?.auth.signOut();
     setSession(null);
     setCloudReady(false);
     setSyncStatus("local");
   }
 
-  if (!ready || !authReady) return <main className="level-up-shell" aria-label="Loading Discovery" />;
+  if (!authReady || (session && (!ready || hydratedId!==session.user.id))) return <main className="level-up-shell" aria-label="Loading Discovery" />;
 
   if (supabaseConfigured && !session) {
     return (
@@ -968,6 +990,18 @@ export function DiscoveryExperience() {
     );
   }
 
+  const modeSelector=<div role="group" aria-label="Learning environment" style={{display:"flex",gap:4,alignItems:"center",flexShrink:0}}>
+    <button type="button" onClick={()=>changeMode(false)} aria-pressed={!classic} style={{padding:"7px 10px",borderRadius:7,border:"1px solid #71919e",background:classic?"transparent":"#167c76",color:"#fff",fontWeight:700}}>Immersive</button>
+    <button type="button" onClick={()=>changeMode(true)} aria-pressed={classic} style={{padding:"7px 10px",borderRadius:7,border:"1px solid #71919e",background:classic?"#167c76":"transparent",color:"#fff",fontWeight:700}}>Classic</button>
+  </div>;
+  if(classic)return <main style={{background:"#edf2f7",minHeight:"100dvh"}}>
+    <Toaster position="top-center" richColors />
+    <div style={{background:"#132d40",color:"#fff",padding:"8px 16px",display:"flex",alignItems:"center",gap:12,justifyContent:"space-between",flexWrap:"wrap"}}>
+      {modeSelector}
+      <button type="button" disabled={leavingCity} onClick={()=>void returnToCity()} style={{border:"1px solid #71919e",padding:"7px 12px",borderRadius:7,color:"#fff",fontWeight:700}}>{leavingCity?"Saving…":"← Opportunity City"}</button>
+    </div>
+    <ClassicCourse journey={journey} apply={setJourney} sync={syncStatus} onCity={()=>void returnToCity()}/>
+  </main>;
   return (
     <main className={`level-up-shell ${journey.largeText ? "large-text" : ""} ${journey.reducedMotion ? "reduce-motion" : ""}`}>
       <Toaster theme="dark" position="top-center" richColors />
@@ -985,10 +1019,11 @@ export function DiscoveryExperience() {
           <Progress value={percent} aria-label={`${percent}% complete`} />
         </div>
         <div className="topbar-actions">
+          {modeSelector}
           <Button
             className="hud-button city-return-button"
             variant="ghost"
-            onClick={() => window.location.assign("https://pinalworkforce1-del.github.io/Level_Up_Portal/?from=discovery")}
+            onClick={() => void returnToCity()} disabled={leavingCity}
             aria-label="Back to Opportunity City"
             title="Back to Opportunity City"
           >
@@ -1001,7 +1036,7 @@ export function DiscoveryExperience() {
           <Button className="hud-button" variant="ghost" size="icon" onClick={() => setAccessibilityOpen(true)} aria-label="Open accessibility and scene description"><Accessibility /></Button>
           <Button className="hud-button" variant="ghost" size="icon" onClick={togglePlayback} aria-label={playing ? "Pause narration" : "Play narration"}>{playing ? <Pause /> : <Play />}</Button>
           <Button className="hud-button" variant="ghost" size="icon" onClick={toggleAudio} aria-label={journey.audioOn ? "Mute narration" : "Turn on narration"}>{journey.audioOn ? <Volume2 /> : <VolumeX />}</Button>
-          <Button className="hud-button" variant="ghost" size="icon" onClick={resetJourney} aria-label="Restart Discovery"><RotateCcw /></Button>
+          <Button className="hud-button" variant="ghost" size="icon" onClick={resetJourney} aria-label="Review Discovery from the beginning"><RotateCcw /></Button>
           {session ? <Button className="hud-button" variant="ghost" size="icon" onClick={signOut} aria-label="Sign out of Level Up"><LogOut /></Button> : null}
         </div>
       </header>
@@ -1147,6 +1182,7 @@ export function DiscoveryExperience() {
             </button>
           );
         })}
+        {journey.completed.includes("support")?<button className="map-step" onClick={()=>{setJourney(current=>({...current,classicState:{...current.classicState,page:23}}));changeMode(true)}}><span>◎</span>Career Interests</button>:null}
         <button disabled={!allComplete} className="map-step" onClick={() => goToScene(21)}>
           <span>{allComplete ? <Map /> : <LockKeyhole />}</span>Journey Map
         </button>
@@ -1606,9 +1642,11 @@ function ActivityDialog({ open, onOpenChange, stage, initial, explorationThemes,
   const selected = Array.isArray(rawValue) ? rawValue : rawValue ? [rawValue] : [];
   const otherKey = `${question.id}__other`;
   const otherValue = typeof draft[otherKey] === "string" ? draft[otherKey] as string : "";
-  const options = stage.id === "values" && question.id === "brightest_star" && Array.isArray(draft.guiding_stars) && draft.guiding_stars.length
+  const baseOptions = stage.id === "values" && question.id === "brightest_star" && Array.isArray(draft.guiding_stars) && draft.guiding_stars.length
     ? draft.guiding_stars
     : question.options ?? [];
+  const initialValue=initial[question.id];
+  const options=[...new Set([...baseOptions,...(question.id==="brightest_star"?[]:(Array.isArray(initialValue)?initialValue:initialValue?[initialValue]:[]).filter(x=>x!=="Other"))])];
 
   function toggle(option: string) {
     if (question.type === "single") {
@@ -1619,7 +1657,7 @@ function ActivityDialog({ open, onOpenChange, stage, initial, explorationThemes,
     if (current.includes(option)) {
       setDraft((values) => ({ ...values, [question.id]: current.filter((item) => item !== option) }));
     } else if (!question.max || current.length < question.max) {
-      setDraft((values) => ({ ...values, [question.id]: [...current, option] }));
+      setDraft((values) => ({ ...values, [question.id]: question.exclusive?.includes(option)?[option]:[...current.filter(x=>!question.exclusive?.includes(x)), option] }));
     }
   }
 
@@ -1629,6 +1667,7 @@ function ActivityDialog({ open, onOpenChange, stage, initial, explorationThemes,
     const allowedChoices = [...options, ...(question.allowOther ? ["Other"] : [])];
     if (selected.some((value) => !allowedChoices.includes(value))) return false;
     if (question.min && count < question.min) return false;
+    if (question.exclusive && selected.some(x=>question.exclusive?.includes(x))&&count!==1)return false;
     if (question.required && count === 0) return false;
     if (question.allowOther && selected.includes("Other") && !otherValue.trim()) return false;
     return true;
@@ -1728,7 +1767,7 @@ function CoachSummaryDialog({ open, onOpenChange, journey }: { open: boolean; on
   const support = answerText(journey, "support", "biggest_difference");
   const exploredStrengths = STRENGTH_LENS.filter((item) => journey.exploredStrengths.includes(item.id)).map((item) => item.title);
   const exploredThemes = Object.entries(journey.explorationSelections).flatMap(([slide, themes]) => themes.map((theme) => ({ scene: SCENES.find((item) => item.slide === Number(slide))?.title ?? `Scene ${slide}`, theme })));
-  const complete = journey.completed.length === STAGES.length;
+  const complete = discoveryComplete(journey);
   const date = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric" }).format(journey.completionDate ? new Date(journey.completionDate) : new Date());
   const alignment = [
     proudStrength ? `${journey.name} identified ${proudStrength} as a strength they are proud of.` : "Strength reflection is still in progress.",
@@ -1794,3 +1833,4 @@ function JourneyMap({ name, xp, onCertificate, onSummary, onReview }: { name: st
     </div>
   );
 }
+

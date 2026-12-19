@@ -51,7 +51,7 @@ function bind(v:HTMLVideoElement|null){
 function refresh(){
   const shell=document.querySelector<HTMLElement>("main.level-up-shell");
   const stage=document.querySelector<HTMLElement>(".game-stage");
-  if(!shell||!stage)return;
+  if(!shell||!stage){document.getElementById(RAIL_ID)?.remove();return;}
 
   let rail=document.getElementById(RAIL_ID) as HTMLElement|null;
   if(!rail)rail=makeRail();
@@ -99,3 +99,4 @@ function queue(){
 new MutationObserver(queue).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["class","disabled","aria-label"]});
 window.addEventListener("load",queue);
 queue();
+

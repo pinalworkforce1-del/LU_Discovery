@@ -1,0 +1,51 @@
+import fs from 'node:fs';
+const root=new URL('../',import.meta.url);
+const source=fs.readFileSync(new URL('public/discovery-classic-media-test.html',root),'utf8');
+const data=JSON.parse(source.match(/^const DATA=(.*);$/m)[1]);
+let html=source;
+const replace=(a,b)=>{if(!(a instanceof RegExp?a.test(html):html.includes(a)))throw Error('Missing source marker: '+a.slice(0,120));html=html.replace(a,b)};
+replace('<button id="reset">Reset test</button>','');
+replace(/<div class="previewbar"><button id="verify-media"[^\n]+<\/div>/,'<div class="previewbar" id="syncStatus" role="status">Connecting to your Level Up account…</div>');
+replace(/const storageKey="level-up-discovery-classic-media-test-v1:[^\n]+\n/,'');
+replace(/let state=fresh\(\),localOK=true;\ntry\{[^\n]+\n/,'let state=fresh(),localOK=true,syncLabel="Connecting…",initialized=false,seq=0;\nconst channel="levelup-dc-classic-v1",nonce=location.hash.slice(1);\nfunction send(type,extra={}){if(initialized||type==="ready")parent.postMessage({channel,nonce,type,...extra},location.origin)}\n');
+replace('const xp=()=>100*(validCompleted().length+validLenses().length);','const xp=()=>Math.max(Number(state.pointsFloor)||0,100*(validCompleted().length+validLenses().length));');
+replace('function save(){try{localStorage.setItem(storageKey,JSON.stringify(state));localOK=true}catch{localOK=false}updateHUD()}','function save(){if(!initialized)return;send("save",{seq:++seq,snapshot:state});updateHUD()}');
+replace("(localOK?'Device saved':'Device save unavailable')","syncLabel");
+replace("html+'<button data-action=\"reset\" class=\"small\" style=\"width:100%;margin-top:16px\">Reset test progress</button>'","html");
+replace("if(q.id==='purpose_statement'&&legacy&&!opts.includes(legacy)&&legacy!=='Other')opts=[...opts,legacy];","if(q.id!=='brightest_star')opts=uniq([...opts,...(Array.isArray(legacy)?legacy:legacy?[legacy]:[]).filter(x=>x!=='Other')]);");
+replace("E(DATA.careerPrompts[DATA.values.indexOf(v)])","E(DATA.careerPrompts[DATA.values.indexOf(v)]||'How does this value show up in the work and life you want?')");
+replace('Feedback saved in this test','Feedback saved');
+replace('Your answers are saved on this device.','Your answers are saved with your Discovery progress.');
+replace('In live Level Up, your personal reflections are intended to support conversations with authorized coaches. You can keep descriptions brief and avoid sharing unnecessary sensitive details. This test stays on your device.','Your personal reflections are intended to support conversations with authorized coaches. Keep descriptions brief and avoid sharing unnecessary sensitive details.');
+replace('This standalone preview uses the existing Career Tree O*NET assessment locally. No live participant record is accessed.','This is the O*NET interest assessment. Your results are saved with your Discovery reflections and can help you discuss career possibilities with your coach.');
+replace('Resume District would unlock in live Level Up.','Your Discovery completion is shared with Level Up.');
+replace('<p class="section small muted">This standalone preview does not issue a live Level Up certificate or unlock a live module.</p>',`<div class="section">'+B('Return to Opportunity City','city','primary')+'</div>`);
+replace('Protected media test</p>','Classic learning environment</p>');
+replace('This replaces only the local assessment responses.','Your previous interest profile remains saved until you finish the new assessment.');
+replace("case 'reset':reset();break;","case 'city':saveDraftInput();save();send('city');break;");
+replace(/function reset\(\)\{[^\n]+\n/,'');
+replace("$('reset').onclick=reset;","");
+replace('render();setupQA();',`if(window.parent!==window && /^[a-zA-Z0-9-]{16,80}$/.test(nonce)){
+ window.addEventListener("message",event=>{
+   if(event.origin!==location.origin||event.source!==parent||event.data?.channel!==channel||event.data?.nonce!==nonce)return;
+   const m=event.data;
+   if(m.type==="init"&&!initialized){
+     state={...fresh(),...m.snapshot,interest:{...freshInterest(),...m.snapshot.interest},practice:{...fresh().practice,...m.snapshot.practice}};
+     initialized=true;render();
+     if(state.legacyComplete&&!allComplete())$('syncStatus').textContent="Discovery was previously completed. You can review this course without losing that completion.";
+   }else if(m.type==="status"){
+     syncLabel=m.sync==="saved"?"Account saved":m.sync==="saving"?"Saving…":m.sync==="error"?"Device saved · cloud sync needs attention":"Device saved";
+     $('syncStatus').textContent=syncLabel+(state.legacyComplete&&!allComplete()?" · Prior Discovery completion preserved":"");renderNav();
+   }else if(m.type==="flush"){saveDraftInput();save();send("flushed",{requestId:m.requestId});}
+ });
+ send("ready");const readyRetry=setInterval(()=>{if(initialized)clearInterval(readyRetry);else send("ready")},500);
+}else{$('syncStatus').textContent="Open Discovery from Opportunity City to access your account.";$('content').innerHTML='<article class="panel"><h1>Discovery Classic</h1><p>Open Discovery from Opportunity City to continue your saved learning journey.</p><a href="'+MEDIA_LOGIN+'">Go to Opportunity City</a></article>';}
+`);
+replace(/<title>[^<]+<\/title>/,'<title>Discovery Classic · Level Up</title>');
+replace(/function setupQA\(\)\{[\s\S]*?\n\}\n\n/,'');
+replace('if(oldUser!==newUser){location.reload();return}','if(oldUser!==newUser){MEDIA_CACHE.clear();MEDIA_PENDING.clear();mediaIdentity=null;document.body.textContent="Account changed. Return to Discovery to continue.";return}');
+// Keep the displayed counters in sync with shared historical records. Filter out obsolete visual example ids.
+replace("(state.exploredVisuals[13]||[]).length","DATA.explorers[13].visualItems.filter(x=>(state.exploredVisuals[13]||[]).includes(x.id)).length");
+fs.writeFileSync(new URL('public/classic-course.html',root),html);
+const compact=data.activities.map(a=>({id:a.id,questions:a.questions.map(({id,prompt,type,options,required,min,max,allowOther,exclusive})=>({id,prompt,type,options,required,min,max,allowOther,exclusive}))}));
+fs.writeFileSync(new URL('src/discovery-classic-questions.ts',root),'// Generated from the approved Discovery Classic course. Keep question IDs stable.\nexport const CLASSIC_QUESTIONS = '+JSON.stringify(compact,null,2)+';\n');

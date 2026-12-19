@@ -1,0 +1,270 @@
+// Generated from the approved Discovery Classic course. Keep question IDs stable.
+export const CLASSIC_QUESTIONS = [
+  {
+    "id": "strengths",
+    "questions": [
+      {
+        "id": "most_like_me",
+        "prompt": "Which patterns feel most like you? Choose up to three.",
+        "type": "multi",
+        "options": [
+          "I enjoy helping people.",
+          "I stay calm when things get stressful.",
+          "I like solving problems.",
+          "I enjoy building or fixing things.",
+          "I'm creative.",
+          "I'm dependable.",
+          "I enjoy learning new things.",
+          "I work well with others.",
+          "I like being organized.",
+          "I enjoy leading others.",
+          "I'm a good listener.",
+          "I adapt quickly to change."
+        ],
+        "max": 3,
+        "allowOther": true
+      },
+      {
+        "id": "proudest_strength",
+        "prompt": "Which strength are you proud of or would you like to explore further?",
+        "type": "single",
+        "options": [
+          "I enjoy helping people.",
+          "I stay calm when things get stressful.",
+          "I like solving problems.",
+          "I enjoy building or fixing things.",
+          "I'm creative.",
+          "I'm dependable.",
+          "I enjoy learning new things.",
+          "I work well with others.",
+          "I like being organized.",
+          "I enjoy leading others.",
+          "I'm a good listener.",
+          "I adapt quickly to change."
+        ],
+        "required": true,
+        "allowOther": true
+      },
+      {
+        "id": "strength_setting",
+        "prompt": "Where have you noticed this possible strength? Choose all that apply.",
+        "type": "multi",
+        "options": [
+          "At school",
+          "At work",
+          "At home",
+          "Playing sports",
+          "Helping family",
+          "Volunteering",
+          "With friends",
+          "In another situation"
+        ],
+        "required": true
+      },
+      {
+        "id": "strength_story",
+        "prompt": "Describe a moment when you noticed this pattern. What felt engaging or natural? Where else might it show up? If you are unsure, what would you like to explore?",
+        "type": "text",
+        "required": true
+      },
+      {
+        "id": "growth_skill",
+        "prompt": "Which skill would you like to develop further?",
+        "type": "single",
+        "options": [
+          "Communication",
+          "Leadership",
+          "Problem Solving",
+          "Teamwork",
+          "Organization",
+          "Creativity",
+          "Confidence",
+          "Adaptability",
+          "Time Management",
+          "Helping Others",
+          "Technical Skills",
+          "Learning New Things"
+        ],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "values",
+    "questions": [
+      {
+        "id": "guiding_stars",
+        "prompt": "Choose five core values that matter most to you today.",
+        "type": "multi",
+        "options": [
+          "Helping Others",
+          "Independence",
+          "Family",
+          "Adventure",
+          "Creativity",
+          "Learning",
+          "Stability",
+          "Respect",
+          "Leadership",
+          "Financial Security",
+          "Basic Needs & Safety"
+        ],
+        "min": 5,
+        "max": 5
+      },
+      {
+        "id": "brightest_star",
+        "prompt": "Which one of your five values is your highest priority right now?",
+        "type": "single",
+        "options": [
+          "Helping Others",
+          "Independence",
+          "Family",
+          "Adventure",
+          "Creativity",
+          "Learning",
+          "Stability",
+          "Respect",
+          "Leadership",
+          "Financial Security",
+          "Basic Needs & Safety"
+        ]
+      },
+      {
+        "id": "value_reason",
+        "prompt": "Why is this value your highest priority right now?",
+        "type": "text",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "purpose",
+    "questions": [
+      {
+        "id": "purpose_statement",
+        "prompt": "Which kind of impact or motivation feels meaningful to you, regardless of the activity?",
+        "type": "single",
+        "options": [
+          "Help others grow and gain confidence.",
+          "Make a positive difference in someone’s life.",
+          "Solve problems that matter.",
+          "Build a better future for myself.",
+          "Provide for people I care about.",
+          "Overcome challenges and show myself what is possible.",
+          "Create something meaningful.",
+          "Leave things better than I found them.",
+          "I am still exploring what feels meaningful."
+        ],
+        "required": true,
+        "allowOther": true
+      },
+      {
+        "id": "common_thread",
+        "prompt": "Think of a moment that felt meaningful. What mattered about the outcome, and who or what benefited?",
+        "type": "text",
+        "required": true
+      },
+      {
+        "id": "five_years",
+        "prompt": "In five years, what difference or progress would you like to have made in your own life or the lives of others?",
+        "type": "text",
+        "required": true
+      },
+      {
+        "id": "keep_going",
+        "prompt": "What reason might help you keep moving toward a meaningful goal when circumstances are difficult?",
+        "type": "single",
+        "options": [
+          "My future is worth working for.",
+          "My family is counting on me.",
+          "I want to prove to myself that I can succeed.",
+          "Every small step matters.",
+          "I want opportunities I didn't have before.",
+          "I don't know yet…but I'm ready to find out."
+        ],
+        "required": true,
+        "allowOther": true
+      }
+    ]
+  },
+  {
+    "id": "support",
+    "questions": [
+      {
+        "id": "challenges",
+        "prompt": "What challenges could make it harder for you to reach your goals over the next 6–12 months?",
+        "type": "multi",
+        "options": [
+          "I don't have reliable transportation.",
+          "I need help getting to work or training.",
+          "I need to finish high school or earn my GED.",
+          "I want more education or training.",
+          "Money is a challenge right now.",
+          "I need help paying for work-related expenses.",
+          "Childcare or family responsibilities.",
+          "Caring for someone else.",
+          "Stable housing is a concern.",
+          "Physical health.",
+          "Mental health.",
+          "Recovery.",
+          "Balancing work, school, and family.",
+          "I'm not sure where to start.",
+          "I worry I'm not ready.",
+          "Something else I'd like to discuss with my Career Coach.",
+          "Food or other basic needs.",
+          "Navigating justice-system requirements or community reentry.",
+          "None at this time",
+          "Prefer to discuss with my coach"
+        ],
+        "required": true,
+        "exclusive": [
+          "None at this time",
+          "Prefer to discuss with my coach"
+        ]
+      },
+      {
+        "id": "biggest_difference",
+        "prompt": "What support, if any, would make the biggest difference right now? You can also write “None at this time” or “Prefer to discuss with my coach.”",
+        "type": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "nextQuest",
+    "questions": [
+      {
+        "id": "goal",
+        "prompt": "What is one goal that would move you closer to the future you want to build?",
+        "type": "single",
+        "options": [
+          "Complete a Paid Work Experience",
+          "Earn a credential",
+          "Graduate High School / GED",
+          "Get my driver's license",
+          "Find a job",
+          "Improve my résumé",
+          "Practice interviewing",
+          "Explore careers",
+          "Attend college",
+          "Complete training",
+          "Start an apprenticeship",
+          "Build confidence",
+          "Find safe and stable housing",
+          "Meet basic needs",
+          "Arrange transportation or other support",
+          "Talk with my coach about next steps"
+        ],
+        "required": true,
+        "allowOther": true
+      },
+      {
+        "id": "goal_reason",
+        "prompt": "Why does that goal matter to you?",
+        "type": "text",
+        "required": true
+      }
+    ]
+  }
+];
