@@ -991,14 +991,14 @@ export function DiscoveryExperience() {
   }
 
   const modeSelector=<div role="group" aria-label="Learning environment" style={{display:"flex",gap:4,alignItems:"center",flexShrink:0}}>
-    <button type="button" onClick={()=>changeMode(false)} aria-pressed={!classic} style={{padding:"7px 10px",borderRadius:7,border:"1px solid #71919e",background:classic?"transparent":"#167c76",color:"#fff",fontWeight:700}}>Immersive</button>
-    <button type="button" onClick={()=>changeMode(true)} aria-pressed={classic} style={{padding:"7px 10px",borderRadius:7,border:"1px solid #71919e",background:classic?"#167c76":"transparent",color:"#fff",fontWeight:700}}>Classic</button>
+    <button type="button" onClick={()=>changeMode(false)} aria-pressed={!classic} style={{padding:"7px 10px",borderRadius:7,border:"1px solid #71919e",background:classic?"#10243a":"#167c76",color:"#fff",fontWeight:700}}>Immersive</button>
+    <button type="button" onClick={()=>changeMode(true)} aria-pressed={classic} style={{padding:"7px 10px",borderRadius:7,border:"1px solid #71919e",background:classic?"#81e8d4":"transparent",color:classic?"#062b2e":"#fff",fontWeight:700}}>Classic</button>
   </div>;
-  if(classic)return <main style={{background:"#edf2f7",minHeight:"100dvh"}}>
-    <Toaster position="top-center" richColors />
-    <div style={{background:"#132d40",color:"#fff",padding:"8px 16px",display:"flex",alignItems:"center",gap:12,justifyContent:"space-between",flexWrap:"wrap"}}>
+  if(classic)return <main style={{background:"#070c20",minHeight:"100dvh",colorScheme:"dark"}}>
+    <Toaster theme="dark" position="top-center" richColors />
+    <div style={{background:"#080d1c",borderBottom:"1px solid #2a4057",color:"#eef8ff",padding:"7px 12px",display:"flex",alignItems:"center",gap:10,justifyContent:"flex-start",flexWrap:"wrap"}}>
       {modeSelector}
-      <button type="button" disabled={leavingCity} onClick={()=>void returnToCity()} style={{border:"1px solid #71919e",padding:"7px 12px",borderRadius:7,color:"#fff",fontWeight:700}}>{leavingCity?"Saving…":"← Opportunity City"}</button>
+      <button type="button" disabled={leavingCity} onClick={()=>void returnToCity()} style={{border:"1px solid #3b5870",background:"#10243a",padding:"7px 12px",borderRadius:7,color:"#eef8ff",fontWeight:700}}>{leavingCity?"Saving…":"← Opportunity City"}</button>
     </div>
     <ClassicCourse journey={journey} apply={setJourney} sync={syncStatus} onCity={()=>void returnToCity()}/>
   </main>;

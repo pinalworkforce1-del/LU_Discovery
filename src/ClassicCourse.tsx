@@ -26,6 +26,6 @@ export default function ClassicCourse<T extends SharedDiscovery>({journey,apply,
     return()=>{window.removeEventListener("message",receive);clearTimeout(timer)};
   },[]);
   useEffect(()=>{if(ready)frame.current?.contentWindow?.postMessage({channel:"levelup-dc-classic-v1",nonce:nonce.current,type:"status",sync},location.origin)},[sync,ready]);
-  return <>{!ready&&<div role="status" style={{padding:"1rem",color:"#132d40",background:"#fff"}}>{failed?"Classic could not load. Switch to Immersive, then back to Classic to retry.":"Loading your saved Classic learning journey…"}</div>}
-    <iframe ref={frame} title="Discovery Classic learning journey" src={import.meta.env.BASE_URL+"classic-course.html#"+nonce.current} allow="autoplay; fullscreen" style={{display:"block",width:"100%",height:"calc(100dvh - 58px)",border:0,visibility:ready?"visible":"hidden",background:"#edf2f7"}}/></>;
+  return <>{!ready&&<div role="status" style={{padding:"1rem",color:"#a8bacf",background:"#070c20"}}>{failed?"Classic could not load. Switch to Immersive, then back to Classic to retry.":"Loading your saved Classic learning journey…"}</div>}
+    <iframe ref={frame} title="Discovery Classic learning journey" src={import.meta.env.BASE_URL+"classic-course.html#"+nonce.current} allow="autoplay; fullscreen" style={{display:"block",width:"100%",height:"calc(100dvh - 58px)",border:0,visibility:ready?"visible":"hidden",background:"#070c20"}}/></>;
 }
