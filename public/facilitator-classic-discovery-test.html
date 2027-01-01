@@ -27,7 +27,7 @@ const lessonTitles=[
 'Support makes progress possible','What you already bring','Identify barriers and resources','Identify your support','Your support snapshot',
 'Explore your career interests','O*NET Interest Profiler','Your career interest snapshot',
 'Turn self-knowledge into action','What you have learned about yourself','Make your next step reachable','Choose your next step','Your Discovery snapshot and next steps'];
-let page=-1,connected=false,initialized=false,revision=0,nonce=crypto.randomUUID(),snapshot={},ready=false;
+let page=-1,connected=false,initialized=false,revision=0,lastRemoteRevision=-1,nonce=crypto.randomUUID(),snapshot={},ready=false;
 let classroomIdentity=null;
 let identityIssue='';
 let staffToken='';
@@ -56,8 +56,20 @@ snapshot=readLocal();
 function showPage(){const i=page+1;$('lesson').textContent=(i>=0&&i<lessonTitles.length?lessonTitles[i]:'Welcome to Discovery')+' · '+Math.max(1,i+1)+' / 32';$('previous').disabled=!facilitator||page<=-1;$('next').disabled=!facilitator||page>=30}
 function post(type,extra={}){$('course').contentWindow?.postMessage({channel:'levelup-dc-classic-v1',nonce,type,...extra},location.origin)}
 function loadFrame(){nonce=crypto.randomUUID();ready=false;initialized=false;$('course').src='classic-course.html#'+nonce}
-function goTo(i,send=true){if(!Number.isInteger(i)||i< -1||i>30)return;page=i;
-showPage();loadFrame();if(send&&facilitator&&connected){revision++;void channel.send({type:'broadcast',event:'classic_discovery_page',payload:{page,revision}})}}
+function goTo(i,send=true){
+ if(!Number.isInteger(i)||i < -1||i > 30)return;
+ if(i===page && ready)return;
+ page=i;showPage();
+ // Keep the Classic course's iframe and answers alive when navigating.
+ if(ready)post('navigate',{page});else loadFrame();
+ if(send&&facilitator&&connected){
+   revision++;
+   void channel.track({role:'facilitator',module:'classic-discovery',page,revision,online_at:new Date().toISOString()});
+   void channel.send({type:'broadcast',event:'classic_discovery_page',payload:{room,page,revision}}).then(result=>{
+     if(result!=='ok')console.warn('Classic page broadcast status',result);
+   }).catch(error=>console.warn('Classic page broadcast failed',error));
+ }
+}
 const link=new URL(location.href);link.searchParams.set('role','participant');
 $('joinLink').href=link.href;$('joinLink').textContent=link.href;
 $('mapLink').href='level-up-live-classic.html?room='+encodeURIComponent(room);
@@ -94,17 +106,34 @@ window.addEventListener('message',async e=>{
    snapshot=m.snapshot;try{localStorage.setItem(storageKey,JSON.stringify(snapshot))}catch(err){console.warn('Local test save failed',err)}
  }
 });
-channel.on('broadcast',{event:'classic_discovery_page'},({payload})=>{
- if(facilitator||!Number.isInteger(payload?.page)||payload.page< -1||payload.page>30)return;
+function followRemote(payload){
+ if(facilitator||!payload||!Number.isInteger(payload.page)||payload.page < -1||payload.page > 30)return;
+ if(payload.room && payload.room!==room)return;
+ const incomingRevision=Number.isSafeInteger(payload.revision)?payload.revision:0;
+ if(incomingRevision < lastRemoteRevision)return;
+ if(incomingRevision===lastRemoteRevision && payload.page===page)return;
+ lastRemoteRevision=incomingRevision;
  if(payload.page!==page)goTo(payload.page,false);
+}
+channel.on('broadcast',{event:'classic_discovery_page'},({payload})=>{
+ followRemote(payload);
 }).on('broadcast',{event:'classic_discovery_hello'},()=>{
- if(facilitator&&connected)void channel.send({type:'broadcast',event:'classic_discovery_page',payload:{page,revision}})
+ if(facilitator&&connected)void channel.send({type:'broadcast',event:'classic_discovery_page',payload:{room,page,revision}});
 }).on('presence',{event:'sync'},()=>{
- let count=0;for(const peers of Object.values(channel.presenceState()))for(const peer of peers)if(peer.role==='participant'&&peer.module==='classic-discovery')count++;
+ let count=0,latest=null;
+ for(const peers of Object.values(channel.presenceState()))for(const peer of peers){
+   if(peer.role==='participant'&&peer.module==='classic-discovery')count++;
+   if(!facilitator&&peer.role==='facilitator'&&peer.module==='classic-discovery'&&Number.isInteger(peer.page)){
+     if(!latest||(Number(peer.revision)||0)>(Number(latest.revision)||0))latest=peer;
+   }
+ }
  $('presence').textContent=count+' participant'+(count===1?'':'s')+' online';
+ if(latest)followRemote({room,page:latest.page,revision:latest.revision});
 }).subscribe(async status=>{
- connected=status==='SUBSCRIBED';$('connection').textContent=connected?'Classroom connected':'Connection: '+status;
- if(connected){await channel.track({role:facilitator?'facilitator':display?'display':'participant',module:'classic-discovery'});
+ connected=status==='SUBSCRIBED';
+ $('connection').textContent=connected?'Classroom connected':'Connection: '+status;
+ if(connected){
+   await channel.track({role:facilitator?'facilitator':display?'display':'participant',module:'classic-discovery',...(facilitator?{page,revision}:{}),online_at:new Date().toISOString()});
    if(!facilitator)await channel.send({type:'broadcast',event:'classic_discovery_hello',payload:{room}});
  }
 });
