@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Classic Discovery · Join Level Up Live</title>
+<style>
+:root{font:16px/1.5 Inter,system-ui,Arial,sans-serif;color:#eef8ff;background:#071222}*{box-sizing:border-box}body{margin:0}main{max-width:650px;margin:0 auto;padding:20px}header{background:#102d49;border-bottom:4px solid #80e4d2;padding:20px}header b{font-size:19px}header small{display:block;color:#9feada;letter-spacing:.08em;font-weight:750}.panel{background:#112138;border:1px solid #335469;border-radius:20px;padding:24px;margin-top:20px;box-shadow:0 12px 40px #0005}.kicker{color:#84e9d7;font-size:12px;font-weight:850;letter-spacing:.11em;text-transform:uppercase}.center{text-align:center;padding:38px 15px}.center .icon{font-size:49px;margin-bottom:12px}.center h1{font-size:clamp(25px,6vw,36px);margin:0 0 10px}.center p{color:#c9d8e6;margin:0}.badge{border:1px solid #48677e;color:#bfe4eb;border-radius:999px;padding:6px 10px;font-size:12px}.status{display:flex;justify-content:space-between;align-items:center;gap:12px}.q{border:1px solid #365368;border-radius:14px;background:#0d1c31;padding:14px;margin:15px 0}.q label{display:block;font-weight:750;margin-bottom:10px}.options{display:grid;gap:7px}.option{display:flex;gap:9px;align-items:flex-start;padding:9px;border:1px solid #436177;border-radius:9px;cursor:pointer}.option:has(input:checked){background:#153f3c;border-color:#80e4d2}.option input{margin-top:4px;accent-color:#80e4d2}.field{width:100%;border:1px solid #63869d;background:#081827;color:white;border-radius:8px;padding:12px;font:inherit;resize:vertical}button{background:#80e4d2;border:0;border-radius:9px;padding:12px 17px;color:#082331;font:inherit;font-weight:750;cursor:pointer}button:disabled{opacity:.5}.help{font-size:12px;color:#b9cedd}.error{color:#ffbeae}h2{margin:4px 0}p{line-height:1.5}#activity{display:none}#activity.active{display:block}#neutral{display:block}#neutral.hidden{display:none}
+</style></head><body>
+<header><b>LEVEL UP <small>LIVE · CLASSIC DISCOVERY</small></b></header>
+<main><div class="status"><span class="badge" id="connection">Connecting to classroom…</span><span class="badge">Room <b id="room"></b></span></div>
+<section id="neutral" class="panel center"><div class="icon">👀</div><div class="kicker">You're connected</div><h1>Look at the shared screen</h1><p>Follow Nova and your facilitator. An activity will appear here when it's time for you to participate.</p><p class="help" style="margin-top:20px" id="hint">Your phone is ready.</p></section>
+<section id="activity" class="panel"><div class="kicker">Your activity</div><h2 id="heading"></h2><p id="intro" class="help"></p><form id="form"><div id="questions"></div><button id="submit" type="submit">Save my reflection</button><p id="message" role="status"></p></form></section>
+<p class="help" style="text-align:center">Private classroom test: answers are stored only on this device. The facilitator sees completion counts, not your written reflections.</p>
+</main>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';
+import {initFacilitatedIdentity} from './facilitated-identity.js?v=20270101classic';
+import {CLASSIC_DISCOVERY_ACTIVITIES} from './classic-discovery-activities.js';
+const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
+const room=(params.get('room')||'').toUpperCase().replace(/[^A-Z2-9]/g,'');
+if(room.length<8){$('connection').textContent='Invalid room link';throw Error('Room code missing')}
+$('room').textContent=room;
+const client=createClient('https://dnijrzotfyvmmnmueknk.supabase.co','sb_publishable_qSEo4iczJBozMaSIvTKisw_BsJy-iPc',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+const clientId=crypto.randomUUID();
+let identity=null,connected=false,active=null,completed=new Set(),lastRevision=-1;
+const store='levelup-live-classic-reflections:'+room;
+let saved={};try{saved=JSON.parse(localStorage.getItem(store)||'{}')||{}}catch{}
+function esc(v){return String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))}
+function showNeutral(note='Your phone is ready.'){$('neutral').classList.remove('hidden');$('activity').classList.remove('active');$('hint').textContent=note}
+function showActivity(id){
+ const activity=CLASSIC_DISCOVERY_ACTIVITIES.find(x=>x.id===id);if(!activity){showNeutral();return}
+ active=id;$('heading').textContent=activity.label+' reflection';$('intro').textContent=activity.intro||'Complete this reflection on your device.';
+ const answers=saved[id]||{};
+ $('questions').innerHTML=activity.questions.map(q=>{
+   const inputId='q-'+q.id,selected=answers[q.id]||[];
+   let inner='';
+   if(q.type==='text')inner='<textarea class="field" rows="4" name="'+esc(q.id)+'" id="'+esc(inputId)+'">'+esc(selected)+'</textarea>';
+   else inner='<div class="options">'+q.options.map((o,i)=>{
+    const checked=(q.type==='multi'?Array.isArray(selected)&&selected.includes(o):selected===o);
+    return '<label class="option"><input type="'+(q.type==='multi'?'checkbox':'radio')+'" name="'+esc(q.id)+'" value="'+esc(o)+'" '+(checked?'checked':'')+'>'+esc(o)+'</label>';
+   }).join('')+'</div>';
+   return '<div class="q"><label for="'+esc(inputId)+'">'+esc(q.prompt)+'</label>'+inner+(q.max?'<p class="help">Select up to '+q.max+'.</p>':'')+'</div>';
+ }).join('');
+ $('message').textContent='';$('neutral').classList.add('hidden');$('activity').classList.add('active');
+}
+function applyState(state){
+ if(!state||state.room!==room||!Number.isInteger(state.revision)||state.revision<lastRevision)return;
+ lastRevision=state.revision;
+ if(state.activity&&CLASSIC_DISCOVERY_ACTIVITIES.some(a=>a.id===state.activity)){
+   if(active!==state.activity||!$('activity').classList.contains('active'))showActivity(state.activity);
+ }else{active=null;showNeutral()}
+}
+const channel=client.channel('levelup:facilitator:'+room,{config:{broadcast:{self:false},presence:{key:clientId}}});
+$('form').onsubmit=async event=>{
+ event.preventDefault();if(!active)return;
+ const activity=CLASSIC_DISCOVERY_ACTIVITIES.find(a=>a.id===active),answers={};
+ for(const q of activity.questions){
+   const controls=[...$('form').querySelectorAll('[name="'+q.id+'"]')];
+   const value=q.type==='multi'?controls.filter(x=>x.checked).map(x=>x.value):q.type==='single'?(controls.find(x=>x.checked)?.value||''):(controls[0]?.value.trim()||'');
+   if(q.max&&Array.isArray(value)&&value.length>q.max){$('message').textContent='Choose no more than '+q.max+' for '+q.prompt;return}
+   if(q.required&&(!value||(Array.isArray(value)&&!value.length))){$('message').textContent='Please complete: '+q.prompt;return}
+   answers[q.id]=value;
+ }
+ saved[active]=answers;
+ try{localStorage.setItem(store,JSON.stringify(saved))}catch(error){$('message').textContent='Unable to save on this device. Check available storage.';return}
+ completed.add(active);
+ if(connected)await channel.send({type:'broadcast',event:'classic_activity_complete',payload:{room,activity:active,clientId}}).catch(console.warn);
+ $('message').textContent='Reflection saved on this device.';
+ showNeutral('Reflection saved. Look at the shared screen for the next lesson.');
+};
+try{
+ identity=await initFacilitatedIdentity({room});
+}catch(error){
+ $('connection').textContent='Identity connection unavailable';
+ $('hint').textContent='Your classroom sign-in could not be completed. Reopen the participant link.';
+ console.warn('Facilitated identity unavailable',error);
+}
+channel.on('broadcast',{event:'classic_activity_state'},({payload})=>applyState(payload))
+.on('broadcast',{event:'classic_discovery_page'},()=>{if(!active)showNeutral()})
+.on('presence',{event:'sync'},()=>{
+ const peers=Object.values(channel.presenceState()).flat();
+ const facilitator=peers.filter(p=>p.role==='facilitator'&&p.module==='classic-discovery').sort((a,b)=>(b.revision||0)-(a.revision||0))[0];
+ if(facilitator&&facilitator.activityRevision!==undefined)applyState({room,activity:facilitator.activeActivity||null,revision:facilitator.activityRevision});
+}).subscribe(async status=>{
+ connected=status==='SUBSCRIBED';$('connection').textContent=connected?'Connected to live classroom':'Classroom: '+status;
+ if(connected){
+  await channel.track({role:'participant',module:'classic-discovery',participant_id:identity?.participant?.id||null,online_at:new Date().toISOString()});
+  await channel.send({type:'broadcast',event:'classic_participant_hello',payload:{room,clientId}});
+ }
+});
+window.addEventListener('beforeunload',()=>{try{channel.untrack();client.removeChannel(channel)}catch{}});
+</script></body></html>
