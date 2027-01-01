@@ -8,6 +8,9 @@ replace('<button id="reset">Reset test</button>','');
 replace(/<div class="previewbar"><button id="verify-media"[^\n]+<\/div>/,'<div class="previewbar" id="syncStatus" role="status">Connecting to your Level Up account…</div>');
 replace(/const storageKey="level-up-discovery-classic-media-test-v1:[^\n]+\n/,'');
 replace(/let state=fresh\(\),localOK=true;\ntry\{[^\n]+\n/,'let state=fresh(),localOK=true,syncLabel="Connecting…",initialized=false,seq=0;\nconst channel="levelup-dc-classic-v1",nonce=location.hash.slice(1);\nfunction send(type,extra={}){if(initialized||type==="ready")parent.postMessage({channel,nonce,type,...extra},location.origin)}\n');
+// In classroom mode the facilitator may lead lessons in order without awarding
+// unearned participant reflections or altering individual completion gates.
+replace('function accessiblePage(i){if(i===INTRO_PAGE)return true;', 'function accessiblePage(i){if(state.classroomMode && Number.isInteger(i) && i>=INTRO_PAGE && i<lessons.length)return true;if(i===INTRO_PAGE)return true;');
 replace('const xp=()=>100*(validCompleted().length+validLenses().length);','const xp=()=>Math.max(Number(state.pointsFloor)||0,100*(validCompleted().length+validLenses().length));');
 replace('function save(){try{localStorage.setItem(storageKey,JSON.stringify(state));localOK=true}catch{localOK=false}updateHUD()}','function save(){if(!initialized)return;send("save",{seq:++seq,snapshot:state});updateHUD()}');
 replace("(localOK?'Device saved':'Device save unavailable')","syncLabel");
