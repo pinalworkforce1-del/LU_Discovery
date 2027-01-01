@@ -53,7 +53,7 @@ if(!facilitator){$('previous').hidden=true;$('next').hidden=true}
 if(room.length<8){$('connection').textContent='Missing room code';$('next').disabled=true;$('previous').disabled=true;throw Error('Valid Level Up Live room required')}
 $('code').textContent=room;
 const channel=supabase.channel(channelName,{config:{broadcast:{self:false},presence:{key:clientId}}});
-window.addEventListener('message',e=>{
+window.addEventListener('message',async e=>{
  if(e.origin!==location.origin||e.source!==$('course').contentWindow)return;
  const m=e.data;if(!m||m.channel!=='levelup-dc-classic-v1'||m.nonce!==nonce)return;
  if(m.type==='ready'&&!initialized){initialized=true;ready=true;post('init',{snapshot:{...snapshot,page,classroomMode:true}});post('status',{sync:'local'});}
