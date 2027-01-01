@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Level Up Live · Classic Classroom</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 Inter,system-ui,Arial,sans-serif;color:#e8f6ff;background:#070d1b}*{box-sizing:border-box}body{margin:0}header{padding:20px max(20px,calc((100vw - 1160px)/2));background:#0d1d31;border-bottom:3px solid #78dfcc;display:flex;gap:18px;align-items:center;flex-wrap:wrap}.logo{font-size:21px;font-weight:850}.logo small{display:block;color:#86e6d3;font-size:12px;letter-spacing:.08em}.pill{border:1px solid #54758b;padding:7px 12px;border-radius:999px;font-size:13px}main{max-width:1160px;padding:28px 20px 60px;margin:auto}.eyebrow{color:#86e6d3;letter-spacing:.13em;text-transform:uppercase;font-size:12px;font-weight:850}.hero{padding:28px;border-radius:20px;background:linear-gradient(110deg,#12283c,#11192e);border:1px solid #31526c}.hero h1{font-size:clamp(30px,4vw,45px);margin:6px 0}.hero p{color:#c1d4e4;max-width:750px}.room{margin:20px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.room strong{font-size:23px;letter-spacing:.13em;margin-right:12px}button,a.cta{display:inline-block;background:#80e7d4;color:#081a23;text-decoration:none;border:0;border-radius:10px;padding:11px 17px;font:inherit;font-weight:750;cursor:pointer}a.secondary{background:#1b3a51;color:#e8f6ff;border:1px solid #456c81}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px;margin-top:23px}.card{border:1px solid #2b4962;border-radius:16px;padding:20px;background:#0d1a2d;display:flex;flex-direction:column}.card.active{border-color:#60c6b3}.card h3{margin:6px 0}.card p{color:#b2c7d7;flex:1;margin:0 0 18px}.card .number{color:#80e7d4;font-size:13px;font-weight:750}.card .soon{opacity:.6;padding:8px 0}.note{margin-top:25px;color:#b8cbda;font-size:13px}.link{word-break:break-all;font-size:13px;color:#87e8d8}.stage{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:700px){.stage{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="logo">LEVEL UP <small>LIVE · CLASSIC CLASSROOM</small></div><span class="pill" id="status">Classroom ready</span><span class="pill">Room <b id="room"></b></span></header>
+<main><section class="hero"><span class="eyebrow">Opportunity City · Facilitated Learning</span><h1>Classic Classroom</h1><p>The Classic curriculum, taught together. Keep one room code as you travel through each destination. Facilitators control the lessons; each participant completes their activities on their own device.</p></section>
+<div class="room"><strong id="code"></strong><button id="copy">Copy participant link</button><a class="cta secondary" id="display" target="_blank" rel="noopener">Open classroom display</a></div>
+<div class="stage"><div><b>Participant entry</b><p class="link" id="joinText"></p></div><div><b>Classroom display</b><p>Use the display link on your projector, and run the facilitator controls on this device.</p></div></div>
+<section class="cards">
+ <article class="card active"><div class="number">01 · FOUNDATION</div><h3>Discovery</h3><p>Strengths · Values · Purpose · Support · Career Interests · Next Steps</p><a class="cta" id="discovery">Launch Classic Discovery</a></article>
+ <article class="card"><div class="number">02 · DISTRICT</div><h3>Resume District</h3><p>Classic facilitated adaptation follows Discovery testing.</p><span class="soon">Coming to Classic Live</span></article>
+ <article class="card"><div class="number">03 · CHECKPOINT</div><h3>Confidence Checkpoint</h3><p>Classic facilitated adaptation follows Discovery testing.</p><span class="soon">Coming to Classic Live</span></article>
+ <article class="card"><div class="number">04 · ARENA</div><h3>Interview Arena</h3><p>Classic facilitated adaptation follows Discovery testing.</p><span class="soon">Coming to Classic Live</span></article>
+ <article class="card"><div class="number">05 · CHALLENGE</div><h3>First Day Challenge</h3><p>Classic facilitated adaptation follows Discovery testing.</p><span class="soon">Coming to Classic Live</span></article>
+ <article class="card"><div class="number">06 · PASSAGE</div><h3>Shadow Passage</h3><p>Classic facilitated adaptation follows Discovery testing.</p><span class="soon">Coming to Classic Live</span></article>
+ <article class="card"><div class="number">07 · LIFE SKILLS</div><h3>Money Moves</h3><p>Classic facilitated adaptation follows Discovery testing.</p><span class="soon">Coming to Classic Live</span></article>
+</section>
+<p class="note">Classroom test: participant learning remains device-local while shared lesson progression and protected Nova media are validated. The original facilitated classroom remains available separately.</p>
+</main>
+<script>
+const params=new URLSearchParams(location.search);
+const alpha="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function makeRoom(){return Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>alpha[x%alpha.length]).join("")}
+let room=(params.get("room")||"").toUpperCase().replace(/[^A-Z2-9]/g,"");
+if(room.length<8){room=makeRoom();const u=new URL(location.href);u.searchParams.set("room",room);history.replaceState(null,"",u)}
+const launch=new URL("facilitator-classic-discovery-test.html",location.href);launch.searchParams.set("room",room);
+const participant=new URL(launch);participant.searchParams.set("role","participant");
+const facilitator=new URL(launch);facilitator.searchParams.set("role","facilitator");
+const display=new URL(launch);display.searchParams.set("role","display");
+document.getElementById("room").textContent=room;document.getElementById("code").textContent=room;
+document.getElementById("joinText").textContent=participant.href;
+document.getElementById("discovery").href=facilitator.href;
+document.getElementById("display").href=display.href;
+document.getElementById("copy").onclick=async()=>{try{await navigator.clipboard.writeText(participant.href);document.getElementById("status").textContent="Participant link copied"}catch{document.getElementById("status").textContent="Copy link from participant entry below"}};
+</script></body></html>
