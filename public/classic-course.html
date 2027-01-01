@@ -174,7 +174,7 @@ const chapterOf=i=>stageStart.findLastIndex(x=>i>=x);
 const done=i=>i===4?Boolean(state.interest.complete||state.interest.deferred):validCompleted().includes(stageIds[i]);
 const unlocked=i=>stageIds.slice(0,i).every((_,j)=>done(j));
 const allComplete=()=>validCompleted().length===5;
-function accessiblePage(i){if(i===INTRO_PAGE)return true;if(!Number.isInteger(i)||i<0||i>=lessons.length)return false;const ch=chapterOf(i);if(!unlocked(ch))return false;if(i===stageEnd[ch]&&!done(ch))return false;return true}
+function accessiblePage(i){if(state.classroomMode && Number.isInteger(i) && i>=INTRO_PAGE && i<lessons.length)return true;if(i===INTRO_PAGE)return true;if(!Number.isInteger(i)||i<0||i>=lessons.length)return false;const ch=chapterOf(i);if(!unlocked(ch))return false;if(i===stageEnd[ch]&&!done(ch))return false;return true}
 if(!accessiblePage(state.page))state.page=stageStart[Math.max(0,stageIds.findIndex((s,i)=>!done(i)))]||0;
 function save(){if(!initialized)return;send("save",{seq:++seq,snapshot:state});updateHUD()}
 function toast(s){$('toast').textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',2800)}
