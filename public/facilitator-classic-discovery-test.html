@@ -10,6 +10,7 @@
 <iframe id="course" class="course" title="Discovery Classic course" allow="autoplay; fullscreen"></iframe>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';
+import {initFacilitatedIdentity} from './facilitated-identity.js?v=20270101classic';
 const URL_ROOT='https://dnijrzotfyvmmnmueknk.supabase.co';
 const PUBLIC_KEY='sb_publishable_qSEo4iczJBozMaSIvTKisw_BsJy-iPc';
 const supabase=createClient(URL_ROOT,PUBLIC_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
@@ -25,6 +26,14 @@ const lessonTitles=[
 'Explore your career interests','O*NET Interest Profiler','Your career interest snapshot',
 'Turn self-knowledge into action','What you have learned about yourself','Make your next step reachable','Choose your next step','Your Discovery snapshot and next steps'];
 let page=-1,connected=false,initialized=false,revision=0,nonce=crypto.randomUUID(),snapshot={},ready=false;
+let classroomIdentity=null;
+let identityIssue='';
+try{
+ classroomIdentity=await initFacilitatedIdentity({room});
+}catch(error){
+ identityIssue=error?.message||'Classroom identity unavailable';
+ console.warn('Classic Discovery identity unavailable',error);
+}
 const channelName='levelup:facilitator:'+room;
 const storageKey='levelup-classic-classroom-test:'+room+':'+(facilitator?'presenter':'participant');
 function readLocal(){try{return JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch{return{}}}
@@ -32,7 +41,8 @@ snapshot=readLocal();
 function showPage(){const i=page+1;$('lesson').textContent=(i>=0&&i<lessonTitles.length?lessonTitles[i]:'Welcome to Discovery')+' · '+Math.max(1,i+1)+' / 32';$('previous').disabled=!facilitator||page<=-1;$('next').disabled=!facilitator||page>=30}
 function post(type,extra={}){$('course').contentWindow?.postMessage({channel:'levelup-dc-classic-v1',nonce,type,...extra},location.origin)}
 function loadFrame(){nonce=crypto.randomUUID();ready=false;initialized=false;$('course').src='classic-course.html#'+nonce}
-function goTo(i,send=true){if(!Number.isInteger(i)||i< -1||i>30)return;page=i;showPage();loadFrame();if(send&&facilitator&&connected){revision++;void channel.send({type:'broadcast',event:'classic_discovery_page',payload:{page,revision}})}}
+function goTo(i,send=true){if(!Number.isInteger(i)||i< -1||i>30)return;page=i;if(identityIssue){$('connection').textContent='Media access unavailable';$('instructions').textContent=identityIssue;}
+showPage();loadFrame();if(send&&facilitator&&connected){revision++;void channel.send({type:'broadcast',event:'classic_discovery_page',payload:{page,revision}})}}
 const link=new URL(location.href);link.searchParams.set('role','participant');
 $('joinLink').href=link.href;$('joinLink').textContent=link.href;
 $('mapLink').href='level-up-live.html?room='+encodeURIComponent(room);
@@ -47,6 +57,23 @@ window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==$('course').contentWindow)return;
  const m=e.data;if(!m||m.channel!=='levelup-dc-classic-v1'||m.nonce!==nonce)return;
  if(m.type==='ready'&&!initialized){initialized=true;ready=true;post('init',{snapshot:{...snapshot,page,classroomMode:true}});post('status',{sync:'local'});}
+ else if(m.type==='media_request'&&ready){
+   const requestId=m.requestId,lessonId=m.lessonId;
+   if(!classroomIdentity||typeof requestId!=='string'||!/^DC_[A-Z0-9]{3,8}$/.test(String(lessonId)))return;
+   try{
+     const response=await fetch(URL_ROOT+'/functions/v1/levelup-classic-facilitated-media',{
+       method:'POST',
+       headers:{'Content-Type':'application/json','apikey':PUBLIC_KEY},
+       body:JSON.stringify({room,token:localStorage.getItem('levelup-facilitated-access-v1'),lessonId})
+     });
+     const result=await response.json().catch(()=>null);
+     if(!response.ok)throw Error(result?.error||'Media service unavailable');
+     if(ready)post('media_result',{requestId,result});
+   }catch(error){
+     console.warn('Classroom media request failed',error);
+     if(ready)post('media_result',{requestId,result:null});
+   }
+ }
  else if(m.type==='save'&&ready&&Number.isSafeInteger(m.seq)){
    snapshot=m.snapshot;try{localStorage.setItem(storageKey,JSON.stringify(snapshot))}catch(err){console.warn('Local test save failed',err)}
  }
