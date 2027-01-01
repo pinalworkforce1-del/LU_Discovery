@@ -56,8 +56,8 @@ function setLearningStyle(mode){
   const hint=$('learningStyleHint');
   if(hint)hint.textContent=classic?'Classic curriculum • Nova • facilitated classroom':'Immersive classroom • interactive story';
   if(classic){
-    const p=new URL('facilitator-classic-discovery-test.html',PUBLIC_ROOT);
-    p.searchParams.set('room',room);p.searchParams.set('role','participant');
+    const p=new URL('join-classic-discovery.html',PUBLIC_ROOT);
+    p.searchParams.set('room',room);
     const d=new URL('facilitator-classic-discovery-test.html',PUBLIC_ROOT);
     d.searchParams.set('room',room);d.searchParams.set('role','display');
     participantUrl.href=p.href;displayUrl.href=d.href;
