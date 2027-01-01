@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Classic Discovery | Level Up Live Test</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,Arial,sans-serif}*{box-sizing:border-box}body{margin:0;background:#081426;color:#f4f7ff}.top{background:#102d49;border-bottom:3px solid #e4a72b;padding:12px 17px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.brand{flex:1}.brand b{display:block;font-size:18px}.brand small{color:#c5d5e3}.chip{background:#233f53;padding:7px 10px;border-radius:16px;font-size:12px}button,a.action{border:1px solid #6185a2;background:#1d587f;color:white;border-radius:9px;padding:10px 13px;font:inherit;font-weight:650;cursor:pointer;text-decoration:none}button:disabled{opacity:.4;cursor:not-allowed}.gold{background:#db9d26;color:#101b28;border-color:#e8bf6a}.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:10px 16px;background:#0c2136}.toolbar strong{flex:1;min-width:220px}.toolbar small{color:#c4d2df}.course{width:100%;height:calc(100dvh - 160px);border:0;display:block;background:#070c20}.note{color:#f5dca1;font-size:12px;padding:8px 16px;background:#342917}.links{color:#e7edf3;font-size:12px}.links a{color:#9fe7df;overflow-wrap:anywhere}#code{font-weight:800;letter-spacing:.13em;font-size:16px}@media(max-width:700px){.course{height:calc(100dvh - 230px)}}
+</style></head><body>
+<div class="top"><div class="brand"><b>Level Up Live · Classic Discovery</b><small id="role">Classroom test</small></div><span class="chip" id="connection">Connecting…</span><span class="chip">Room: <span id="code"></span></span><a class="action" id="mapLink" href="level-up-live.html">Classroom Map</a></div>
+<div class="toolbar"><button id="previous">← Previous lesson</button><strong id="lesson">Welcome to Discovery</strong><button id="next" class="gold">Next lesson →</button><small id="presence">0 participants online</small></div>
+<div class="note">CLASSROOM TEST — uses the existing Classic Discovery course and Realtime room. Participant responses stay on their own device during this test; permanent account progress is not being saved. Nova media may require an authenticated Level Up account.</div>
+<div class="toolbar links"><span id="instructions">Facilitator advances the lesson.</span><span>Participant link: <a id="joinLink" target="_blank" rel="noopener"></a></span></div>
+<iframe id="course" class="course" title="Discovery Classic course" allow="autoplay; fullscreen"></iframe>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';
+const URL_ROOT='https://dnijrzotfyvmmnmueknk.supabase.co';
+const PUBLIC_KEY='sb_publishable_qSEo4iczJBozMaSIvTKisw_BsJy-iPc';
+const supabase=createClient(URL_ROOT,PUBLIC_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
+const room=(params.get('room')||'').toUpperCase().replace(/[^A-Z2-9]/g,'');
+const facilitator=params.get('role')==='facilitator';
+const clientId=crypto.randomUUID();
+const lessonTitles=[
+'Welcome to Discovery','Discover your strengths','Strengths in everyday life','What gives you energy?','Strengths in action','Discover your own strengths','Your strengths snapshot',
+'Discover what matters to you','Values in everyday life','Match the value','Values in action','Balancing values and needs','Identify your core values','Your values snapshot',
+'Discover your why','Notice meaningful moments','Explore your why','Describe your purpose','Your purpose snapshot',
+'Support makes progress possible','What you already bring','Identify barriers and resources','Identify your support','Your support snapshot',
+'Explore your career interests','O*NET Interest Profiler','Your career interest snapshot',
+'Turn self-knowledge into action','What you have learned about yourself','Make your next step reachable','Choose your next step','Your Discovery snapshot and next steps'];
+let page=-1,connected=false,initialized=false,revision=0,nonce=crypto.randomUUID(),snapshot={},ready=false;
+const channelName='levelup:facilitator:'+room;
+const storageKey='levelup-classic-classroom-test:'+room+':'+(facilitator?'presenter':'participant');
+function readLocal(){try{return JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch{return{}}}
+snapshot=readLocal();
+function showPage(){const i=page+1;$('lesson').textContent=(i>=0&&i<lessonTitles.length?lessonTitles[i]:'Welcome to Discovery')+' · '+Math.max(1,i+1)+' / 32';$('previous').disabled=!facilitator||page<=-1;$('next').disabled=!facilitator||page>=30}
+function post(type,extra={}){$('course').contentWindow?.postMessage({channel:'levelup-dc-classic-v1',nonce,type,...extra},location.origin)}
+function loadFrame(){nonce=crypto.randomUUID();ready=false;initialized=false;$('course').src='classic-course.html#'+nonce}
+function goTo(i,send=true){if(!Number.isInteger(i)||i< -1||i>30)return;page=i;showPage();loadFrame();if(send&&facilitator&&connected){revision++;void channel.send({type:'broadcast',event:'classic_discovery_page',payload:{page,revision}})}}
+const link=new URL(location.href);link.searchParams.set('role','participant');
+$('joinLink').href=link.href;$('joinLink').textContent=link.href;
+$('mapLink').href='level-up-live.html?room='+encodeURIComponent(room);
+$('role').textContent=facilitator?'Facilitator · Classic Discovery test':'Participant · Classic Discovery test';
+$('instructions').textContent=facilitator?'Use Previous / Next to advance the classroom. The original course stays intact.':'Follow the facilitator. Complete your reflections privately in Classic Discovery.';
+$('previous').onclick=()=>goTo(page-1);$('next').onclick=()=>goTo(page+1);
+if(!facilitator){$('previous').hidden=true;$('next').hidden=true}
+if(room.length<8){$('connection').textContent='Missing room code';$('next').disabled=true;$('previous').disabled=true;throw Error('Valid Level Up Live room required')}
+$('code').textContent=room;
+const channel=supabase.channel(channelName,{config:{broadcast:{self:false},presence:{key:clientId}}});
+window.addEventListener('message',e=>{
+ if(e.origin!==location.origin||e.source!==$('course').contentWindow)return;
+ const m=e.data;if(!m||m.channel!=='levelup-dc-classic-v1'||m.nonce!==nonce)return;
+ if(m.type==='ready'&&!initialized){initialized=true;ready=true;post('init',{snapshot:{...snapshot,page}});post('status',{sync:'local'});}
+ else if(m.type==='save'&&ready&&Number.isSafeInteger(m.seq)){
+   snapshot=m.snapshot;try{localStorage.setItem(storageKey,JSON.stringify(snapshot))}catch(err){console.warn('Local test save failed',err)}
+ }
+});
+channel.on('broadcast',{event:'classic_discovery_page'},({payload})=>{
+ if(facilitator||!Number.isInteger(payload?.page)||payload.page< -1||payload.page>30)return;
+ if(payload.page!==page)goTo(payload.page,false);
+}).on('broadcast',{event:'classic_discovery_hello'},()=>{
+ if(facilitator&&connected)void channel.send({type:'broadcast',event:'classic_discovery_page',payload:{page,revision}})
+}).on('presence',{event:'sync'},()=>{
+ let count=0;for(const peers of Object.values(channel.presenceState()))for(const peer of peers)if(peer.role==='participant'&&peer.module==='classic-discovery')count++;
+ $('presence').textContent=count+' participant'+(count===1?'':'s')+' online';
+}).subscribe(async status=>{
+ connected=status==='SUBSCRIBED';$('connection').textContent=connected?'Classroom connected':'Connection: '+status;
+ if(connected){await channel.track({role:facilitator?'facilitator':'participant',module:'classic-discovery'});
+   if(!facilitator)await channel.send({type:'broadcast',event:'classic_discovery_hello',payload:{room}});
+ }
+});
+showPage();loadFrame();
+window.addEventListener('beforeunload',()=>{try{channel.untrack();supabase.removeChannel(channel)}catch{}});
+</script></body></html>
