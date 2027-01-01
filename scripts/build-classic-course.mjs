@@ -68,7 +68,7 @@ replace('render();setupQA();',`if(window.parent!==window && /^[a-zA-Z0-9-]{16,80
    }else if(m.type==="status"){
      syncLabel=m.sync==="saved"?"Account saved":m.sync==="saving"?"Saving…":m.sync==="error"?"Device saved · cloud sync needs attention":"Device saved";
      $('syncStatus').textContent=syncLabel+(state.legacyComplete&&!allComplete()?" · Prior Discovery completion preserved":"");renderNav();
-   }else if(m.type==="flush"){saveDraftInput();save();send("flushed",{requestId:m.requestId});}
+   }else if(m.type==="navigate"&&initialized&&state.classroomMode&&Number.isInteger(m.page)&&m.page>=INTRO_PAGE&&m.page<lessons.length){saveDraftInput();go(m.page);}else if(m.type==="flush"){saveDraftInput();save();send("flushed",{requestId:m.requestId});}
  });
  send("ready");const readyRetry=setInterval(()=>{if(initialized)clearInterval(readyRetry);else send("ready")},500);
 }else{$('syncStatus').textContent="Open Discovery from Opportunity City to access your account.";$('content').innerHTML='<article class="panel"><h1>Discovery Classic</h1><p>Open Discovery from Opportunity City to continue your saved learning journey.</p><a href="'+MEDIA_LOGIN+'">Go to Opportunity City</a></article>';}
