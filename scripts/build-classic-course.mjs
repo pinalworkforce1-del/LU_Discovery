@@ -11,6 +11,35 @@ replace(/let state=fresh\(\),localOK=true;\ntry\{[^\n]+\n/,'let state=fresh(),lo
 // In classroom mode the facilitator may lead lessons in order without awarding
 // unearned participant reflections or altering individual completion gates.
 replace('function accessiblePage(i){if(i===INTRO_PAGE)return true;', 'function accessiblePage(i){if(state.classroomMode && Number.isInteger(i) && i>=INTRO_PAGE && i<lessons.length)return true;if(i===INTRO_PAGE)return true;');
+// Classroom-only bridge: obtain signed lesson media through the authorized
+// facilitated session parent. Never expose the participant's token inside iframe.
+replace('async function mediaRequest(code,force=false){',`async function mediaRequest(code,force=false){
+  if(state.classroomMode){
+    const id='DC_'+code,catalog=MEDIA_CATALOG[id];
+    if(!catalog)throw mediaError('invalid_media');
+    const cached=MEDIA_CACHE.get(id);
+    if(!force&&cached?.expiresAt>Date.now()+60000)return cached;
+    const requestId=crypto.randomUUID();
+    return await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>{cleanup();reject(mediaError('media_unavailable'))},20000);
+      function cleanup(){clearTimeout(timer);window.removeEventListener('message',onMedia)}
+      function onMedia(event){
+        if(event.origin!==location.origin||event.source!==parent||event.data?.channel!==channel||event.data?.nonce!==nonce||event.data?.type!=='media_result'||event.data?.requestId!==requestId)return;
+        cleanup();
+        const data=event.data.result;
+        if(!data||data.lessonId!==id){reject(mediaError('media_unavailable'));return}
+        try{
+          const expiresAt=Date.parse(data.expiresAt);
+          if(data.expiresIn!==900||!Number.isFinite(expiresAt)||expiresAt<=Date.now())throw mediaError('invalid_media');
+          const context=Object.fromEntries(Object.entries(catalog.contextImages).map(([key,path])=>[key,safeMediaURL(data.contextImages?.[key],path)]));
+          const item={code,expiresAt,videoUrl:safeMediaURL(data.videoUrl,catalog.video),captionsUrl:safeMediaURL(data.captionsUrl,catalog.captions),context};
+          MEDIA_CACHE.set(id,item);resolve(item);
+        }catch(error){reject(error)}
+      }
+      window.addEventListener('message',onMedia);
+      send('media_request',{requestId,lessonId:id});
+    });
+  }`);
 replace('const xp=()=>100*(validCompleted().length+validLenses().length);','const xp=()=>Math.max(Number(state.pointsFloor)||0,100*(validCompleted().length+validLenses().length));');
 replace('function save(){try{localStorage.setItem(storageKey,JSON.stringify(state));localOK=true}catch{localOK=false}updateHUD()}','function save(){if(!initialized)return;send("save",{seq:++seq,snapshot:state});updateHUD()}');
 replace("(localOK?'Device saved':'Device save unavailable')","syncLabel");
