@@ -46,7 +46,7 @@ const channel=supabase.channel(channelName,{config:{broadcast:{self:false},prese
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==$('course').contentWindow)return;
  const m=e.data;if(!m||m.channel!=='levelup-dc-classic-v1'||m.nonce!==nonce)return;
- if(m.type==='ready'&&!initialized){initialized=true;ready=true;post('init',{snapshot:{...snapshot,page}});post('status',{sync:'local'});}
+ if(m.type==='ready'&&!initialized){initialized=true;ready=true;post('init',{snapshot:{...snapshot,page,classroomMode:true}});post('status',{sync:'local'});}
  else if(m.type==='save'&&ready&&Number.isSafeInteger(m.seq)){
    snapshot=m.snapshot;try{localStorage.setItem(storageKey,JSON.stringify(snapshot))}catch(err){console.warn('Local test save failed',err)}
  }
