@@ -72,6 +72,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .caption{color:#eef8ff}
 @media(max-width:950px){.lessonBanner.withArt{grid-template-columns:1fr;gap:16px}.bannerImage{max-width:540px;margin:auto}}
 @media(max-width:690px){.lessonBanner.withArt{gap:12px}.teachingIntro .heroText h2{font-size:20px}}
+</style><style id="classicClassroomDisplayStyles">
+body.classroomDisplay .header,body.classroomDisplay .previewbar,body.classroomDisplay .sidebar,body.classroomDisplay .mobileNav,body.classroomDisplay .footerNav,body.classroomDisplay .printOnly{display:none!important}
+body.classroomDisplay{background:#070c20}
+body.classroomDisplay main.layout{display:block!important;max-width:none!important;width:100%!important;padding:0!important;margin:0!important}
+body.classroomDisplay .main{width:100%!important;max-width:none!important;margin:0!important;padding:clamp(16px,3vw,46px)!important}
+body.classroomDisplay .lessonBanner{max-width:none!important}
 </style></head>
 <body>
 <header class="header"><div class="brand"><span class="logo">LU</span><div><strong>LEVEL UP</strong><small>Discovery · Classic</small></div></div><div class="headerTools"><div class="scoreBox"><span id="headerXP" class="xp">0</span><small>Learning Points</small><div class="bar" aria-hidden="true"><i id="pointsTrack" style="width:0"></i></div></div><button id="coach">My snapshot</button></div></header>
@@ -457,6 +463,7 @@ if(window.parent!==window && /^[a-zA-Z0-9-]{16,80}$/.test(nonce)){
    if(event.origin!==location.origin||event.source!==parent||event.data?.channel!==channel||event.data?.nonce!==nonce)return;
    const m=event.data;
    if(m.type==="init"&&!initialized){
+     if(m.snapshot?.classroomDisplay)document.body.classList.add("classroomDisplay");
      state={...fresh(),...m.snapshot,interest:{...freshInterest(),...m.snapshot.interest},practice:{...fresh().practice,...m.snapshot.practice}};
      initialized=true;render();
      if(state.legacyComplete&&!allComplete())$('syncStatus').textContent="Discovery was previously completed. You can review this course without losing that completion.";
