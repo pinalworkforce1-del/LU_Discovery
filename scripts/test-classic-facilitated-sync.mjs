@@ -20,5 +20,12 @@ let release,started;const startedPromise=new Promise(r=>{started=r}),networkGate
 const slow=createFacilitatedDiscoverySync({load:async()=>copy(slowServer),compareAndSwap:async(rev,snapshot)=>{slowCalls++;if(slowCalls===1){started();await networkGate}if(rev!==slowServer.revision)return {ok:false,reason:'stale'};slowServer={revision:rev+1,snapshot:copy(snapshot)};return {ok:true,revision:slowServer.revision}},cache:{write:async s=>{latestCache=copy(s)}}});
 await slow.open();const slowFirst=slow.save(first);await startedPromise;const slowSecond=slow.save(second);await new Promise(r=>setImmediate(r));assert.equal(latestCache.drafts.strengths.story,'draft two');release();await Promise.all([slowFirst,slowSecond]);assert.equal(slowServer.snapshot.drafts.strengths.story,'draft two');
 await assert.rejects(slow.open(),/already open/);
+// Queued edits must not erase an independent remote change merged by the first save.
+let raceStore={revision:1,snapshot:copy(original)},raceRelease,raceStarted;
+const raceGate=new Promise(r=>{raceRelease=r}),raceStart=new Promise(r=>{raceStarted=r});let raceCalls=0;
+const race=createFacilitatedDiscoverySync({load:async()=>copy(raceStore),compareAndSwap:async(rev,snapshot)=>{raceCalls++;if(raceCalls===1){raceStarted();await raceGate}if(rev!==raceStore.revision)return {ok:false,reason:'stale'};raceStore={revision:rev+1,snapshot:copy(snapshot)};return {ok:true,revision:raceStore.revision}},cache:{write:async()=>{}}});
+await race.open();raceStore.snapshot.drafts.values.reason='independent remote work';raceStore.revision++;
+const raceOne=race.save(first);await raceStart;const raceTwo=race.save(second);raceRelease();const raceResult=await Promise.all([raceOne,raceTwo]);assert.equal(raceResult[1].ok,true);assert.equal(raceStore.snapshot.drafts.values.reason,'independent remote work');assert.equal(raceStore.snapshot.drafts.strengths.story,'draft two');
+
 assert.throws(()=>createFacilitatedDiscoverySync({load(){},compareAndSwap(){}}));
 console.log('Passed: local recovery, queued saves, conflict blocking and network-failure preservation.');
