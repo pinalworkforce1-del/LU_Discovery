@@ -24,4 +24,5 @@ store={revision:1,snapshot:clone(base)};store.snapshot.drafts.values.reason='rem
 result=await savePrivateSnapshot({base,local,load:async()=>clone(store),saveIfRevision:async()=>{calls++;return {ok:true}}});assert.equal(result.ok,false);assert.equal(result.reason,'conflict');assert.equal(calls,0);
 result=await savePrivateSnapshot({base,local,load:async()=>({revision:1,snapshot:clone(base)}),saveIfRevision:async()=>({ok:false,reason:'stale'}),attempts:2});assert.equal(result.reason,'retry');
 await assert.rejects(savePrivateSnapshot({base,local,load:async()=>({revision:1,snapshot:clone(base)}),saveIfRevision:async()=>({ok:false})}));
+await assert.rejects(savePrivateSnapshot({base,local,load:async()=>({revision:1,snapshot:clone(base)}),saveIfRevision:async()=>({ok:true})}));
 console.log('Passed: private draft preservation, independent edits, explicit conflicts, arrays, deletion, identical edits, unsafe fields and immutability.');
