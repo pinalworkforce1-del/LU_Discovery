@@ -28,7 +28,10 @@ export function createFacilitatedDiscoverySync({load, compareAndSwap, cache}) {
         if (blocked) return {ok: false, reason: 'resolution_required'};
         const outcome = await savePrivateSnapshot({base, local: pending, load, saveIfRevision: compareAndSwap});
         if (!outcome.ok) { blocked = true; return outcome; }
-        base = structuredClone(outcome.snapshot);
+        // The UI may not yet contain independent remote edits from the merged result.
+        // Compare its next edit against the last snapshot it actually submitted,
+        // otherwise queued local snapshots could erase those unseen remote edits.
+        base = structuredClone(pending);
         return outcome;
       });
       // A failed save must not break serialization of later explicit attempts.
