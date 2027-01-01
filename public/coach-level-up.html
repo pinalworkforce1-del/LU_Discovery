@@ -10,6 +10,7 @@
 .readinessGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.readinessCard{background:#f6f9fa;border:1px solid #dce5e8;border-radius:12px;padding:12px}.readinessCard h4{margin:0 0 8px;color:#294a59}.readinessTags{display:flex;flex-wrap:wrap;gap:6px}.readinessTag{font-size:10px;font-weight:900;border-radius:999px;padding:6px 8px;background:#e8f5ee;color:#276a46}.pressureTag{background:#fff2d5;color:#7a5a0b}.resourceGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.resourceCell{background:#edf4f7;border-radius:9px;padding:9px;text-align:center}.resourceCell b{display:block;font-size:9px;color:#49616d}.resourceCell span{display:block;margin-top:3px;font-size:18px;font-weight:950;color:#18364b}.decisionTable{display:grid;gap:7px}.decisionItem{border:1px solid #dce5e8;border-radius:10px;padding:10px;background:#fff}.decisionItem b{display:block;color:#294a59;font-size:11px}.decisionItem span{display:block;color:#566d78;font-size:11px;margin-top:4px;line-height:1.45}.coachPrompt{border-left:4px solid var(--purple);background:#f2f0f9;border-radius:9px;padding:11px;margin-top:10px;font-size:12px;line-height:1.5}
 @media(max-width:700px){.readinessGrid{grid-template-columns:1fr}.resourceGrid{grid-template-columns:repeat(2,1fr)}}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px}.stat small{display:block;color:var(--muted);text-transform:uppercase;font-weight:900;font-size:9px;letter-spacing:.07em}.stat strong{display:block;color:var(--navy);font-size:24px;margin-top:3px}.grid{display:grid;gap:12px}.person{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 20px #0001}.personTop{display:flex;gap:12px;align-items:flex-start}.personTop>div:first-child{flex:1}.person h3{margin:0;color:var(--navy)}.meta{font-size:11px;color:var(--muted);margin-top:3px}.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tag{font-size:9px;font-weight:950;border-radius:999px;padding:5px 8px;background:#eaf2f4;color:#2f5968}.tag.fac{background:#eee9fa;color:#5d4b88}.tag.self{background:#e8f5ee;color:#276a46}.tag.unlinked{background:#fff2d5;color:#7a5a0b}.progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.module{border:1px solid #d7e0e5;border-radius:11px;padding:9px;background:#f9fbfc}.module.done{border-color:#a9d5bd;background:#edf8f1}.module b{font-size:11px;color:#294a59;display:block}.module span{font-size:9px;color:#6e808a;display:block;margin-top:3px}.module em{font-style:normal;font-size:9px;font-weight:900;color:#49616d}.insights{margin-top:12px;border-top:1px solid #e0e6e9;padding-top:10px}.insights h4{margin:0 0 7px;color:#365666}.insight{background:#f2f0f9;border-left:4px solid var(--purple);padding:9px;border-radius:8px;margin:6px 0;font-size:11px}.series{font-size:11px;font-weight:900;color:#48616d}.right{text-align:right}.hidden{display:none!important}@media(max-width:850px){.stats{grid-template-columns:1fr 1fr}.progress{grid-template-columns:1fr 1fr}.toolbar{grid-template-columns:1fr}.right{text-align:left}}@media(max-width:520px){.stats,.progress{grid-template-columns:1fr}.personTop{display:block}}
 </style>
+<link rel="stylesheet" href="./levelup-workshop-coach.css">
 </head>
 <body>
 <header class="top"><div class="brand"><b>LEVEL UP • COACH VIEW</b><span>TWO MODALITIES • ONE PARTICIPANT STORY</span></div><span class="pill" id="coachBadge">Staff access</span><a class="btn alt hidden" id="staffAdminLink" href="levelup-staff-access.html">Manage Staff Access</a><button class="btn alt hidden" id="signOut">Sign out</button></header>
@@ -39,6 +40,7 @@
 <script src="./interview-feedback-report.js?v=20261117-2"></script>
 <script src="./mock-interview-coach-history.js?v=20261117-1"></script>
 <script src="./levelup-communications.js?v=20261209-4"></script>
+<script src="./levelup-workshop-coach.js"></script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';
 const SUPABASE_URL='https://dnijrzotfyvmmnmueknk.supabase.co',SUPABASE_KEY='sb_publishable_qSEo4iczJBozMaSIvTKisw_BsJy-iPc',ENDPOINT=SUPABASE_URL+'/functions/v1/levelup-facilitated';
@@ -129,6 +131,7 @@ function render(){
  document.querySelectorAll('[data-expo-invite]').forEach(b=>b.onclick=()=>inviteExpo(b.dataset.expoInvite,b.dataset.personLabel));
  document.querySelectorAll('[data-download]').forEach(b=>b.onclick=e=>{e.stopPropagation();downloadParticipantSummary(b.dataset.download)});
  document.querySelectorAll('[data-assign]').forEach(sel=>sel.onchange=()=>assignParticipant(sel.dataset.assign,sel.value,sel));
+ window.LevelUpWorkshopCoach?.render();
 }
 async function assignParticipant(person_key,staff_email,select){
  const headers=await authHeaders();if(!headers){alert('Staff session expired.');return}
@@ -242,7 +245,7 @@ async function load(){
    coach=data.coach;rows=data.participants||[];assignableStaff=data.assignable_staff||[];renderCoachFilter();$('coachBadge').textContent=(coach.display_name||coach.email||'Coach')+' • '+coach.role;$('signin').classList.add('hidden');$('app').classList.remove('hidden');$('signOut').classList.remove('hidden');$('staffAdminLink').classList.toggle('hidden',coach.role!=='admin');render()
  }catch(err){showSignIn(err.message)}
 }
-function showSignIn(message=''){window.LevelUpComms?.close();$('signin').classList.remove('hidden');$('app').classList.add('hidden');$('signOut').classList.add('hidden');$('staffAdminLink').classList.add('hidden');if(message){$('authError').textContent=message;$('authError').classList.remove('hidden')}}
+function showSignIn(message=''){window.LevelUpWorkshopCoach?.reset();window.LevelUpComms?.close();$('signin').classList.remove('hidden');$('app').classList.add('hidden');$('signOut').classList.add('hidden');$('staffAdminLink').classList.add('hidden');if(message){$('authError').textContent=message;$('authError').classList.remove('hidden')}}
 $('codeLogin').onclick=async()=>{
  const email=$('email').value.trim().toLowerCase(),access_code=$('staffCode').value.trim();
  $('authError').classList.add('hidden');$('codeLogin').disabled=true;$('codeLogin').textContent='Signing in…';
@@ -261,6 +264,7 @@ $('signOut').onclick=async()=>{
  localStorage.removeItem(STAFF_TOKEN_KEY);await supabase.auth.signOut();rows=[];showSignIn()
 };$('search').oninput=render;$('countyFilter').onchange=render;$('coachFilter').onchange=render;$('showStaff').onchange=render;$('refresh').onclick=load;
 window.LevelUpComms?.mount({getHeaders:authHeaders,getRecords:()=>rows});
+window.LevelUpWorkshopCoach?.mount({getHeaders:authHeaders,getRecords:()=>rows,endpoint:SUPABASE_URL+'/functions/v1/levelup-workshop-assignments'});
 supabase.auth.onAuthStateChange(()=>load());load();
 </script>
 </body></html>
