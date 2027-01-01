@@ -7,7 +7,7 @@
 <header><div class="logo">LEVEL UP <small>LIVE · CLASSIC CLASSROOM</small></div><span class="pill" id="status">Classroom ready</span><span class="pill">Room <b id="room"></b></span></header>
 <main><section class="hero"><span class="eyebrow">Opportunity City · Facilitated Learning</span><h1>Classic Classroom</h1><p>The Classic curriculum, taught together. Keep one room code as you travel through each destination. Facilitators control the lessons; each participant completes their activities on their own device.</p></section>
 <div class="room"><strong id="code"></strong><button id="copy">Copy participant link</button><a class="cta secondary" id="display" target="_blank" rel="noopener">Open classroom display</a></div>
-<div class="stage"><div><b>Participant entry</b><p class="link" id="joinText"></p></div><div><b>Classroom display</b><p>Use the display link on your projector, and run the facilitator controls on this device.</p></div></div>
+<div class="stage"><div><b>Participant entry · Classic only</b><div id="qr" style="margin:14px 0;background:#fff;border-radius:12px;display:inline-block;padding:10px"></div><p class="link" id="joinText"></p></div><div><b>Classroom display</b><p>Use the display link on your projector, and run the facilitator controls on this device. Both links open Classic Discovery rather than the original Aria classroom.</p></div></div>
 <section class="cards">
  <article class="card active"><div class="number">01 · FOUNDATION</div><h3>Discovery</h3><p>Strengths · Values · Purpose · Support · Career Interests · Next Steps</p><a class="cta" id="discovery">Launch Classic Discovery</a></article>
  <article class="card"><div class="number">02 · DISTRICT</div><h3>Resume District</h3><p>Classic facilitated adaptation follows Discovery testing.</p><span class="soon">Coming to Classic Live</span></article>
@@ -33,5 +33,6 @@ document.getElementById("room").textContent=room;document.getElementById("code")
 document.getElementById("joinText").textContent=participant.href;
 document.getElementById("discovery").href=facilitator.href;
 document.getElementById("display").href=display.href;
+(async()=>{try{const QR=await import('https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm');const canvas=document.createElement('canvas');canvas.setAttribute('aria-label','Scan to join Classic Discovery classroom');document.getElementById('qr').appendChild(canvas);await QR.toCanvas(canvas,participant.href,{width:225,margin:2,errorCorrectionLevel:'M'});}catch(error){document.getElementById('qr').textContent='QR unavailable · use the participant link below';document.getElementById('qr').style.background='transparent';console.warn('Classic QR unavailable',error)}})();
 document.getElementById("copy").onclick=async()=>{try{await navigator.clipboard.writeText(participant.href);document.getElementById("status").textContent="Participant link copied"}catch{document.getElementById("status").textContent="Copy link from participant entry below"}};
 </script></body></html>
