@@ -62,6 +62,7 @@ replace('render();setupQA();',`if(window.parent!==window && /^[a-zA-Z0-9-]{16,80
    if(event.origin!==location.origin||event.source!==parent||event.data?.channel!==channel||event.data?.nonce!==nonce)return;
    const m=event.data;
    if(m.type==="init"&&!initialized){
+     if(m.snapshot?.classroomDisplay)document.body.classList.add("classroomDisplay");
      state={...fresh(),...m.snapshot,interest:{...freshInterest(),...m.snapshot.interest},practice:{...fresh().practice,...m.snapshot.practice}};
      initialized=true;render();
      if(state.legacyComplete&&!allComplete())$('syncStatus').textContent="Discovery was previously completed. You can review this course without losing that completion.";
@@ -74,6 +75,7 @@ replace('render();setupQA();',`if(window.parent!==window && /^[a-zA-Z0-9-]{16,80
 }else{$('syncStatus').textContent="Open Discovery from Opportunity City to access your account.";$('content').innerHTML='<article class="panel"><h1>Discovery Classic</h1><p>Open Discovery from Opportunity City to continue your saved learning journey.</p><a href="'+MEDIA_LOGIN+'">Go to Opportunity City</a></article>';}
 `);
 replace(/<title>[^<]+<\/title>/,'<title>Discovery Classic · Level Up</title>');
+replace('</style></head><body>',`</style>${"<style id=\"classicClassroomDisplayStyles\">\nbody.classroomDisplay .header,body.classroomDisplay .previewbar,body.classroomDisplay .sidebar,body.classroomDisplay .mobileNav,body.classroomDisplay .footerNav,body.classroomDisplay .printOnly{display:none!important}\nbody.classroomDisplay{background:#070c20}\nbody.classroomDisplay main.layout{display:block!important;max-width:none!important;width:100%!important;padding:0!important;margin:0!important}\nbody.classroomDisplay .main{width:100%!important;max-width:none!important;margin:0!important;padding:clamp(16px,3vw,46px)!important}\nbody.classroomDisplay .lessonBanner{max-width:none!important}\n</style>"}</head><body>`);
 replace(/function setupQA\(\)\{[\s\S]*?\n\}\n\n/,'');
 replace('if(oldUser!==newUser){location.reload();return}','if(oldUser!==newUser){MEDIA_CACHE.clear();MEDIA_PENDING.clear();mediaIdentity=null;document.body.textContent="Account changed. Return to Discovery to continue.";return}');
 // Keep the displayed counters in sync with shared historical records. Filter out obsolete visual example ids.
