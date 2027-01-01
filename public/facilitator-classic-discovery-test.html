@@ -16,7 +16,9 @@ const PUBLIC_KEY='sb_publishable_qSEo4iczJBozMaSIvTKisw_BsJy-iPc';
 const supabase=createClient(URL_ROOT,PUBLIC_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
 const room=(params.get('room')||'').toUpperCase().replace(/[^A-Z2-9]/g,'');
+const display=params.get('role')==='display';
 const facilitator=params.get('role')==='facilitator';
+const staffView=facilitator||display;
 const clientId=crypto.randomUUID();
 const lessonTitles=[
 'Welcome to Discovery','Discover your strengths','Strengths in everyday life','What gives you energy?','Strengths in action','Discover your own strengths','Your strengths snapshot',
@@ -29,7 +31,7 @@ let page=-1,connected=false,initialized=false,revision=0,nonce=crypto.randomUUID
 let classroomIdentity=null;
 let identityIssue='';
 let staffToken='';
-if(facilitator){
+if(staffView){
  staffToken=localStorage.getItem('levelup-coach-staff-token-v1')||'';
  if(staffToken){
    try{
@@ -48,7 +50,7 @@ if(facilitator){
  }
 }
 const channelName='levelup:facilitator:'+room;
-const storageKey='levelup-classic-classroom-test:'+room+':'+(facilitator?'presenter':'participant');
+const storageKey='levelup-classic-classroom-test:'+room+':'+(facilitator?'presenter':display?'display':'participant');
 function readLocal(){try{return JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch{return{}}}
 snapshot=readLocal();
 function showPage(){const i=page+1;$('lesson').textContent=(i>=0&&i<lessonTitles.length?lessonTitles[i]:'Welcome to Discovery')+' · '+Math.max(1,i+1)+' / 32';$('previous').disabled=!facilitator||page<=-1;$('next').disabled=!facilitator||page>=30}
@@ -58,11 +60,12 @@ function goTo(i,send=true){if(!Number.isInteger(i)||i< -1||i>30)return;page=i;
 showPage();loadFrame();if(send&&facilitator&&connected){revision++;void channel.send({type:'broadcast',event:'classic_discovery_page',payload:{page,revision}})}}
 const link=new URL(location.href);link.searchParams.set('role','participant');
 $('joinLink').href=link.href;$('joinLink').textContent=link.href;
-$('mapLink').href='level-up-live.html?room='+encodeURIComponent(room);
+$('mapLink').href='level-up-live-classic.html?room='+encodeURIComponent(room);
 $('role').textContent=facilitator?'Facilitator · Classic Discovery test':'Participant · Classic Discovery test';
 $('instructions').textContent=facilitator?'Use Previous / Next to advance the classroom. The original course stays intact.':'Follow the facilitator. Complete your reflections privately in Classic Discovery.';
 $('previous').onclick=()=>goTo(page-1);$('next').onclick=()=>goTo(page+1);
 if(!facilitator){$('previous').hidden=true;$('next').hidden=true}
+if(display){$('role').textContent='Classroom display · Classic Discovery';$('instructions').textContent='This display follows the Classic Discovery facilitator.';document.querySelector('.toolbar')?.classList.add('display-mode')}
 if(room.length<8){$('connection').textContent='Missing room code';$('next').disabled=true;$('previous').disabled=true;throw Error('Valid Level Up Live room required')}
 $('code').textContent=room;
 const channel=supabase.channel(channelName,{config:{broadcast:{self:false},presence:{key:clientId}}});
@@ -72,12 +75,12 @@ window.addEventListener('message',async e=>{
  if(m.type==='ready'&&!initialized){initialized=true;ready=true;post('init',{snapshot:{...snapshot,page,classroomMode:true}});post('status',{sync:'local'});}
  else if(m.type==='media_request'&&ready){
    const requestId=m.requestId,lessonId=m.lessonId;
-   if((facilitator?!staffToken:!classroomIdentity)||typeof requestId!=='string'||!/^DC_[A-Z0-9]{3,8}$/.test(String(lessonId)))return;
+   if((staffView?!staffToken:!classroomIdentity)||typeof requestId!=='string'||!/^DC_[A-Z0-9]{3,8}$/.test(String(lessonId)))return;
    try{
      const response=await fetch(URL_ROOT+'/functions/v1/levelup-classic-facilitated-media',{
        method:'POST',
        headers:{'Content-Type':'application/json','apikey':PUBLIC_KEY},
-       body:JSON.stringify({room,token:facilitator?staffToken:localStorage.getItem('levelup-facilitated-access-v1'),staff:facilitator,lessonId})
+       body:JSON.stringify({room,token:staffView?staffToken:localStorage.getItem('levelup-facilitated-access-v1'),staff:staffView,lessonId})
      });
      const result=await response.json().catch(()=>null);
      if(!response.ok)throw Error(result?.error||'Media service unavailable');
@@ -101,7 +104,7 @@ channel.on('broadcast',{event:'classic_discovery_page'},({payload})=>{
  $('presence').textContent=count+' participant'+(count===1?'':'s')+' online';
 }).subscribe(async status=>{
  connected=status==='SUBSCRIBED';$('connection').textContent=connected?'Classroom connected':'Connection: '+status;
- if(connected){await channel.track({role:facilitator?'facilitator':'participant',module:'classic-discovery'});
+ if(connected){await channel.track({role:facilitator?'facilitator':display?'display':'participant',module:'classic-discovery'});
    if(!facilitator)await channel.send({type:'broadcast',event:'classic_discovery_hello',payload:{room}});
  }
 });
@@ -109,7 +112,7 @@ if(identityIssue){
  $('connection').textContent='Media authorization needed';
  $('instructions').innerHTML='';
  const msg=document.createElement('span');msg.textContent=identityIssue;$('instructions').append(msg);
- if(facilitator){const go=document.createElement('a');go.href='coach-level-up.html';go.target='_blank';go.rel='noopener';go.textContent=' Open Coach View';$('instructions').append(go);}
+ if(staffView){const go=document.createElement('a');go.href='coach-level-up.html';go.target='_blank';go.rel='noopener';go.textContent=' Open Coach View';$('instructions').append(go);}
 }
 showPage();loadFrame();
 window.addEventListener('beforeunload',()=>{try{channel.untrack();supabase.removeChannel(channel)}catch{}});
