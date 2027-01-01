@@ -57,7 +57,7 @@ export async function savePrivateSnapshot({base, local, load, saveIfRevision, at
     const merged = mergePrivateSnapshot(base, current.snapshot, local);
     if (!merged.ok) return {ok: false, reason: 'conflict', conflicts: merged.conflicts};
     const result = await saveIfRevision(current.revision, merged.snapshot);
-    if (result?.ok === true) return {ok: true, revision: result.revision, snapshot: merged.snapshot};
+    if (result?.ok === true && result.revision !== null && result.revision !== undefined) return {ok: true, revision: result.revision, snapshot: merged.snapshot};
     if (result?.reason !== 'stale') throw new Error('Private snapshot save not confirmed');
   }
   return {ok: false, reason: 'retry', conflicts: []};
