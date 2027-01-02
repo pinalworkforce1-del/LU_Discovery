@@ -85,7 +85,8 @@ function showPage(){
 }
 function post(type,extra={}){$('course').contentWindow?.postMessage({channel:'levelup-dc-classic-v1',nonce,type,...extra},location.origin)}
 function loadFrame(){nonce=crypto.randomUUID();ready=false;initialized=false;$('course').src='classic-course.html#'+nonce}
-const LENS_IDS=['build-teach','listen-connect','repair-persist','create-design','solve-together','learn-help','show-up'];
+const LENS_TITLES={"build-teach":"Problem Solving & Teaching","listen-connect":"Listening & Communication","repair-persist":"Troubleshooting & Persistence","create-design":"Creativity & Digital Skills","solve-together":"Teamwork & Technical Thinking","learn-help":"Helping, Learning & Patience","show-up":"Dependability & Supporting Others"};
+const LENS_IDS=Object.keys(LENS_TITLES);
 function setLensFocus(id){
  if(!facilitator||!connected||activeActivity!=='strengthLens')return;
  if(id!==null&&!LENS_IDS.includes(id)||id===lensFocus)return;
@@ -179,7 +180,7 @@ function renderFacilitatorCues(){
  const isLens=activeActivity==='strengthLens',hasCard=isLens&&!!lensFocus;
  const votes=hasCard?lensVoteCounts(lensFocus):{counts:[0,0,0,0],total:0};
  const count=hasCard?votes.total:(responseCounts.get(activeActivity)?.size||0);
- $('facResponseHeadline').textContent=hasCard?'Strengths in Action · Example '+(LENS_IDS.indexOf(lensFocus)+1)+' of 7':activeActivity?'Participant responses':'Facilitator teaching';
+ $('facResponseHeadline').textContent=hasCard?'Strengths in Action · '+LENS_TITLES[lensFocus]:activeActivity?'Participant responses':'Facilitator teaching';
  $('facResponseCount').textContent=hasCard?count+' of '+participantTotal+' responded':activeActivity?count+' of '+participantTotal+' completed':'Phones are showing “Look at the shared screen.”';
  $('revealResults').disabled=!hasCard||!connected;
  $('hideResults').disabled=!revealed||!connected;
@@ -198,7 +199,7 @@ $('hideResults').onclick=async()=>{
 function activityState(){return {room,activity:activeActivity,revision:activityRevision,lensFocus}}
 function renderActivity(){
  const count=activeActivity==='strengthLens'&&lensFocus?(lensResponseCounts.get(lensFocus)?.size||0):activeActivity?(responseCounts.get(activeActivity)?.size||0):0;
- $('activityStatus').textContent=(activeActivity==='strengthLens'?(lensFocus?'Card '+(LENS_IDS.indexOf(lensFocus)+1)+' / 7 · ':'Flip a card to open the phone question · '):activeActivity?'Open: '+$('activityChoice').selectedOptions[0]?.textContent+' · ':'No activity open · ')+count+' response'+(count===1?'':'s');
+ $('activityStatus').textContent=(activeActivity==='strengthLens'?(lensFocus?LENS_TITLES[lensFocus]+' · ':'Flip a card to open the phone question · '):activeActivity?'Open: '+$('activityChoice').selectedOptions[0]?.textContent+' · ':'No activity open · ')+count+' response'+(count===1?'':'s');
  $('launchActivity').disabled=!connected||!$('activityChoice').value;
  $('closeActivity').disabled=!connected||!activeActivity;
  if(facilitator)renderFacilitatorCues();
