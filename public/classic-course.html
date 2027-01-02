@@ -286,7 +286,7 @@ function audioSetup(){
   void request();
 }
 
-function go(i){if(!accessiblePage(i))return;const a=$('novaPlayer');if(a)a.pause();if($('dialog').open)$('dialog').close();state.page=i;state.visited=uniq([...state.visited,i]);save();render();window.scrollTo({top:0,behavior:'instant'});$('sidebar').classList.remove('open');$('showNav').setAttribute('aria-expanded','false');$('lessonTitle')?.focus({preventScroll:true})}
+function go(i){if(!accessiblePage(i))return;const a=$('novaPlayer');if(a)a.pause();if($('dialog').open)$('dialog').close();state.page=i;state.visited=uniq([...state.visited,i]);save();if(state.classroomMode)send('page_changed',{page:i});render();window.scrollTo({top:0,behavior:'instant'});$('sidebar').classList.remove('open');$('showNav').setAttribute('aria-expanded','false');$('lessonTitle')?.focus({preventScroll:true})}
 function valueText(stage,q){const a=state.answers[stage]||{},v=a[q];return (Array.isArray(v)?v:v?[v]:[]).map(x=>x==='Other'?(a[q+'__other']||'Other'):x).join(' • ')||'Not answered yet'}
 function summary(id){const act=DATA.activities.find(a=>a.id===id);return '<dl class="summary">'+act.questions.map(q=>'<div><dt>'+E(q.prompt)+'</dt><dd>'+E(valueText(id,q.id))+'</dd></div>').join('')+'</dl>'}
 const strengthsArt=['problem-solving-teaching','listening-communication','troubleshooting-persistence','creativity-digital-skills','teamwork-technical-thinking','helping-learning-patience','dependability-supporting-others'];
