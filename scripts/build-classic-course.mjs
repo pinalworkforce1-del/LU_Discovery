@@ -11,7 +11,7 @@ replace(/let state=fresh\(\),localOK=true;\ntry\{[^\n]+\n/,'let state=fresh(),lo
 // Mirror facilitator presentation interactions without exposing private participant responses.
 replace("const a=el.dataset.action;handle(a);","const a=el.dataset.action;if(state.classroomMode&&!state.classroomDisplay&&/^(lens:|valueLens:|whyLens:|strengthFit:|valueFit:|whyFit:|close$)/.test(a))send('mirror_action',{action:a});handle(a);");
 replace('window.addEventListener("pagehide",()=>{saveDraftInput();save()});',
-\`let mirrorScrollPending=false;
+`let mirrorScrollPending=false;
 function reportMirrorScroll(){
  if(!initialized||!state.classroomMode||state.classroomDisplay||mirrorScrollPending)return;
  mirrorScrollPending=true;
@@ -26,7 +26,7 @@ window.addEventListener('scroll',reportMirrorScroll,{passive:true});
 $('dialog').addEventListener('scroll',reportMirrorScroll,{passive:true});
 $('dialogBody').addEventListener('scroll',reportMirrorScroll,{passive:true});
 $('dialog').addEventListener('close',()=>{if(state.classroomMode&&!state.classroomDisplay)send('mirror_action',{action:'close'})});
-window.addEventListener("pagehide",()=>{saveDraftInput();save()});\`);
+window.addEventListener("pagehide",()=>{saveDraftInput();save()});`);
 // In classroom mode the facilitator may lead lessons in order without awarding
 // unearned participant reflections or altering individual completion gates.
 replace('function accessiblePage(i){if(i===INTRO_PAGE)return true;', 'function accessiblePage(i){if(state.classroomMode && Number.isInteger(i) && i>=INTRO_PAGE && i<lessons.length)return true;if(i===INTRO_PAGE)return true;');
