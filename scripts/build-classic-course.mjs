@@ -11,10 +11,10 @@ replace(/let state=fresh\(\),localOK=true;\ntry\{[^\n]+\n/,'let state=fresh(),lo
 // Mirror facilitator presentation interactions without exposing private participant responses.
 replace("const a=el.dataset.action;handle(a);","const a=el.dataset.action;if(state.classroomMode&&!state.classroomDisplay){if(/^(lens:|valueLens:|whyLens:|strengthFit:|valueFit:|whyFit:|close$)/.test(a))send('mirror_action',{action:a});if(state.page===3&&a.startsWith('lens:'))send('lens_focus',{lensId:a.slice(5)});if(state.page===3&&a==='close')send('lens_focus',{lensId:null});}handle(a);");
 replace('window.addEventListener("pagehide",()=>{saveDraftInput();save()});',
-`let mirrorScrollPending=false;
+`let mirrorScrollPending=false,lastMirrorScrollAt=0;
 function reportMirrorScroll(){
- if(!initialized||!state.classroomMode||state.classroomDisplay||mirrorScrollPending)return;
- mirrorScrollPending=true;
+ if(!initialized||!state.classroomMode||state.classroomDisplay||mirrorScrollPending||Date.now()-lastMirrorScrollAt<90)return;
+ lastMirrorScrollAt=Date.now();mirrorScrollPending=true;
  requestAnimationFrame(()=>{
   mirrorScrollPending=false;
   const max=Math.max(1,document.documentElement.scrollHeight-innerHeight);
