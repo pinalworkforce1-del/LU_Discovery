@@ -135,7 +135,7 @@ function showLensQuestion(lensId){
    if(!saveLens(state))return;
    $('lensHost').querySelectorAll('[data-lens-choice]').forEach(control=>control.setAttribute('aria-pressed',String(control===b)));
    $('lensResponseStatus').textContent='Response saved · look at the shared screen for the next example.';
-   if(connected)try{await channel.send({type:'broadcast',event:'classic_lens_response',payload:{room,lensId,clientId}})}catch(error){console.warn('Classroom response count unavailable',error)}
+   if(connected)try{await channel.send({type:'broadcast',event:'classic_lens_response',payload:{room,lensId,clientId,choice:Number(b.dataset.lensChoice)}})}catch(error){console.warn('Classroom response count unavailable',error)}
  });
 }
 function showStrengthLens(){showLensQuestion(null);}
