@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {Script} from 'node:vm';
+import {WORKSHOP,RECORD,PAGES,SKILLS,BEHAVIORS,CORRECT,POLLS,GUIDES,FULL_MASK,pollFor,validState,progressPayload,completionReady,receiptPayload,resultFor} from '../public/soft-skills-classroom.js';
+assert.equal(PAGES.length,7);assert.equal(GUIDES.length,7);assert.equal(SKILLS.length,15);assert.equal(BEHAVIORS.length,15);assert.equal(POLLS.filter(x=>x.page===4).length,15);
+assert.equal(new Set(CORRECT).size,15);assert.notEqual(WORKSHOP,RECORD);
+for(let i=0;i<15;i++){const p=pollFor('match-'+i,4);assert.equal(p.options[p.correct],BEHAVIORS[CORRECT[i]]);assert.equal(new Set(p.options).size,p.options.length);assert.equal(p.title,SKILLS[i][0]);}
+const room='ABCDEFGH',state={room,module:WORKSHOP,page:4,card:null,activity:{kind:'poll',id:'match-0',round:101},revision:102,revealed:false,result:null};
+assert(validState(state,room));assert(!validState({...state,room:'OTHERROOM'},room));assert(!validState({...state,page:3},room));assert(!validState({...state,card:1},room));assert(!validState({...state,page:'4'},room));assert(!validState({...state,activity:{kind:'poll',id:'wrong',round:101}},room));
+const vote=receiptPayload(state,'device',2);assert.deepEqual(vote,{room,module:WORKSHOP,clientId:'device',round:101,activity:'match-0',choice:2});assert.equal(receiptPayload(state,'device',100),null);
+const reflection={...state,page:5,activity:{kind:'reflection',id:'reflection',round:200}};
+assert(validState(reflection,room));const receipt=receiptPayload(reflection,'device','PRIVATE');assert.deepEqual(receipt,{room,module:WORKSHOP,clientId:'device',round:200,activity:'reflection'});
+assert(!JSON.stringify(receipt).includes('PRIVATE'));assert.equal(resultFor(reflection,new Map(),new Set(['device']),new Set(['device','other'])).total,1);
+const result=resultFor(state,new Map([['one',2],['two',2],['three',1]]),new Set(),new Set(['one','two','three','four']));assert.equal(result.total,3);assert.equal(result.participants,4);assert.equal(result.counts[2],2);
+const progress={mask:FULL_MASK,match:true,reflectionDone:true,planDone:true,finished:true,reflection:{ratings:{0:1},best:'PRIVATE'},plan:{skill:'PRIVATE',action:'PRIVATE',evidence:'PRIVATE'}};
+assert(completionReady(progress));for(const k of ['match','reflectionDone','planDone'])assert(!completionReady({...progress,[k]:false}));assert(!completionReady({...progress,mask:63}));
+const payload=progressPayload(progress,room);assert.equal(payload.xp,0);assert.equal(payload.is_complete,true);assert.equal(payload.journey_state.delivery_mode,'facilitated');assert(!JSON.stringify(payload).includes('PRIVATE'));
+const read=x=>fs.readFileSync(x,'utf8');
+for(const f of ['public/level-up-live.html','public/presenter-classic.html','public/join-classic-discovery.html','public/classroom-district.js'])assert.match(read(f),/classroom-workshop\.html/,f);
+const identity=read('public/facilitated-identity.js');assert.match(identity,/session\.user\.id!==this\.participant\?\.auth_user_id/);assert.match(identity,/levelup-workshop-assignments/);
+const code=read('public/classroom-workshop.js');assert.match(code,/workshop_receipt_ack/);assert.match(code,/progressPayload\(snapshot,room\)/);assert.match(code,/result-only state messages/i);assert.match(code,/guidesOverride:GUIDES/);assert.match(code,/record\.receipts\[a\.round\]/);assert.match(code,/state\.result\)!==JSON\.stringify\(r\)/);assert.match(read('public/levelup-workshop-coach.js'),/workshop-soft-skills-101.*delivery_mode==='facilitated'/);
+for(const f of ['public/level-up-live.html','public/presenter-classic.html','public/join-classic-discovery.html','public/coach-level-up.html'])for(const m of read(f).matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim()&&!m[1].includes('import '))new Script(m[1],{filename:f});
+console.log('Soft Skills 101: original content, all 15 match mappings, room routing, private receipts, completion requirements, zero-point progress, verified assignment sync, and Coach View delivery labels passed.');

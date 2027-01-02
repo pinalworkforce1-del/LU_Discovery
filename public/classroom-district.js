@@ -67,7 +67,7 @@ async function vote(){const p=activePoll();if(!p||!pollSelection.length||!connec
 function receipt(){if(!participant||!state.open||!progress?.lessons?.[state.page])return;return send('classic_district_receipt',{clientId,revision:state.revision,page:state.page})}
 function applyState(s){
  if(!s||s.room!==room||!Number.isSafeInteger(s.revision)||fac)return;
- if(s.module!==id){if(DISTRICTS[s.module])switchDistrict(s.module);return}
+ if(s.module!==id){if(DISTRICTS[s.module]||s.module==='soft-skills-101')switchDistrict(s.module);return}
  if(s.revision<state.revision&&frameReady&&display&&state.received)return;
  if(state.received&&s.revision<state.revision)return;
  if(!d.pages[s.page]||s.poll&&!d.polls.some(p=>p.id===s.poll&&p.page===s.page))return;
@@ -76,7 +76,7 @@ function applyState(s){
  else if(participant&&changed)renderPhone();else if(participant&&state.open&&progress?.lessons?.[state.page])void receipt();
 }
 function switchDistrict(m){
- const dest=m==='discovery'?'join-classic-discovery.html?room='+room:path(m,'participant');
+ const dest=m==='discovery'?'join-classic-discovery.html?room='+room:m==='soft-skills-101'?'classroom-workshop.html?room='+encodeURIComponent(room)+'&role=participant':path(m,'participant');
  if(!participant||m===id)return;
  if(saving||queue){pendingSwitch=dest;setStatus('Saving your current activity before moving to the next district…',true);return}
  location.replace(dest);

@@ -144,6 +144,15 @@ function api(room,data){
     async loadClassicDiscovery(){const {data:{session}}=await authClient.auth.getSession();return call({action:'classic_discovery_load',room,token},session?.access_token||'')},
     async saveClassicDiscovery(operation){const {data:{session}}=await authClient.auth.getSession();return call({action:'classic_discovery_save',room,token,operation},session?.access_token||'')},
     async verifyClassicAccount(){const email=this.participant?.email;if(!email)throw Error('Reopen the classroom link and sign in.');const redirectTo=new URL(location.href);redirectTo.hash='';const {error}=await authClient.auth.signInWithOtp({email,options:{emailRedirectTo:redirectTo.toString(),shouldCreateUser:false}});if(error)throw error},
+    async syncWorkshopAssignment(workshop,mask,complete){
+      if(workshop!=='soft-skills'||!Number.isInteger(mask)||mask<0||mask>127||typeof complete!=='boolean'||complete&&mask!==127)throw Error('Invalid workshop completion.');
+      const {data:{session}}=await authClient.auth.getSession();
+      if(!session?.access_token||!session.user?.id||session.user.id!==this.participant?.auth_user_id)return {status:'unlinked'};
+      const rpc=async body=>{const res=await fetch(SUPABASE_URL+'/functions/v1/levelup-workshop-assignments',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token},body:JSON.stringify(body)});const data=await res.json();if(!res.ok)throw Error(data.error||'Assigned workshop sync unavailable.');return data};
+      const {assignments}=await rpc({action:'participant_list'});const assignment=(assignments||[]).find(a=>a.workshop===workshop);
+      if(!assignment)return {status:'not-assigned'};
+      const result=await rpc({action:'participant_progress',assignment_id:assignment.id,mask,complete});return {status:'saved',assignment:result.assignment};
+    },
     async saveProgress(module_id,{journey_state={},xp=0,is_complete=false}={}){return call({action:'save_progress',room,token,module_id,journey_state,xp,is_complete})},
     async saveInsight(module_id,insight_key,insight_value,{insight_type='participant_priority',share_scope='participant'}={}){return call({action:'save_insight',room,token,module_id,insight_key,insight_value,insight_type,share_scope})}
   }

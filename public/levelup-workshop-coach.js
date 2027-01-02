@@ -25,6 +25,11 @@
   for(const card of document.querySelectorAll(".person")){
    const key=card.querySelector("[data-download]")?.dataset.download;
    const p=people.find(x=>x.person_key===key);
+   if(!p)continue;
+   const facilitated=(p.progress||[]).find(r=>r.module_id==='workshop-soft-skills-101'&&r.delivery_mode==='facilitated');
+   let live=card.querySelector('.lu-facilitated-workshops');
+   if(facilitated){if(!live){live=el('section','','lu-workshops-inline lu-facilitated-workshops');card.append(live)}live.replaceChildren(el('strong','Facilitated Workshops'),el('div','Soft Skills 101 · '+(facilitated.is_complete?'Completed '+date(facilitated.completed_at):'In progress'),'lu-workshop-muted'))}
+   else live?.remove();
    if(!eligible(p))continue;
    let btn=card.querySelector("[data-lu-workshops]");
    if(!btn){
@@ -42,7 +47,7 @@
    if(!list.length){area.append(el("span",loaded?"No workshops assigned.":"Loading workshop assignments…","lu-workshop-muted"));continue}
    for(const a of list){
     if(!catalog[a.workshop])continue;
-    const row=el("div","","lu-workshop-summary");row.append(el("b",catalog[a.workshop].title),el("span",details(a)));
+    const row=el("div","","lu-workshop-summary");row.append(el("b",catalog[a.workshop].title),el("span",details(a)+(a.workshop==='soft-skills'&&facilitated?.is_complete?' · Facilitated participation recorded':'')));
     const bar=el("progress");bar.max=catalog[a.workshop].total;bar.value=count(a);bar.setAttribute("aria-label",catalog[a.workshop].title+" sections explored");row.append(bar);area.append(row);
    }
   }

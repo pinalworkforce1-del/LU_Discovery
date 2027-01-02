@@ -1,8 +1,8 @@
 import {GUIDES} from './classroom-facilitator-guides.js?v=1';
 const clock=n=>Number.isFinite(n)&&n>=0?Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'):'—';
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export function createFacilitatorConsole({module,titles,offset=0,nav,element,onPage,sendCommand,playControls=['play','pause','restart']}){
- const guides=GUIDES[module],durations=new Map(),visited=new Set();let current=offset,remote=null,linked=false,expectedMuted=false,requested='',cachedNav='';
+export function createFacilitatorConsole({module,titles,offset=0,nav,element,onPage,sendCommand,guidesOverride=null,playControls=['play','pause','restart']}){
+ const guides=guidesOverride||GUIDES[module],durations=new Map(),visited=new Set();let current=offset,remote=null,linked=false,expectedMuted=false,requested='',cachedNav='';
  const get=element,at=(i)=>guides[i-offset];
  function navRender(){
   let previous='',markup='';

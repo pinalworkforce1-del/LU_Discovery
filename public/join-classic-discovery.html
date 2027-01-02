@@ -302,8 +302,8 @@ try{
  saved=cacheRead(store,{});pending=cacheRead(queueStore,[]);if(!Array.isArray(pending))pending=[];
  hydrate(result.snapshot);cloudReady=true;cloudStatus('Level Up progress connected.');void flushQueue();
 }catch(error){cloudReady=false;$('connection').textContent='Identity connection unavailable';cloudStatus(error.data?.verify_account?'Verify your existing Level Up account to continue.':'Unable to connect to Level Up progress. Retry to continue.',true,!!error.data?.verify_account)}
-const classroomDistricts=new Set(['resume-district','confidence-checkpoint','interview-arena','first-day-challenge','money-moves']);
-function joinDistrict(s){if(s?.room!==room||!classroomDistricts.has(s.module)||!Number.isSafeInteger(s.revision))return;if(pending.length||flushing){cloudStatus('Sync your pending Discovery responses before continuing to the next district.',true);return}location.replace('classroom-district.html?room='+encodeURIComponent(room)+'&module='+encodeURIComponent(s.module)+'&role=participant')}
+const classroomDistricts=new Set(['resume-district','confidence-checkpoint','interview-arena','first-day-challenge','money-moves','soft-skills-101']);
+function joinDistrict(s){if(s?.room!==room||!classroomDistricts.has(s.module)||!Number.isSafeInteger(s.revision))return;if(pending.length||flushing){cloudStatus('Sync your pending Discovery responses before continuing to the next district.',true);return}location.replace((s.module==='soft-skills-101'?'classroom-workshop.html?room='+encodeURIComponent(room):'classroom-district.html?room='+encodeURIComponent(room)+'&module='+encodeURIComponent(s.module))+'&role=participant')}
 channel.on('broadcast',{event:'classic_district_state'},({payload})=>joinDistrict(payload))
 .on('broadcast',{event:'classic_activity_state'},({payload})=>applyState(payload))
 .on('presence',{event:'sync'},()=>{
