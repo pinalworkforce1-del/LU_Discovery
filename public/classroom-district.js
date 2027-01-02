@@ -76,7 +76,7 @@ function applyState(s){
  else if(participant&&changed)renderPhone();else if(participant&&state.open&&progress?.lessons?.[state.page])void receipt();
 }
 function switchDistrict(m){
- const dest=m==='discovery'?'join-classic-discovery.html?room='+room:m==='soft-skills-101'?'classroom-workshop.html?room='+encodeURIComponent(room)+'&role=participant':path(m,'participant');
+ const dest=m==='discovery'?'join-classic-discovery.html?room='+room:m==='soft-skills-101'?'classroom-workshop-v2.html?room='+encodeURIComponent(room)+'&role=participant':path(m,'participant');
  if(!participant||m===id)return;
  if(saving||queue){pendingSwitch=dest;setStatus('Saving your current activity before moving to the next district…',true);return}
  location.replace(dest);

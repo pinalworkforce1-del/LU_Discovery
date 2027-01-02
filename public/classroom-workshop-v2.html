@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Level Up Live · Soft Skills 101</title>
+<link rel="stylesheet" href="./classroom-facilitator-console.css?v=1"><link rel="stylesheet" href="./classroom-workshop.css?v=soft101-2"></head>
+<body><header class="top"><div class="brand"><small>LEVEL UP LIVE · WORKSHOPS</small><strong>Soft Skills 101</strong></div><span id="connection" class="status">Connecting…</span><span class="room">Room <b id="room"></b></span><a id="map" class="button" href="#" hidden>Classroom map</a></header>
+<main class="shell">
+<section class="workspace">
+ <section id="lesson" hidden aria-label="Shared curriculum">
+  <div class="lessonHeading"><div id="sectionLabel" class="eyebrow"></div><h1 id="heading">Soft skills are career skills.</h1><p id="intro"></p></div>
+  <div class="lessonMedia" id="mediaBox"><video id="video" playsinline preload="metadata" aria-label="Workshop narration"></video><div id="mediaMessage" class="mediaMessage" hidden></div><button id="unlock" class="primary" type="button" hidden>Enable playback on shared display</button></div>
+  <div id="lessonContent"></div>
+  <section id="sharedResults" class="results" hidden aria-live="polite"></section>
+ </section>
+ <section id="waiting" class="waitCard" aria-live="polite"><div class="screenMark" aria-hidden="true">▣</div><div id="receipt" class="receipt" hidden></div><h1 id="waitTitle">Look at the shared screen</h1><p id="waitText">Follow your facilitator. Your next activity will open automatically on this device.</p><div id="waitActions" class="actions"></div></section>
+ <section id="phoneActivity" class="phoneCard" hidden></section>
+ <section id="phoneProgress" class="phoneStatus" hidden><div class="row"><b>Workshop progress</b><span id="sectionCount">0 / 7 sections</span></div><progress id="sectionProgress" max="7" value="0"></progress><p id="completionHelp" hidden></p><p id="saveStatus" role="status">Connecting to your Level Up record…</p><div class="actions"><button id="retry" type="button" hidden>Retry save</button><button id="finishParticipant" class="primary" type="button" hidden>Mark workshop complete</button><button id="printPlan" type="button" hidden>Print my growth plan</button></div></section>
+ <div id="staffControls" hidden>
+  <section class="guidePanel"><div class="guideTop"><h3>Facilitator cue</h3><button id="cueToggle" type="button" aria-expanded="true">Hide cues</button></div><div id="guideGroup" class="guideGroupLabel"></div><p id="guideWhy" class="guideWhy"></p><div id="guideDetail"><div class="guideDetails"><div><b>Ask the group</b><p id="guideAsk"></p></div><div><b>Facilitate and debrief</b><p id="guideDebrief"></p></div></div><div id="guidePace" class="guidePace"></div></div></section>
+  <section class="classroomControls"><h3>Shared display narration</h3><div class="mediaClockRow"><strong>Video</strong><span id="videoClock">— / —</span></div><progress id="videoProgress" max="1" value="0"></progress><div class="controlRow"><button id="play" class="playButton" type="button">▶ Play narration</button><button id="pause" type="button">Pause</button><button id="restart" type="button">Restart</button><button id="audioToggle" type="button">Display audio on</button></div><p id="videoStatus" class="videoInfo"></p></section>
+  <section id="activityControls" class="activityControl"><div class="row"><h3>Participant devices</h3><span id="activeCount" class="count">Ready</span></div><p id="activityHint" class="sub">Look at the shared screen until an activity opens.</p><div id="activityButtons" class="actions"></div><div id="pollChoices"></div><div class="actions"><button id="reveal" type="button" hidden>Reveal group results</button><button id="hideResults" type="button" hidden>Hide group results</button><button id="closeActivity" type="button" hidden>Close activity</button></div><section id="facResults" class="results" hidden></section></section>
+ </div>
+</section>
+<aside id="remote" class="remote" hidden>
+ <section class="section"><h3>Classroom</h3><div id="online" class="count">0 participants online</div><div class="sub" id="displayStatus">Display not connected</div><div class="actions"><button id="copy" type="button">Copy student link</button><button id="display" type="button">Open shared display</button><button id="studentTest" type="button">Open student test view</button></div><p class="sub">The same room code works throughout Classic and Workshops.</p></section>
+ <section class="section"><h3>Lesson navigation</h3><div id="lessons" class="guideNav"></div><p class="sub">Green indicates viewed. Video lengths appear as media loads.</p><div class="actions"><button id="prev" type="button">← Previous</button><button id="next" class="primary" type="button">Next →</button></div></section>
+ <section class="section"><h3>Workshop completion</h3><div id="finishedCount" class="count">0 completed here</div><p class="sub">Learners confirm completion on their own devices after all seven sections and the activities. Private text is never broadcast.</p><button id="finish" type="button">Return to classroom map</button></section>
+</aside>
+</main><script type="module" src="./classroom-workshop-v2.js"></script></body></html>
