@@ -3,6 +3,7 @@
  const ENDPOINT='https://dnijrzotfyvmmnmueknk.supabase.co/functions/v1/levelup-interview-coach-history';
  const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined&&text!==null)x.textContent=String(text);if(cls)x.className=cls;return x};
  const btn=(label,click)=>{const b=el('button',label,'mock-action');b.type='button';b.onclick=click;return b};
+ const sourceLabel=(source)=>source==='interview-arena'?'Interview Arena':source==='interview-intelligence'?'Interview Intelligence':source==='virtual-career-center'?'Virtual Career Center':'Earlier interview (source not captured)';
  const date=(x)=>{try{return x?new Date(x).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}):'—'}catch{return '—'}};
  const pretty=(value)=>Number.isFinite(Number(value))&&value!==null?Number(value).toFixed(2).replace(/\.00$/,'')+'/5':'Not assessed';
  const css=`
@@ -106,7 +107,7 @@
        for(const b of sessions.querySelectorAll('.mock-session'))b.classList.toggle('current',b===button);
        report.replaceChildren();
        entry(report,'h3','Interview • '+date(item.completed_at||item.ended_at||item.started_at));
-       entry(report,'p','Source: '+(item.source_module==='interview-arena'?'Interview Arena':item.source_module==='interview-intelligence'?'Interview Intelligence':'Earlier interview (source not captured)')+' · '+(item.occupation||'Career unspecified'));
+       entry(report,'p','Source: '+sourceLabel(item.source_module)+' · '+(item.occupation||'Career unspecified'));
        if(!item.verified||!item.feedback_generated){
          entry(report,'p','This attempt does not have a verified, completed Nova feedback report. Its original status is preserved.','mock-note');return;
        }
@@ -129,6 +130,7 @@
        const b=btn('',()=>select(item,b));b.className='mock-session';
        b.replaceChildren();
        entry(b,'strong',date(item.completed_at||item.ended_at||item.started_at));
+       entry(b,'span',sourceLabel(item.source_module));
        entry(b,'span',(item.verified&&item.feedback_generated?'Verified feedback':'Attempt: '+item.status)+' · '+(item.occupation||'Practice')+' · '+pretty(item.average_answer_quality));
        sessions.append(b);
        if(!first&&item.verified&&item.feedback_generated)first=[item,b];
