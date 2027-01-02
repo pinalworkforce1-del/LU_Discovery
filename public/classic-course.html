@@ -244,6 +244,27 @@ function mediaStatus(message,error=false,signin=false){
 function mediaFailure(error){
   mediaStatus(error.code==='sign_in'?'Sign in to Level Up to load Nova and the illustrations. You can continue with the transcript.':'Lesson media could not load. Retry or read the transcript.',true,error.code==='sign_in');
 }
+const classroomVideoTelemetry=(function installClassroomVideoTelemetry({active,page,video,report}) {
+ let muted=false,lastTick=0;
+ function emit(status,blocked=false){
+  if(!active())return;
+  const v=video(),duration=v&&Number.isFinite(v.duration)&&v.duration>0?v.duration:null;
+  const elapsed=v&&Number.isFinite(v.currentTime)?Math.max(0,v.currentTime):0;
+  const playing=!!(v&&!v.paused&&!v.ended);
+  report({page:page(),duration,elapsed,muted:v?!!(v.muted||v.volume===0):muted,playing,status:status||(v?(v.ended?'Video ended':playing?'Playing on shared screen':duration?(elapsed>0?'Paused':'Ready to play'):'Loading video metadata'):'Waiting for video'),blocked});
+ }
+ for(const event of ['loadedmetadata','durationchange','timeupdate','play','playing','pause','ended','volumechange','waiting','error']){
+  document.addEventListener(event,e=>{
+   if(!active()||e.target!==video())return;
+   if(event==='loadedmetadata'&&e.target.muted!==muted)e.target.muted=muted;
+   if(event==='volumechange')muted=!!(e.target.muted||e.target.volume===0);
+   if(event==='timeupdate'&&Date.now()-lastTick<750)return;
+   lastTick=Date.now();
+   emit(event==='waiting'?'Buffering video…':event==='error'?'Video could not load. Try again or use the transcript.':undefined);
+  },true);
+ }
+ return {emit,setMuted(value){muted=!!value;const v=video();if(v){v.muted=muted;if(!muted&&v.volume===0)v.volume=1}emit()}};
+})({active:()=>!!state.classroomMode,page:()=>state.page,video:()=>$('novaPlayer'),report:meta=>send('classroom_media_status',meta)});
 function mountNova(item,shouldPlay=!state.classroomMode,position=0){
   const host=$('nova-player');if(!host||!state.video||item.code!==lessons[state.page][0])return;
   const prior=$('novaPlayer');if(prior){prior.pause();prior.removeAttribute('src');prior.load()}
@@ -520,12 +541,13 @@ if(window.parent!==window && /^[a-zA-Z0-9-]{16,80}$/.test(nonce)){
      if(state.legacyComplete&&!allComplete())$('syncStatus').textContent="Discovery was previously completed. You can review this course without losing that completion.";
    }else if(m.type==="classroom_media"&&initialized&&state.classroomMode&&m.page===state.page){
      const video=$('novaPlayer');
-     if(m.command==='pause'){video?.pause();return}
-     if(!video){send('classroom_media_status',{page:state.page,status:'Video not ready. Wait for media to load and press Play again.'});return}
+     if(m.command==='mute'||m.command==='unmute'){classroomVideoTelemetry.setMuted(m.command==='mute');return}
+     if(m.command==='pause'){video?.pause();classroomVideoTelemetry.emit();return}
+     if(!video){classroomVideoTelemetry.emit('Video not ready. Wait for media to load and press Play again.');return}
      if(m.command==='restart')video.currentTime=0;
      if(m.command==='play'||m.command==='restart'){
        video.scrollIntoView({block:'center',behavior:'instant'});
-       video.play().then(()=>send('classroom_media_status',{page:state.page,status:'Playing on shared screen'})).catch(()=>send('classroom_media_status',{page:state.page,status:'Tap Play on the shared display to enable audio.',blocked:true}));
+       video.play().then(()=>classroomVideoTelemetry.emit()).catch(()=>classroomVideoTelemetry.emit('Tap Play on the shared display to enable audio.',true));
      }
    }else if(m.type==="status"){
      syncLabel=m.sync==="saved"?"Account saved":m.sync==="saving"?"Saving…":m.sync==="error"?"Device saved · cloud sync needs attention":"Device saved";

@@ -1,0 +1,59 @@
+/* Staff console only. The projector and participant surfaces keep their original layouts. */
+.facilitator-console .guidePanel{background:#f1edf7;border:1px solid #d4cce4;border-radius:12px;padding:14px 16px;margin-top:12px;color:#26364a}
+.facilitator-console .guideTop{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:8px}
+.facilitator-console .guideTop h3{margin:0;color:#253650;font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+.facilitator-console .guideTop button{font-size:12px;padding:5px 10px;border-radius:999px;background:#faf9fd;border:1px solid #c6bcd4;color:#4d3c73}
+.facilitator-console .guideGroupLabel{font-size:12px;font-weight:800;letter-spacing:.08em;color:#65558f;text-transform:uppercase}
+.facilitator-console .guidePanel p{font-size:14px;line-height:1.5;margin:5px 0 9px;color:#293d51}
+.facilitator-console .guidePanel .guideWhy{font-size:16px;font-weight:650;line-height:1.45}
+.facilitator-console .guideDetails{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin:12px 0 0}
+.facilitator-console .guideDetails>div{border-top:1px solid #d9cfe6;padding-top:9px}
+.facilitator-console .guideDetails b{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#5b4d7b}
+.facilitator-console .guidePace{font-size:12px;margin-top:9px;color:#526477;font-weight:650}
+.facilitator-console .classroomControls{margin-top:12px;background:#fffaf0;border:1px solid #d6d7ce;border-radius:12px;padding:13px 16px;color:#18364b}
+.facilitator-console .classroomControls h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#536b79;margin:0 0 9px}
+.facilitator-console .mediaClockRow{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:7px;font-size:13px;font-weight:750}
+.facilitator-console .mediaClockRow strong{letter-spacing:.06em;color:#17384e}
+.facilitator-console #videoClock{font-variant-numeric:tabular-nums;font-size:16px;color:#24445a;white-space:nowrap}
+.facilitator-console #videoProgress{width:100%;height:7px;display:block;accent-color:#237b8b;margin-bottom:10px}
+.facilitator-console .controlRow{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.facilitator-console .controlRow button{border-radius:999px;font-size:13px;padding:9px 13px;border:1px solid #b8cbd7;background:#e7f0f4;color:#17364b;font-weight:750;flex:0 0 auto}
+.facilitator-console .controlRow .playButton{background:#176c7e;border-color:#176c7e;color:#fff}
+.facilitator-console .controlRow .gold,.facilitator-console .controlRow .primary{background:#e4a72b;border-color:#dca324;color:#152c3d}
+.facilitator-console .controlRow .supplement{background:#65558f;color:white;border-color:#65558f}
+.facilitator-console .controlRow button:disabled{opacity:.45}
+.facilitator-console .videoInfo{margin:8px 0 0;color:#536b79;font-size:13px;font-weight:650}
+.facilitator-console .displayBadge{display:inline-block;background:#f6e4e1;color:#8a3534;font-weight:750;border-radius:999px;font-size:11px;padding:4px 9px}
+.facilitator-console .displayBadge.connected{background:#e2f1e7;color:#246444}
+.facilitator-console .guideNav{display:block;max-height:62vh;overflow:auto;padding-right:4px;margin-top:8px}
+.facilitator-console .guideGroup{font-size:11px;font-weight:850;letter-spacing:.09em;color:#586c79;text-transform:uppercase;margin:15px 0 5px}
+.facilitator-console .guideGroup:first-child{margin-top:2px}
+.facilitator-console .guideLessons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.facilitator-console .guideLessons button{display:flex;align-items:flex-start;justify-content:space-between;gap:5px;min-height:42px;text-align:left;font-size:12px;background:#f6f8f9;color:#17364b;border:1px solid #cddbe1;border-radius:8px;padding:8px;font-weight:650}
+.facilitator-console .guideLessons button small{font-size:10px;white-space:nowrap;color:#5c7383;line-height:1.4}
+.facilitator-console .guideLessons button.guideVisited{background:#eaf4ed;border-color:#b9d9c2}
+.facilitator-console .guideLessons button[aria-current=step]{background:#fff5d7;border:2px solid #dfa52e;color:#193348}
+.facilitator-console .guideLessons button[aria-current=step] small{color:#536c7c}
+.facilitator-console .activityControl{margin-top:12px;padding:12px;border-radius:10px;background:#eaf3f6;border:1px solid #c4dae0;color:#15394d}
+.facilitator-console .activityControl .sub{color:#4f6879}
+.facilitator-console .activityControl button{font-size:13px}
+.facilitator-console .activityControl .count{font-size:23px;color:#22586a}
+.facilitator-console #bonus,.facilitator-console #youtubeChoices{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.facilitator-console #bonus:empty,.facilitator-console #youtubeChoices:empty{display:none}
+.facilitator-console #bonus button,.facilitator-console #youtubeChoices button{background:#65558f;border-color:#65558f;color:white;font-weight:750;border-radius:999px;padding:8px 13px;font-size:13px;width:auto;margin:0;text-align:left}
+.facilitator-console.district-console .shell{max-width:1600px;margin:auto;height:auto;grid-template-columns:minmax(0,2.05fr) minmax(340px,.72fr);align-items:start}
+.facilitator-console.district-console .workspace,.facilitator-console.district-console .remote{background:#fffaf0;color:#21313e;border-color:#d9d2c2;box-shadow:0 15px 35px #0004}
+.facilitator-console.district-console .workspace{padding:12px}.facilitator-console.district-console .heading{background:linear-gradient(90deg,#102d49,#1f587f);color:white;margin:-12px -12px 12px;border-radius:11px 11px 0 0}
+.facilitator-console.district-console .heading .sub{display:none}
+.facilitator-console.district-console iframe#course{height:min(67dvh,820px);flex:none;border-radius:10px;border:1px solid #335c72}
+.facilitator-console.district-console .remote{padding:12px;overflow:visible;display:grid;gap:12px}
+.facilitator-console.district-console .remote .section{padding:12px;border:1px solid #c6d5df;border-radius:12px;background:#fff}
+.facilitator-console.district-console .remote .sub{color:#526b7a}.facilitator-console.district-console .remote .count{color:#183e58}
+.facilitator-console.district-console .activityControl .bar{background:#cbdde3}.facilitator-console.district-console .activityControl .bar i{background:#237b8b}
+.facilitator-console.district-console .activityControl .pollbutton{background:#fff;color:#19364a;border-color:#b2cbd6}
+.facilitator-console.district-console .activityControl .pollbutton[aria-pressed=true]{background:#176c7e;color:#fff}
+.facilitator-console.district-console .activityControl .pollbutton:hover{border-color:#176c7e}
+@media(max-width:1100px){.facilitator-console.district-console .shell{grid-template-columns:1fr}.facilitator-console.district-console .remote{grid-template-columns:repeat(2,minmax(0,1fr))}.facilitator-console .guideNav{max-height:50vh}}
+@media(max-width:700px){.facilitator-console .guideDetails{grid-template-columns:1fr}.facilitator-console.district-console .remote{grid-template-columns:1fr}.facilitator-console.district-console iframe#course{height:58dvh}.facilitator-console .controlRow button{font-size:12px;padding:8px 10px}}
+.facilitator-console [hidden]{display:none!important}
+@media(min-width:1101px){.facilitator-console .remotePanel,.facilitator-console.district-console .remote{position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow:auto}}

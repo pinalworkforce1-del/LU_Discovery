@@ -1,5 +1,6 @@
 /* Build the classroom-only copies from the approved Classic source. No changes to the self-paced applications. */
 import fs from 'node:fs';
+import {installClassroomVideoTelemetry} from './classroom-video-telemetry.mjs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8'),write=(p,s)=>fs.writeFileSync(p,s);
 const extract=(s,name,terminator=';')=>{
@@ -107,6 +108,7 @@ s=exact(s,"const save=()=>{state.savedAt=new Date().toISOString();try{localStora
  const append=`<script>
  document.body.classList.add(classroomStaff?'classroomStaff':'classroomParticipant');
  let classroomCurrentRevision=0;
+ const classroomVideoTelemetry=(${installClassroomVideoTelemetry.toString()})({active:()=>classroomStaff,page:()=>${c.cursor},video:()=>document.querySelector('video'),report:meta=>classroomSend('district_video_status',meta)});
  window.addEventListener('message',e=>{
   const m=e.data;if(e.origin!==classroomOrigin||e.source!==parent||m?.channel!==${JSON.stringify(c.channel)}||m.nonce!==classroomNonce)return;
   if(m.type==='district_navigate'){
@@ -115,10 +117,11 @@ s=exact(s,"const save=()=>{state.savedAt=new Date().toISOString();try{localStora
    else if(i!==${c.cursor}){if(${c.gate}){${c.go}}else classroomSend('district_gate',{page:i,current:${c.cursor}})}
    classroomSend('district_position',{page:${c.cursor},complete:Boolean(${c.complete})});
   }else if(m.type==='district_video'&&classroomStaff&&m.page===${c.cursor}){
-   const v=document.querySelector('video');if(!v){classroomSend('district_video_status',{status:'Video is still loading. Press Play again.'});return}
-   if(m.command==='pause'){v.pause();return}
+   const v=document.querySelector('video');if(m.command==='mute'||m.command==='unmute'){classroomVideoTelemetry.setMuted(m.command==='mute');return}
+   if(!v){classroomVideoTelemetry.emit('Video is still loading. Press Play again.');return}
+   if(m.command==='pause'){v.pause();classroomVideoTelemetry.emit();return}
    if(m.command==='restart')v.currentTime=0;
-   v.scrollIntoView({block:'center'});nativePlay.call(v).then(()=>classroomSend('district_video_status',{status:'Playing on shared screen'})).catch(()=>classroomSend('district_video_status',{status:'Tap Play on the shared display to enable audio.',blocked:true}));
+   v.scrollIntoView({block:'center'});nativePlay.call(v).then(()=>classroomVideoTelemetry.emit()).catch(()=>classroomVideoTelemetry.emit('Tap Play on the shared display to enable audio.',true));
   }else if(m.type==='district_scroll'&&classroomRole==='display'&&m.page===${c.cursor}){
    const max=Math.max(0,document.documentElement.scrollHeight-innerHeight);window.scrollTo(0,max*Math.min(1,Math.max(0,Number(m.ratio)||0)));
   }

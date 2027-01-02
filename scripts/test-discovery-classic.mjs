@@ -50,3 +50,6 @@ console.log('PASS: shared reflection IDs, single awards, legacy completion/point
 
 // Guard the shared Immersive participant join script against parse and routing regressions.
 await import('./test-immersive-join.mjs');
+
+// Cover the facilitator-only teaching guide and player telemetry in the production build.
+await import('./test-classic-facilitator-console.mjs');

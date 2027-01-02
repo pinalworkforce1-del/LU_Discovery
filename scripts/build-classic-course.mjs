@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {installClassroomVideoTelemetry} from './classroom-video-telemetry.mjs';
 import {buildClassroomCatalog} from './build-classic-classroom-catalog.mjs';
 const root=new URL('../',import.meta.url);
 const source=fs.readFileSync(new URL('public/discovery-classic-media-test.html',root),'utf8');
@@ -149,16 +150,18 @@ replace('if(oldUser!==newUser){location.reload();return}','if(oldUser!==newUser)
 // Keep the displayed counters in sync with shared historical records. Filter out obsolete visual example ids.
 replace("(state.exploredVisuals[13]||[]).length","DATA.explorers[13].visualItems.filter(x=>(state.exploredVisuals[13]||[]).includes(x.id)).length");
 // Classroom video is controlled by the facilitator; independent learners keep autoplay.
-replace("function mountNova(item,shouldPlay=true,position=0)", "function mountNova(item,shouldPlay=!state.classroomMode,position=0)");
+replace("function mountNova(item,shouldPlay=true,position=0)", `const classroomVideoTelemetry=(${installClassroomVideoTelemetry.toString()})({active:()=>!!state.classroomMode,page:()=>state.page,video:()=>$('novaPlayer'),report:meta=>send('classroom_media_status',meta)});
+function mountNova(item,shouldPlay=!state.classroomMode,position=0)`);
 replace("Autoplays when permitted · captions included", "Captions included · playback is facilitator-controlled in classrooms");
 replace('}else if(m.type==="status"){', `}else if(m.type==="classroom_media"&&initialized&&state.classroomMode&&m.page===state.page){
      const video=$('novaPlayer');
-     if(m.command==='pause'){video?.pause();return}
-     if(!video){send('classroom_media_status',{page:state.page,status:'Video not ready. Wait for media to load and press Play again.'});return}
+     if(m.command==='mute'||m.command==='unmute'){classroomVideoTelemetry.setMuted(m.command==='mute');return}
+     if(m.command==='pause'){video?.pause();classroomVideoTelemetry.emit();return}
+     if(!video){classroomVideoTelemetry.emit('Video not ready. Wait for media to load and press Play again.');return}
      if(m.command==='restart')video.currentTime=0;
      if(m.command==='play'||m.command==='restart'){
        video.scrollIntoView({block:'center',behavior:'instant'});
-       video.play().then(()=>send('classroom_media_status',{page:state.page,status:'Playing on shared screen'})).catch(()=>send('classroom_media_status',{page:state.page,status:'Tap Play on the shared display to enable audio.',blocked:true}));
+       video.play().then(()=>classroomVideoTelemetry.emit()).catch(()=>classroomVideoTelemetry.emit('Tap Play on the shared display to enable audio.',true));
      }
    }else if(m.type==="status"){`);
 fs.writeFileSync(new URL('public/classic-course.html',root),html);

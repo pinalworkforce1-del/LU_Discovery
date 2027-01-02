@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {createFacilitatorConsole} from '../public/classroom-facilitator-console.js';
 import {CLASSROOM_ACTIVITIES as ACTIVITIES,CLASSROOM_POLLS as POLLS,CLASSROOM_CUES as CUES,CLASSROOM_REFLECTIONS as REFLECTIONS,CLASSROOM_INTEREST_ITEMS as INTEREST,CLASSROOM_INTEREST_AREAS as AREAS,CLASSROOM_INTEREST_LABELS as SCALE,CLASSROOM_SUPPORT_THEMES as SUPPORT,CLASSROOM_FEEDBACK as FEEDBACK} from '../public/classic-classroom-catalog.js';
 const read=name=>fs.readFileSync(new URL('../public/'+name,import.meta.url),'utf8');
 const course=read('classic-course.html'), data=JSON.parse(course.match(/^const DATA=(.*);$/m)[1]),media=JSON.parse(course.match(/^const MEDIA_CATALOG=(.*);$/m)[1]);
@@ -41,7 +42,7 @@ function roomMock(){
  const channel={on(kind,filter,fn){listeners.set(kind+':'+filter.event,fn);return this},presenceState(){return presence},async send(m){sent.push(m);return 'ok'},async track(){return 'ok'},async untrack(){},subscribe(fn){subscribe=fn;return this}};
  return {sent,listeners,channel,presence,connect:()=>subscribe('SUBSCRIBED'),emit(event,payload){listeners.get('broadcast:'+event)?.({payload})},sync(){listeners.get('presence:sync')?.()}};
 }
-const shared={ACTIVITIES,POLLS,CUES,FEEDBACK,REFLECTIONS,INTEREST,AREAS,SCALE,SUPPORT};
+const shared={ACTIVITIES,POLLS,CUES,FEEDBACK,REFLECTIONS,INTEREST,AREAS,SCALE,SUPPORT,createFacilitatorConsole};
 function baseEnv(d,m,role){
  const storage=new Map(),localStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)};
  const location={href:'https://test.local/page.html?room=TEST2345&role='+role,search:'?room=TEST2345&role='+role,origin:'https://test.local'};
@@ -56,6 +57,12 @@ const fdom=dom(),fm=roomMock(),fenv=baseEnv(fdom,fm,'facilitator');
 fenv.localStorage.setItem('levelup-coach-staff-token-v1','mock');fdom.$('course').contentWindow={postMessage(){}};
 const f=await runModule('facilitator-classic-discovery-test.html',fenv,'return {advanceSharedLesson,setPollFocus,currentResults,activityState,reveal:()=>$("revealResults").onclick(),hide:()=>$("hideResults").onclick()};');
 await fm.connect();fm.sync();
+fm.emit('classic_media_status',{room:'TEST2345',page:-1,duration:42,elapsed:7,muted:false,status:'Playing on shared screen'});
+assert.equal(fdom.$('videoClock').textContent,'0:07 / 0:42');assert.equal(fdom.$('displayStatus').textContent,'Display connected');
+fdom.$('audioToggle').onclick();assert.equal(fm.sent.findLast(m=>m.event==='classic_media_command').payload.command,'mute');
+fm.emit('classic_media_status',{room:'TEST2345',page:-1,duration:42,elapsed:8,muted:true,status:'Playing on shared screen'});
+assert.equal(fdom.$('audioToggle').textContent,'Display audio off');
+
 for(const [page,activity] of Object.entries(Object.fromEntries(Object.entries(ACTIVITIES).map(([id,a])=>[a.page,id])))){
  f.advanceSharedLesson(Number(page));assert.equal(f.activityState().activity,activity);
 }
