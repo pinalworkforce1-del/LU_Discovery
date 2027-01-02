@@ -1,31 +1,5 @@
 /* Approved Classic Discovery reflection prompts. Participant answers never leave the device during classroom testing. */
 export const CLASSIC_DISCOVERY_ACTIVITIES=[
-{
-  "id": "strengthLens",
-  "label": "Strengths in Action",
-  "intro": "Explore the seven everyday examples on the shared screen. Which of these strengths can you recognize in yourself or want to develop?",
-  "questions": [
-    {
-      "id": "examples",
-      "prompt": "Which examples connect to strengths you have noticed or would like to explore? Select all that apply.",
-      "type": "multi",
-      "options": [
-        "Problem Solving & Teaching",
-        "Listening & Communication",
-        "Troubleshooting & Persistence",
-        "Creativity & Digital Skills",
-        "Teamwork & Technical Thinking",
-        "Helping, Learning & Patience",
-        "Dependability & Supporting Others"
-      ],
-      "required": true,
-      "max": 7,
-      "min": 1,
-      "allowOther": false,
-      "exclusive": []
-    }
-  ]
-},
   {
     "id": "strengths",
     "label": "Strengths",
@@ -368,3 +342,105 @@ export const CLASSIC_DISCOVERY_ACTIVITIES=[
     ]
   }
 ];
+
+export const CLASSIC_STRENGTH_LENS=[
+  {
+    "id": "build-teach",
+    "title": "Problem Solving & Teaching",
+    "imageKey": "problem-solving-teaching",
+    "happening": "A young person is building an electronics project with a child and helping them participate in the process.",
+    "evidence": "They are working carefully with small parts, testing how pieces fit, and guiding someone else with patience.",
+    "strengths": [
+      "Problem solving",
+      "Teaching",
+      "Patience",
+      "Technical thinking"
+    ],
+    "careers": "These strengths can show up in technical support, education, repair, manufacturing, and team training."
+  },
+  {
+    "id": "listen-connect",
+    "title": "Listening & Communication",
+    "imageKey": "listening-communication",
+    "happening": "Two young people are having a focused conversation at an outdoor table.",
+    "evidence": "They are facing each other, listening closely, and taking turns sharing ideas instead of talking past one another.",
+    "strengths": [
+      "Listening",
+      "Communication",
+      "Empathy",
+      "Building trust"
+    ],
+    "careers": "These strengths matter in customer service, healthcare, leadership, counseling, sales, and almost every team environment."
+  },
+  {
+    "id": "repair-persist",
+    "title": "Troubleshooting & Persistence",
+    "imageKey": "troubleshooting-persistence",
+    "happening": "A young adult experiencing homelessness troubleshoots a bicycle chain at a community bike workshop for another person.",
+    "evidence": "They examine the mechanism, make adjustments and test whether the bike works.",
+    "strengths": [
+      "Troubleshooting",
+      "Persistence",
+      "Attention to detail",
+      "Working with your hands"
+    ],
+    "careers": "These strengths can travel into automotive work, maintenance, construction, manufacturing, utilities, and IT support."
+  },
+  {
+    "id": "create-design",
+    "title": "Creativity & Digital Skills",
+    "imageKey": "creativity-digital-skills",
+    "happening": "A justice-involved young adult develops a design using shared materials in a workforce training program.",
+    "evidence": "They refine their own idea, practicing creative and technical skills.",
+    "strengths": [
+      "Creativity",
+      "Digital skills",
+      "Visual thinking",
+      "Focus"
+    ],
+    "careers": "These strengths can appear in design, marketing, media, engineering, architecture, communications, and technology."
+  },
+  {
+    "id": "solve-together",
+    "title": "Teamwork & Technical Thinking",
+    "imageKey": "teamwork-technical-thinking",
+    "happening": "A group of young people is working together on a wiring or electronics challenge.",
+    "evidence": "One person is handling the equipment while the others observe, discuss, and contribute to the solution.",
+    "strengths": [
+      "Teamwork",
+      "Technical thinking",
+      "Cooperation",
+      "Shared problem solving"
+    ],
+    "careers": "These strengths are valuable in skilled trades, IT, engineering, manufacturing, logistics, and project teams."
+  },
+  {
+    "id": "learn-help",
+    "title": "Helping, Learning & Patience",
+    "imageKey": "helping-learning-patience",
+    "happening": "A young person is preparing food alongside an older adult and learning through a shared task.",
+    "evidence": "They are paying attention, contributing to the work, and building connection while learning from someone else.",
+    "strengths": [
+      "Helping others",
+      "Learning",
+      "Patience",
+      "Following a process"
+    ],
+    "careers": "These strengths can show up in healthcare, hospitality, education, food service, community work, and caregiving."
+  },
+  {
+    "id": "show-up",
+    "title": "Dependability & Supporting Others",
+    "imageKey": "dependability-supporting-others",
+    "happening": "A young adult living in a temporary shelter reliably shows up to help an older neighbor carry supplies at a community meal site.",
+    "evidence": "They follow through on a responsibility and contribute to another person’s well-being.",
+    "strengths": [
+      "Dependability",
+      "Helping others",
+      "Responsibility",
+      "Initiative"
+    ],
+    "careers": "These strengths are essential in healthcare, customer service, operations, logistics, public service, and leadership."
+  }
+];
+export const CLASSIC_STRENGTH_FIT=["Yes — this feels like me","Sometimes — it depends on the situation","Not yet — I haven't had much opportunity to use it","No — this doesn't really feel like me"];
