@@ -115,11 +115,31 @@ async function finishLens(){
  lensSelected=-1;active=null;
  showNeutral('Your exploration is saved on this device. Look at the shared screen.');
 }
-function showStrengthLens(){
- active='strengthLens';lensSelected=-1;
+let currentLensFocus=null;
+function showLensQuestion(lensId){
+ if(!lensId){active=null;currentLensFocus=null;showNeutral('Look at the shared screen while your facilitator explores the examples.');return}
+ const index=CLASSIC_STRENGTH_LENS.findIndex(x=>x.id===lensId);
+ if(index<0)return;
+ active='strengthLens';currentLensFocus=lensId;
+ const item=CLASSIC_STRENGTH_LENS[index],stored=lensRecord().fit[lensId]||'';
+ $('heading').textContent='Strengths in Action';
+ $('intro').textContent='Example '+(index+1)+' of 7 · Look at the shared screen as your facilitator explains the scenario.';
+ $('lensHost').hidden=false;$('form').hidden=true;
  $('neutral').classList.add('hidden');$('activity').classList.add('active');
- renderLensGrid();void requestLensMedia();
+ $('lensHost').innerHTML='<div class="q"><p style="font-weight:800;font-size:18px">Do you notice a similar pattern in what engages you or comes naturally?</p><div class="lensFit">'+CLASSIC_STRENGTH_FIT.map((v,i)=>'<button type="button" data-lens-choice="'+i+'" aria-pressed="'+String(v===stored)+'">'+esc(v)+'</button>').join('')+'</div><p class="help" id="lensResponseStatus">'+(stored?'Response saved · waiting for your facilitator.':'Select the answer that best reflects your experience.')+'</p></div>';
+ $('lensHost').querySelectorAll('[data-lens-choice]').forEach(b=>b.onclick=async()=>{
+   if(active!=='strengthLens'||currentLensFocus!==lensId)return;
+   const value=CLASSIC_STRENGTH_FIT[Number(b.dataset.lensChoice)];
+   const state=lensRecord();state.fit[lensId]=value;
+   if(!state.visited.includes(lensId))state.visited.push(lensId);
+   if(!saveLens(state))return;
+   $('lensHost').querySelectorAll('[data-lens-choice]').forEach(control=>control.setAttribute('aria-pressed',String(control===b)));
+   $('lensResponseStatus').textContent='Response saved · look at the shared screen for the next example.';
+   if(connected)try{await channel.send({type:'broadcast',event:'classic_lens_response',payload:{room,lensId,clientId}})}catch(error){console.warn('Classroom response count unavailable',error)}
+ });
 }
+function showStrengthLens(){showLensQuestion(null);}
+
 
 function showActivity(id){
  if(id==='strengthLens'){showStrengthLens();return}
@@ -141,9 +161,10 @@ function showActivity(id){
 function applyState(state){
  if(!state||state.room!==room||!Number.isInteger(state.revision)||state.revision<lastRevision)return;
  lastRevision=state.revision;
- if(state.activity&&(state.activity==='strengthLens'||CLASSIC_DISCOVERY_ACTIVITIES.some(a=>a.id===state.activity))){
+ if(state.activity==='strengthLens'){if(state.lensFocus!==currentLensFocus||active!=='strengthLens')showLensQuestion(state.lensFocus||null);}
+ else if(state.activity&&CLASSIC_DISCOVERY_ACTIVITIES.some(a=>a.id===state.activity)){
    if(active!==state.activity||!$('activity').classList.contains('active'))showActivity(state.activity);
- }else{active=null;showNeutral()}
+ }else{active=null;currentLensFocus=null;showNeutral()}
 }
 const channel=client.channel('levelup:facilitator:'+room,{config:{broadcast:{self:false},presence:{key:clientId}}});
 $('form').onsubmit=async event=>{
@@ -175,7 +196,7 @@ channel.on('broadcast',{event:'classic_activity_state'},({payload})=>applyState(
 .on('presence',{event:'sync'},()=>{
  const peers=Object.values(channel.presenceState()).flat();
  const facilitator=peers.filter(p=>p.role==='facilitator'&&p.module==='classic-discovery').sort((a,b)=>(b.revision||0)-(a.revision||0))[0];
- if(facilitator&&facilitator.activityRevision!==undefined)applyState({room,activity:facilitator.activeActivity||null,revision:facilitator.activityRevision});
+ if(facilitator&&facilitator.activityRevision!==undefined)applyState({room,activity:facilitator.activeActivity||null,lensFocus:facilitator.lensFocus||null,revision:facilitator.activityRevision});
 }).subscribe(async status=>{
  connected=status==='SUBSCRIBED';$('connection').textContent=connected?'Connected to live classroom':'Classroom: '+status;
  if(connected){
