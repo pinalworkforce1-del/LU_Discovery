@@ -1,5 +1,31 @@
 /* Approved Classic Discovery reflection prompts. Participant answers never leave the device during classroom testing. */
 export const CLASSIC_DISCOVERY_ACTIVITIES=[
+{
+  "id": "strengthLens",
+  "label": "Strengths in Action",
+  "intro": "Explore the seven everyday examples on the shared screen. Which of these strengths can you recognize in yourself or want to develop?",
+  "questions": [
+    {
+      "id": "examples",
+      "prompt": "Which examples connect to strengths you have noticed or would like to explore? Select all that apply.",
+      "type": "multi",
+      "options": [
+        "Problem Solving & Teaching",
+        "Listening & Communication",
+        "Troubleshooting & Persistence",
+        "Creativity & Digital Skills",
+        "Teamwork & Technical Thinking",
+        "Helping, Learning & Patience",
+        "Dependability & Supporting Others"
+      ],
+      "required": true,
+      "max": 7,
+      "min": 1,
+      "allowOther": false,
+      "exclusive": []
+    }
+  ]
+},
   {
     "id": "strengths",
     "label": "Strengths",
