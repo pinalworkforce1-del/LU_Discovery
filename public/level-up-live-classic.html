@@ -10,14 +10,14 @@
 <div class="stage"><div><b>Participant entry · Classic only</b><div id="qr" style="margin:14px 0;background:#fff;border-radius:12px;display:inline-block;padding:10px"></div><p class="link" id="joinText"></p></div><div><b>Classroom display</b><p>Use the display link on your projector, and run the facilitator controls on this device. Both links open Classic Discovery rather than the original Aria classroom.</p></div></div>
 <section class="cards">
  <article class="card active"><div class="number">01 · FOUNDATION</div><h3>Discovery</h3><p>Strengths · Values · Purpose · Support · Career Interests · Next Steps</p><a class="cta" id="discovery">Launch Classic Discovery</a></article>
- <article class="card"><div class="number">02 · DISTRICT</div><h3>Resume District</h3><p>Classic facilitated adaptation follows Discovery testing.</p><span class="soon">Coming to Classic Live</span></article>
- <article class="card"><div class="number">03 · CHECKPOINT</div><h3>Confidence Checkpoint</h3><p>Classic facilitated adaptation follows Discovery testing.</p><span class="soon">Coming to Classic Live</span></article>
- <article class="card"><div class="number">04 · ARENA</div><h3>Interview Arena</h3><p>Classic facilitated adaptation follows Discovery testing.</p><span class="soon">Coming to Classic Live</span></article>
- <article class="card"><div class="number">05 · CHALLENGE</div><h3>First Day Challenge</h3><p>Classic facilitated adaptation follows Discovery testing.</p><span class="soon">Coming to Classic Live</span></article>
- <article class="card"><div class="number">06 · PASSAGE</div><h3>Shadow Passage</h3><p>Classic facilitated adaptation follows Discovery testing.</p><span class="soon">Coming to Classic Live</span></article>
- <article class="card"><div class="number">07 · LIFE SKILLS</div><h3>Money Moves</h3><p>Classic facilitated adaptation follows Discovery testing.</p><span class="soon">Coming to Classic Live</span></article>
+ <article class="card"><div class="number">02 · DISTRICT</div><h3>Resume District</h3><p>Classic curriculum · facilitator controls and participant activities</p><a class="cta" data-district="resume-district">Launch Resume District</a></article>
+ <article class="card"><div class="number">03 · CHECKPOINT</div><h3>Confidence Checkpoint</h3><p>Classic curriculum · facilitator controls and participant activities</p><a class="cta" data-district="confidence-checkpoint">Launch Confidence Checkpoint</a></article>
+ <article class="card"><div class="number">04 · ARENA</div><h3>Interview Arena</h3><p>Classic curriculum · facilitator controls and participant activities</p><a class="cta" data-district="interview-arena">Launch Interview Arena</a></article>
+ <article class="card"><div class="number">05 · CHALLENGE</div><h3>First Day Challenge</h3><p>Classic curriculum · facilitator controls and participant activities</p><a class="cta" data-district="first-day-challenge">Launch First Day Challenge</a></article>
+ <article class="card"><div class="number">06 · PASSAGE</div><h3>Shadow Passage</h3><p>Available independently and in Immersive Live; not included in the Classic classroom route.</p></article>
+ <article class="card"><div class="number">07 · LIFE SKILLS</div><h3>Money Moves</h3><p>Classic curriculum · facilitator controls and participant activities</p><a class="cta" data-district="money-moves">Launch Money Moves</a></article>
 </section>
-<p class="note">Classroom test: participant learning remains device-local while shared lesson progression and protected Nova media are validated. The original facilitated classroom remains available separately.</p>
+<p class="note">Classic classroom responses are saved to each participant’s Level Up record. Private reflections never appear on the shared screen.</p>
 </main>
 <script>
 const params=new URLSearchParams(location.search);
@@ -26,13 +26,13 @@ function makeRoom(){return Array.from(crypto.getRandomValues(new Uint8Array(10))
 let room=(params.get("room")||"").toUpperCase().replace(/[^A-Z2-9]/g,"");
 if(room.length<8){room=makeRoom();const u=new URL(location.href);u.searchParams.set("room",room);history.replaceState(null,"",u)}
 const launch=new URL("facilitator-classic-discovery-test.html",location.href);launch.searchParams.set("room",room);
-const participant=new URL(launch);participant.searchParams.set("role","participant");
+const participant=new URL("join-classic-discovery.html",location.href);participant.searchParams.set("room",room);
 const facilitator=new URL(launch);facilitator.searchParams.set("role","facilitator");
-const display=new URL(launch);display.searchParams.set("role","display");
+const display=new URL("presenter-classic.html",location.href);display.searchParams.set("room",room);
 document.getElementById("room").textContent=room;document.getElementById("code").textContent=room;
 document.getElementById("joinText").textContent=participant.href;
 document.getElementById("discovery").href=facilitator.href;
-document.getElementById("display").href=display.href;
+document.getElementById("display").href=display.href;document.querySelectorAll("[data-district]").forEach(a=>{const u=new URL("classroom-district.html",location.href);u.searchParams.set("module",a.dataset.district);u.searchParams.set("role","facilitator");u.searchParams.set("room",room);a.href=u.href});
 (async()=>{try{const QR=await import('https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm');const canvas=document.createElement('canvas');canvas.setAttribute('aria-label','Scan to join Classic Discovery classroom');document.getElementById('qr').appendChild(canvas);await QR.toCanvas(canvas,participant.href,{width:225,margin:2,errorCorrectionLevel:'M'});}catch(error){document.getElementById('qr').textContent='QR unavailable · use the participant link below';document.getElementById('qr').style.background='transparent';console.warn('Classic QR unavailable',error)}})();
 document.getElementById("copy").onclick=async()=>{try{await navigator.clipboard.writeText(participant.href);document.getElementById("status").textContent="Participant link copied"}catch{document.getElementById("status").textContent="Copy link from participant entry below"}};
 </script></body></html>

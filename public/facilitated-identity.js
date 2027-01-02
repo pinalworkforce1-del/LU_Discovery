@@ -139,6 +139,8 @@ function api(room,data){
     recoveryCode:localStorage.getItem(RECOVERY_KEY)||'',
     progress:Array.isArray(data?.progress)?data.progress:[],
     async refresh(){const next=await call({action:'resume',room,token});saveIdentity(next);this.participant=next.participant;this.progress=next.progress||[];return next},
+    async loadClassicDistrict(module_id){const {data:{session}}=await authClient.auth.getSession();return call({action:'classic_district_load',room,token,module_id},session?.access_token||'')},
+    async saveClassicDistrict(module_id,snapshot,revision){const {data:{session}}=await authClient.auth.getSession();return call({action:'classic_district_save',room,token,module_id,snapshot,revision},session?.access_token||'')},
     async loadClassicDiscovery(){const {data:{session}}=await authClient.auth.getSession();return call({action:'classic_discovery_load',room,token},session?.access_token||'')},
     async saveClassicDiscovery(operation){const {data:{session}}=await authClient.auth.getSession();return call({action:'classic_discovery_save',room,token,operation},session?.access_token||'')},
     async verifyClassicAccount(){const email=this.participant?.email;if(!email)throw Error('Reopen the classroom link and sign in.');const redirectTo=new URL(location.href);redirectTo.hash='';const {error}=await authClient.auth.signInWithOtp({email,options:{emailRedirectTo:redirectTo.toString(),shouldCreateUser:false}});if(error)throw error},

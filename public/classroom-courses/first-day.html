@@ -1,0 +1,1250 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8">
+<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Level Up First Day Challenge Classic"><title>Level Up | First Day Challenge — Classic</title><style>:root{
+  color-scheme:dark;
+  --bg:#070c20;
+  --top:#080d1c;
+  --surface:#0d172b;
+  --surface-raised:#10243a;
+  --surface-soft:#111d31;
+  --surface-hover:#172d40;
+  --accent:#81e8d4;
+  --accent-ink:#062b2e;
+  --accent-line:#429a92;
+  --accent-soft:#15372f;
+  --ink:#eef8ff;
+  --text:#d9e5ef;
+  --muted:#a8bacf;
+  --line:#2a4057;
+  --line-strong:#3b5870;
+  --gold:#f0c477;
+  --gold-soft:#31291e;
+  --gold-line:#80623e;
+  --shadow:0 12px 36px #02061438;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+h1,h2,h3,p{margin:0 0 10px}
+h1{font-size:clamp(30px,3.35vw,45px);line-height:1.12;letter-spacing:-.045em;font-weight:760}
+h2{font-size:22px;line-height:1.27;letter-spacing:-.025em}
+h3{font-size:17px}
+p{color:var(--text)}
+a{color:var(--accent)}
+button,input,textarea{font:inherit}
+button{font-weight:650;color:var(--ink);border:1px solid var(--line-strong);border-radius:10px;padding:11px 15px;background:var(--surface-raised);text-align:left;cursor:pointer;touch-action:manipulation;transition:border-color .16s,background .16s,box-shadow .16s}
+button:hover:not(:disabled){background:var(--surface-hover);border-color:var(--accent-line)}
+button:disabled{cursor:default}
+button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:20px;background:var(--top);color:var(--ink);padding:13px max(23px,calc((100vw - 1400px)/2));border-bottom:1px solid #263c51;box-shadow:0 7px 24px #03071d66}
+.brand{display:flex;gap:12px;align-items:center;min-width:0}
+.logo{width:46px;height:46px;display:grid;place-items:center;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-size:19px;font-weight:950;letter-spacing:-.08em;flex:none}
+.brand b{display:block;font-size:15px;letter-spacing:.1em;font-weight:800}
+.brand small{font-size:10.5px;color:var(--muted);letter-spacing:.065em;line-height:1.4;display:block}
+.score{text-align:right;min-width:185px;color:var(--text);line-height:1.1}
+.score b{font-size:28px;color:var(--accent);font-variant-numeric:tabular-nums}
+.score small{display:block;font-size:10px;color:var(--muted);letter-spacing:.06em;margin:4px 0 7px}
+.pointtrack{height:4px;border-radius:9px;background:#27394e;overflow:hidden}
+.pointtrack i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.layout{max-width:1440px;margin:auto;padding:25px 24px;display:grid;grid-template-columns:266px minmax(0,1fr);align-items:start;gap:24px}
+.sidebar{position:sticky;top:97px;max-height:calc(100vh - 119px);overflow:auto;scrollbar-width:thin;scrollbar-color:#3a556b transparent;background:var(--surface);padding:19px 15px 17px;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.sidebar>.eyebrow,.sidebar>h2,.sidebar>.small{margin-left:4px;margin-right:4px}
+.sidebar h2{font-size:20px;line-height:1.25;margin-top:5px;margin-bottom:12px}
+.eyebrow{color:var(--accent);font-size:11px;text-transform:uppercase;letter-spacing:.115em;font-weight:800}
+.track{background:#283c51;height:7px;border-radius:30px;overflow:hidden;margin:12px 4px 5px}
+.track i{display:block;width:0;height:100%;background:var(--accent);border-radius:30px;transition:width .25s}
+.small{font-size:13px;color:var(--muted)}
+.muted{color:var(--muted)}
+.navgroup{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:#9eb5cc;margin:20px 5px 6px}
+.navitem{display:grid;grid-template-columns:23px minmax(0,1fr) 15px;align-items:center;gap:6px;width:100%;border:1px solid transparent;padding:9px 7px;border-radius:9px;font-size:13px;line-height:1.35;background:transparent;font-weight:550;text-align:left}
+.navitem span{min-width:0}
+.navitem:not(:disabled):hover{background:var(--surface-raised);border-color:var(--line)}
+.navitem.active,.navitem.active:hover{background:#173a3c;border-color:#4fa79c;font-weight:760;color:var(--accent)}
+.navitem.active .navnum{color:var(--accent)}
+.navitem:disabled{color:#8498af;background:transparent}
+.navitem:disabled .navnum{color:#8498af}
+.navnum{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:center}
+.mark{color:var(--accent);font-weight:850;text-align:center}
+.navitem:disabled .mark{color:#8397ae}
+.sidefoot{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+.sidefoot button{width:100%;font-size:12px;padding:9px 11px;color:var(--muted);background:transparent}
+.mobile-nav-toggle{display:none}
+main{min-width:0}
+.hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);align-items:center;gap:26px;background:radial-gradient(ellipse at 3% 0%,#163741 0%,transparent 67%),linear-gradient(125deg,#101e33,#0d172b 70%);color:var(--ink);border:1px solid #345268;border-radius:var(--radius);padding:25px;min-height:230px;box-shadow:var(--shadow);margin-bottom:16px}
+.hero-copy{min-width:0;padding:7px 4px 7px 6px}
+.hero .eyebrow{color:var(--accent);margin-bottom:12px}
+.hero h1{margin-bottom:14px}
+.hero p{font-size:16px;line-height:1.55;color:var(--text);margin-bottom:18px;max-width:550px}
+.hero-meta{font-size:12px;font-weight:600;color:var(--muted);padding-top:3px}
+.hero-image{width:100%;height:auto;display:block;aspect-ratio:4/3;object-fit:contain;border-radius:13px;border:1px solid #426075;background:#0a1323}
+.panel,.exercise{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px 25px;margin-bottom:16px;box-shadow:var(--shadow)}
+.learn{border-left:3px solid var(--accent-line)}
+.nova{display:flex;align-items:center;gap:13px;margin-bottom:14px}
+.nova-initial{width:44px;height:44px;display:grid;place-items:center;border:1px solid #4b9c99;background:#173b40;color:var(--accent);border-radius:12px;font-size:18px;font-weight:850;flex:none}
+.nova h2{font-size:20px;margin:1px 0 0}
+.learn>p{font-size:16px;color:var(--text)}
+.nova-media{margin:12px 0 3px}
+.nova-media video{display:block;width:100%;max-height:520px;aspect-ratio:16/9;object-fit:contain;border-radius:12px;background:#030711;border:1px solid var(--line)}
+.nova-media video[hidden],.media-msg[hidden]{display:none}
+.media-msg{color:var(--muted);font-size:13px;margin:10px 0 0}
+.nova-transcript,.reference{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.nova-transcript summary,.reference summary{color:var(--accent);font-weight:700;cursor:pointer}
+.nova-transcript p{color:var(--text);font-size:15.5px;margin:12px 0 0;max-width:90ch}
+.reference .small{margin:9px 0}
+.reference-player video{width:min(100%,650px);margin:10px 0;border-radius:9px}
+.sectionhead{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:14px}
+.sectionhead>div{min-width:0}
+.sectionhead h2{margin:3px 0 5px}
+.sectionhead p{margin:0;color:var(--muted)}
+.tag{display:inline-block;flex:none;font-size:12px;font-weight:750;padding:5px 10px;border-radius:7px;line-height:1.45;background:var(--accent-soft);color:var(--accent);border:1px solid #356d63;white-space:nowrap}
+.gold{background:var(--gold-soft);color:var(--gold);border-color:var(--gold-line)}
+.exercise,.checklist{border-top:2px solid var(--accent-line)}
+.exercise .sectionhead{align-items:center}
+.prompt{font-weight:700;color:var(--ink);font-size:16px;margin-top:12px}
+.choices{display:flex;flex-direction:column;gap:10px;margin:13px 0 18px}
+.choice{width:100%;display:flex;align-items:center;gap:13px;padding:14px 16px;min-height:54px;font-weight:550;border:1px solid #354e64;background:var(--surface-soft)}
+.choice span:last-child{min-width:0}
+.radio{width:23px;height:23px;border:1px solid #6d879e;border-radius:50%;display:grid;place-items:center;color:var(--accent);flex:none;font-size:14px}
+.choice.chosen,.choice.correct{border-color:var(--accent);background:#173a36}
+.choice.correct .radio{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.choice.review{border-color:#b18b54;background:#352b20}
+.choice.review .radio{border-color:var(--gold);color:var(--gold)}
+.choice:disabled:not(.correct):not(.review){color:#b8cadb;background:#101b2e}
+.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);padding:12px 18px;font-weight:780}
+.primary:hover:not(:disabled){background:#b0f5e7;color:var(--accent-ink);border-color:#bcf9ec;box-shadow:0 0 0 3px #81e8d41a}
+.primary:disabled{background:#25374a;color:#a6bacd;border-color:#3c5469}
+.secondary{background:var(--surface-raised)}
+.secondary:disabled{color:#8fa1b5;border-color:var(--line);background:#101a2b}
+.why{background:#14332e;border:1px solid #376b5f;border-radius:12px;padding:15px 17px;margin:16px 0 0}
+.why strong{color:var(--accent)}
+.why p{margin:4px 0 0;color:var(--text)}
+.why.reflect{background:#2e261c;border-color:#795d39}
+.why.reflect strong{color:var(--gold)}
+.goalgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0}
+.goalgrid>div{background:var(--surface-raised);border:1px solid #30495d;padding:16px;border-radius:11px;display:flex;flex-direction:column;gap:9px;font-weight:610;color:var(--text)}
+.goalgrid span{font-size:22px;color:var(--accent)}
+.panel .why+h2{margin-top:24px}
+.cardgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:18px}
+.prep-card{padding:15px;display:grid;grid-template-columns:54px minmax(0,1fr);column-gap:15px;align-items:center;min-height:113px;background:var(--surface-soft);border-color:var(--line-strong)}
+.card-icon{width:54px;height:54px;display:grid;place-items:center;background:#183247;border:1px solid #385c70;border-radius:12px;font-size:27px;grid-row:span 3}
+.prep-card strong{font-size:16px;line-height:1.34}
+.prep-card span:not(.card-icon){font-size:13px;color:var(--muted)}
+.prep-card b{color:var(--accent);font-size:12px}
+.prep-card.explored{border-color:#57b9a6;background:#16372f}
+.prep-card.illustrated{display:flex;flex-direction:column;align-items:stretch;gap:0;overflow:hidden;padding:0;text-align:left}
+.prep-card.illustrated img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#07101e}
+.prep-card.illustrated .card-copy{padding:14px 16px 16px;display:flex;flex-direction:column;gap:5px}
+.prep-card.illustrated.explored img{border-bottom:1px solid #57b9a6}
+.optional,.consequence{border-left:3px solid #b78b4c}
+.optional .eyebrow,.consequence .eyebrow{color:var(--gold)}
+.notice{padding:14px 17px;border:1px solid #40576d;border-radius:10px;background:#132237;color:var(--muted);font-size:14px;margin:0 0 15px}
+.footer{margin:24px 0 8px;display:flex;justify-content:space-between;gap:15px;align-items:center;padding-top:17px;border-top:1px solid var(--line)}
+.footer>div{display:flex;gap:10px}
+.gate{font-size:13px;color:var(--muted)}
+.gate.ok{color:var(--accent);font-weight:650}
+.rounds{display:flex;gap:6px;margin-bottom:12px}
+.rounds i{height:5px;flex:1;border-radius:9px;background:#314356}
+.rounds i.on{background:var(--accent)}
+dialog{border:1px solid #4a7a88;border-radius:var(--radius);padding:0;width:min(740px,calc(100% - 26px));max-height:88vh;box-shadow:0 20px 65px #010411b8;color:var(--ink);background:var(--surface)}
+dialog::backdrop{background:#030613cc;backdrop-filter:blur(3px)}
+.modalhead{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#101d31;padding:16px 20px;border-bottom:1px solid var(--line);z-index:2}
+.modalhead h2{margin:0;color:var(--ink)}
+.close{font-size:25px;border-radius:50%;padding:0;width:38px;height:38px;display:grid;place-items:center;flex:none;background:#0c1729;color:var(--text)}
+.modalbody{padding:22px}
+.modal-learning{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:start;gap:18px;padding:6px 0 20px}
+.modal-learning .card-icon{width:86px;height:86px;font-size:42px}
+.modal-learning h2{font-size:20px}
+.modal-learning.with-image{grid-template-columns:minmax(180px,43%) minmax(0,1fr);align-items:center}
+.modal-learning.with-image img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;border-radius:12px;border:1px solid var(--line)}
+.full{display:block;width:100%;text-align:center;margin-top:14px}
+.summarygrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.summarygrid>div{background:#15352f;border:1px solid #376b60;border-radius:12px;padding:15px}
+.summarygrid b{display:block;font-size:25px;color:var(--accent);line-height:1.25}
+.summarygrid span{font-size:13px;color:var(--text)}
+.toast{position:fixed;right:20px;bottom:20px;z-index:30;background:var(--accent);color:var(--accent-ink);border:1px solid #a5f1e1;font-weight:780;border-radius:10px;padding:12px 18px;opacity:0;pointer-events:none;transform:translateY(7px);transition:opacity .15s,transform .15s;box-shadow:0 8px 32px #03061680}
+.toast.show{opacity:1;transform:translateY(0)}
+.preview-note{font-size:12px;color:var(--muted);text-align:center;margin:14px 15px 30px;line-height:1.5}
+.media-settings{max-width:1392px;margin:15px auto;padding:13px 20px;color:var(--muted);border:1px solid var(--line);background:var(--surface);border-radius:12px}
+.media-settings summary{cursor:pointer;font-weight:650;color:var(--accent)}
+.media-settings p{margin:8px 0;color:var(--muted)}
+.media-settings input{padding:9px;border:1px solid var(--line-strong);border-radius:8px;max-width:100%;color:var(--ink);background:var(--surface-soft)}
+.media-settings input::file-selector-button{background:var(--surface-raised);color:var(--ink);border:1px solid var(--line-strong);border-radius:6px;padding:5px 8px;margin-right:8px}
+.media-settings .media-row{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:12px 0}
+.media-settings input[type=url]{flex:1;min-width:200px}
+.media-settings .small{margin:8px 0}
+@media(min-width:1420px){.checklist .cardgrid:has(.illustrated){grid-template-columns:repeat(4,minmax(0,1fr))}.prep-card.illustrated .card-copy{padding:12px}}
+@media(max-width:1080px){.layout{grid-template-columns:224px minmax(0,1fr);gap:18px;padding:20px}.sidebar{padding:15px 11px}.hero{padding:22px;gap:20px}.hero h1{font-size:clamp(29px,3.7vw,39px)}.sectionhead{flex-wrap:wrap}.goalgrid{grid-template-columns:1fr}.goalgrid>div{flex-direction:row;align-items:center}.media-settings{margin:12px 20px}}
+@media(max-width:950px) and (min-width:761px){.hero{grid-template-columns:1fr;gap:15px}.hero-image{width:100%;max-width:540px}.hero-copy{padding:2px}}
+@media(max-width:760px){
+  .layout{display:block;padding:13px}.sidebar{position:relative;top:0;max-height:none;margin-bottom:14px;padding:13px 14px}
+  .sidebar>.eyebrow{display:none}.sidebar h2{margin:0 0 5px;font-size:18px}.sidebar .track{margin:8px 0 4px}.sidebar>.small{margin:0}
+  .mobile-nav-toggle{display:block;width:100%;margin-top:11px;font-size:13px;padding:9px 12px}
+  .sidebar:not(.nav-open) nav,.sidebar:not(.nav-open) .sidefoot{display:none}
+  .sidebar nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 9px}
+  .navgroup{grid-column:1/-1;margin:14px 0 2px}
+  .hero{grid-template-columns:1fr;gap:15px;padding:19px;min-height:unset}.hero-copy{padding:0}.hero h1{font-size:33px}.hero p{font-size:15px;margin-bottom:12px}.hero-image{width:100%;max-width:100%}
+  .panel,.exercise{padding:18px}.footer{align-items:flex-start;flex-direction:column}.footer>div{width:100%}.footer button{flex:1}
+  .summarygrid{grid-template-columns:1fr}.top{padding:10px 13px;gap:12px}.score{min-width:116px;flex:none}.brand b{font-size:13px}.brand small{font-size:9px;letter-spacing:.025em}.score b{font-size:23px}.score small{font-size:8.5px;letter-spacing:.02em}.logo{width:40px;height:40px}.brand{gap:8px}
+  .cardgrid{gap:10px}.prep-card{padding:12px;grid-template-columns:1fr;gap:5px;min-height:132px}.card-icon{width:42px;height:42px;grid-row:auto}.prep-card.illustrated .card-copy{padding:11px 12px 13px}.prep-card strong{font-size:14px}.prep-card span:not(.card-icon){font-size:12px}
+  .modal-learning{grid-template-columns:60px minmax(0,1fr);gap:13px}.modal-learning .card-icon{width:60px;height:60px;font-size:30px}.modal-learning.with-image{grid-template-columns:1fr;gap:14px}.modal-learning.with-image img{max-width:390px;margin:auto}
+  .media-settings{margin:10px 13px;padding:12px}.media-settings .media-row{align-items:stretch;flex-direction:column}.media-settings input[type=url]{min-width:0;width:100%}
+}
+@media(max-width:375px){.sidebar nav{grid-template-columns:1fr}.cardgrid{grid-template-columns:1fr}.tag{white-space:normal}.hero h1{font-size:29px}.modalbody{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+@media print{
+  :root{color-scheme:light;--bg:#fff;--surface:#fff;--ink:#10243a;--text:#24394b;--muted:#516579;--accent:#176859;--line:#c7d5dd}
+  body{background:white;color:#10243a}.top,.sidebar,.hero,.learn,.footer,.preview-note,.toast,button,dialog,.consequence,.exercise,.checklist,.optional,.media-settings{display:none!important}
+  .layout{display:block;padding:0}.panel{border:0;box-shadow:none}.completion{break-inside:avoid}.summarygrid>div{background:#f0f7f5;border-color:#c0d5cf}
+}
+
+.media-qa{max-width:1300px;margin:16px auto 0;padding:12px 20px;border:1px solid var(--line,#313a4a);border-radius:13px;background:#151a23;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.media-qa p{margin:4px 0 0;overflow-wrap:anywhere}.qa-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.media-qa a{color:#6ee7b7;font-weight:700}.media-qa a[hidden]{display:none}.media-qa button{white-space:normal}.media-qa .small{max-width:100%;overflow-wrap:anywhere}@media(max-width:1350px){.media-qa{margin:12px 20px 0}}@media(max-width:600px){.media-qa{margin:10px;padding:12px}.qa-actions{width:100%}}
+
+.media-access:has(#media-login[hidden]){display:none}.media-access #verify-media{display:none}.media-access{margin:10px auto}.media-access .small:empty{display:none}
+</style><base href="https://pinalworkforce1-del.github.io/Level_Up_Portal/first-day-challenge/"><script>
+ const classroomOrigin=location.origin, classroomNonce=location.hash.slice(1), classroomRole=new URLSearchParams(location.search).get('role')||'participant';
+ const classroomStaff=classroomRole!=='participant';
+ function classroomSend(type,data={}){if(parent!==window)parent.postMessage({channel:"levelup-fdc-classic-v1",nonce:classroomNonce,type,...data},classroomOrigin)}
+ const originalFetch=window.fetch.bind(window),nativePlay=HTMLMediaElement.prototype.play;
+ // These copies intentionally never autoplay. The explicit video command uses native play.
+ HTMLMediaElement.prototype.play=function(){return Promise.resolve()};
+ const observer=new MutationObserver(()=>{document.querySelectorAll('video[autoplay],audio[autoplay]').forEach(v=>{v.autoplay=false;v.removeAttribute('autoplay');v.pause()})});
+ observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['autoplay']});
+ window.fetch=async function(input,options){
+ const url=typeof input==='string'?input:input?.url||String(input);
+ if(/^https:\/\/dnijrzotfyvmmnmueknk\.supabase\.co\/functions\/v1\/levelup-(?:media-links|confidence-checkpoint-media-preview|fdc-media-preview|money-moves-media-preview)$/.test(url)){
+   let data;try{data=JSON.parse(options.body)}catch{return new Response('{}',{status:400})}
+   const requestId=crypto.randomUUID();
+   return new Promise(resolve=>{const timeout=setTimeout(()=>{window.removeEventListener('message',listen);resolve(new Response('{}',{status:503}))},20000);
+    function listen(e){const m=e.data;if(e.origin!==classroomOrigin||e.source!==parent||m?.channel!=="levelup-fdc-classic-v1"||m.nonce!==classroomNonce||m.type!=='district_media_result'||m.requestId!==requestId)return;clearTimeout(timeout);window.removeEventListener('message',listen);resolve(new Response(JSON.stringify(m.result||{}),{status:m.result?200:403,headers:{'Content-Type':'application/json'}}))}
+    window.addEventListener('message',listen);classroomSend('district_media_request',{requestId,lessonId:data.lessonId});
+   });
+ }
+ return originalFetch(input,options);
+ };
+ </script><style>
+ body.classroomStaff .sidebar,body.classroomStaff #side,body.classroomStaff .side,body.classroomStaff .lesson-nav,body.classroomStaff .nav-panel,body.classroomStaff .footerNav{display:none!important}
+ body.classroomStaff .layout{display:block!important;max-width:none!important;padding:16px!important}
+ body.classroomStaff #main,body.classroomStaff #content{width:100%;min-width:0}
+ body.classroomStaff input,body.classroomStaff textarea,body.classroomStaff select{pointer-events:none}
+ body.classroomStaff .private-classroom-note{display:block}
+ body.classroomParticipant video{max-height:240px}
+ </style></head><body>
+<header class="top"><div class="brand"><span class="logo" aria-hidden="true">LU</span><div><b>LEVEL UP</b><small>FIRST DAY CHALLENGE / CLASSIC</small></div></div><div class="score"><b id="points">0</b> pts<small>LEARNING POINTS · 565 AVAILABLE</small><div class="pointtrack"><i id="pointBar"></i></div></div></header>
+<section class="media-qa media-access" aria-label="Private media access"><div><p id="verify-result" class="small" role="status"></p></div><div class="qa-actions"><a id="media-login" href="https://pinalworkforce1-del.github.io/Level_Up_Portal/" target="_top" hidden>Sign in to Level Up</a><button id="verify-media" hidden disabled>Media check</button></div></section>
+<div class="layout"><aside class="sidebar" aria-label="Course navigation"><div class="eyebrow">My learning</div><h2>First Day Challenge</h2><div class="track" role="progressbar" id="barTrack" aria-label="Sections completed" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0"><i id="bar"></i></div><p class="small" id="count">0 of 16 sections completed</p><button class="mobile-nav-toggle" id="mobileNavToggle" aria-expanded="false" aria-controls="nav" onclick="toggleLessonNav()">Show lessons ▾</button><nav id="nav" aria-label="Lesson navigation"></nav><div class="sidefoot"><p class="small" id="saveState" role="status" style="margin-top:8px">Loading shared progress…</p></div></aside><main id="main" aria-label="First Day Challenge lesson"></main></div>
+<div id="toast" class="toast" aria-live="polite" role="status"></div>
+<dialog id="infoModal" aria-labelledby="modalTitle"><div class="modalhead"><h2 id="modalTitle"></h2><button class="close" aria-label="Close lesson" onclick="closeInfo()">×</button></div><div id="modalBody" class="modalbody"></div></dialog>
+<dialog id="clockModal" aria-labelledby="clockTitle"><div class="modalhead"><h2 id="clockTitle"></h2><button class="close" aria-label="Close challenge" onclick="closeClock()">×</button></div><div id="clockBody" class="modalbody"></div></dialog>
+<script>const CLASSIC_ART={"welcome":"classic/first-day-challenge-classic/images/01_welcome.webp","night":"classic/first-day-challenge-classic/images/02_work_commitments.webp","prepare":"classic/first-day-challenge-classic/images/03_preparation.webp","uniform":"classic/first-day-challenge-classic/images/prep_uniform.webp","badge":"classic/first-day-challenge-classic/images/prep_badge.webp","shoes":"classic/first-day-challenge-classic/images/prep_shoes.webp","essentials":"classic/first-day-challenge-classic/images/prep_essentials.webp","route":"classic/first-day-challenge-classic/images/04_transportation.webp","morning":"classic/first-day-challenge-classic/images/05_first_impression.webp","orientation":"classic/first-day-challenge-classic/images/06_orientation.webp","connections":"classic/first-day-challenge-classic/images/07_connections.webp","rush":"classic/first-day-challenge-classic/images/08_working_under_pressure.webp","help":"classic/first-day-challenge-classic/images/09_asking_for_help.webp","teamwork":"classic/first-day-challenge-classic/images/10_teamwork.webp","customer":"classic/first-day-challenge-classic/images/11_customer_communication.webp","initiative":"classic/first-day-challenge-classic/images/12_initiative.webp","trust":"classic/first-day-challenge-classic/images/13_professional_boundaries.webp","feedback":"classic/first-day-challenge-classic/images/14_feedback.webp","growth":"classic/first-day-challenge-classic/images/15_first_day_growth.webp","first30":"classic/first-day-challenge-classic/images/16_the_first_30.webp"};
+const CLASSIC_ALT={"welcome":"Young adult arriving at a welcoming workplace.","night":"Young adult planning work commitments around personal time.","prepare":"Clean work clothes and necessary items being prepared for a shift.","route":"Commuter checking transportation details at a bus stop.","morning":"New worker checking in with the shift lead.","orientation":"New employee learning workplace expectations from a mentor.","connections":"Coworkers talking and offering help.","rush":"Employee coordinating priorities during a busy shift.","help":"New worker asking a coworker a focused question.","teamwork":"Coworkers working together to organize inventory.","customer":"Employee listening respectfully to a customer concern.","initiative":"Employee offering appropriate help with supplies.","trust":"Worker choosing not to participate in gossip.","feedback":"Supervisor guiding an employee through a task.","growth":"Young worker reflecting on progress and learning.","first30":"Young adult stepping into a new workday.","uniform":"Clean, practical work-appropriate clothing.","badge":"Worker putting on identification badge.","shoes":"Practical closed-toe work shoes.","essentials":"Work bag, notebook, identification, and approved essentials."};
+const NOVA_STEM={"welcome":"01_welcome","night":"02_work_commitments","prepare":"03_preparation","route":"04_transportation","morning":"05_first_impression","orientation":"06_orientation","connections":"07_connections","rush":"08_working_under_pressure","help":"09_asking_for_help","teamwork":"10_teamwork","customer":"11_customer_communication","initiative":"12_initiative","trust":"13_professional_boundaries","feedback":"14_feedback","growth":"15_first_day_growth","first30":"16_the_first_30"};
+const SOURCE={
+  "scenes": [
+    {
+      "n": 1,
+      "title": "ENTER THE FIRST DAY CHALLENGE",
+      "img": "image2.webp",
+      "media": "media1.mp4",
+      "spots": [
+        [
+          "Enter the First Day Challenge",
+          72,
+          38,
+          14,
+          26,
+          "go",
+          2
+        ]
+      ]
+    },
+    {
+      "n": 2,
+      "title": "YOUR FIRST SHIFT UNLOCKED",
+      "img": "image4.webp",
+      "media": "media2.mp4",
+      "spots": [
+        [
+          "Begin your first shift",
+          64,
+          50,
+          14,
+          29,
+          "go",
+          3
+        ]
+      ]
+    },
+    {
+      "n": 3,
+      "title": "THE NIGHT BEFORE: YOUR CHOICE",
+      "img": "image5.webp",
+      "media": "media3.mp4",
+      "spots": [
+        [
+          "Explore going to the movies",
+          2,
+          52,
+          25,
+          32,
+          "branch",
+          19
+        ]
+      ]
+    },
+    {
+      "n": 4,
+      "title": "CHOICES HAVE CONSEQUENCES",
+      "img": "image5.webp",
+      "media": "media4.mp4",
+      "spots": [
+        [
+          "Movie path explored",
+          2,
+          52,
+          25,
+          32,
+          "complete",
+          19
+        ],
+        [
+          "Choose responsibility",
+          76,
+          52,
+          22,
+          32,
+          "go",
+          5
+        ]
+      ]
+    },
+    {
+      "n": 5,
+      "title": "PREPARE YOUR LOADOUT",
+      "img": "image6.webp",
+      "media": "media5.mp4",
+      "spots": [
+        [
+          "Uniform",
+          62,
+          44,
+          18,
+          14,
+          "info",
+          "uniform"
+        ],
+        [
+          "Name badge",
+          61,
+          57,
+          18,
+          8,
+          "info",
+          "badge"
+        ],
+        [
+          "Non-slip shoes",
+          66,
+          64,
+          19,
+          14,
+          "info",
+          "shoes"
+        ],
+        [
+          "Work essentials",
+          70,
+          80,
+          18,
+          11,
+          "info",
+          "essentials"
+        ],
+        [
+          "Build your readiness plan",
+          78,
+          13,
+          17,
+          22,
+          "lesson",
+          "loadoutPlan"
+        ]
+      ]
+    },
+    {
+      "n": 6,
+      "title": "THE ROUTE TO READY",
+      "img": "image7.webp",
+      "media": "media6.mp4",
+      "spots": [
+        [
+          "Clock Tower bonus",
+          88,
+          1.5,
+          9,
+          20,
+          "branch",
+          21
+        ],
+        [
+          "Protect your arrival plan",
+          57,
+          15,
+          19,
+          23,
+          "lesson",
+          "route"
+        ]
+      ]
+    },
+    {
+      "n": 7,
+      "title": "MORNING CHOICE",
+      "img": "image8.webp",
+      "media": "media7.mp4",
+      "spots": [
+        [
+          "Explore the cost of being late",
+          1.5,
+          48,
+          28,
+          35,
+          "branch",
+          20
+        ],
+        [
+          "Late path explored",
+          1.5,
+          48,
+          28,
+          35,
+          "complete",
+          20
+        ],
+        [
+          "Protect your first impression",
+          72,
+          48,
+          26,
+          35,
+          "lesson",
+          "punctuality"
+        ]
+      ]
+    },
+    {
+      "n": 8,
+      "title": "WELCOME TO THE TEAM",
+      "img": "image9.webp",
+      "media": "media8.mp4",
+      "spots": [
+        [
+          "Explore orientation",
+          7,
+          8,
+          21,
+          24,
+          "lesson",
+          "orientation"
+        ],
+        [
+          "Meet your team",
+          74,
+          10,
+          20,
+          26,
+          "lesson",
+          "team"
+        ]
+      ]
+    },
+    {
+      "n": 9,
+      "title": "TEAM CONNECTIONS",
+      "img": "image10.webp",
+      "media": "media9.mp4",
+      "spots": [
+        [
+          "Build a professional connection",
+          62,
+          18,
+          25,
+          38,
+          "lesson",
+          "connections"
+        ]
+      ]
+    },
+    {
+      "n": 10,
+      "title": "LUNCH RUSH",
+      "img": "image11.webp",
+      "media": "media10.mp4",
+      "spots": [
+        [
+          "Handle the rush",
+          40,
+          38,
+          27,
+          31,
+          "lesson",
+          "rush"
+        ]
+      ]
+    },
+    {
+      "n": 11,
+      "title": "ASKING FOR HELP",
+      "img": "image12.webp",
+      "media": "media11.mp4",
+      "spots": [
+        [
+          "Ask for help",
+          46,
+          28,
+          30,
+          37,
+          "lesson",
+          "help"
+        ]
+      ]
+    },
+    {
+      "n": 12,
+      "title": "TEAMWORK MAKES THE DREAM WORK",
+      "img": "image13.webp",
+      "media": "media12.mp4",
+      "spots": [
+        [
+          "Choose your teamwork path",
+          63,
+          38,
+          23,
+          34,
+          "lesson",
+          "teamwork"
+        ]
+      ]
+    },
+    {
+      "n": 13,
+      "title": "HANDLE THE MOMENT",
+      "img": "image14.webp",
+      "media": "media13.mp4",
+      "spots": [
+        [
+          "Respond to the customer",
+          62,
+          24,
+          25,
+          39,
+          "lesson",
+          "customer"
+        ]
+      ]
+    },
+    {
+      "n": 14,
+      "title": "INITIATIVE ACTIVATED",
+      "img": "image15.webp",
+      "media": "media14.mp4",
+      "spots": [
+        [
+          "Choose initiative",
+          8,
+          17,
+          32,
+          52,
+          "lesson",
+          "initiative"
+        ]
+      ]
+    },
+    {
+      "n": 15,
+      "title": "THE GOSSIP MONSTER",
+      "img": "image16.webp",
+      "media": "media15.mp4",
+      "spots": [
+        [
+          "Protect workplace trust",
+          52,
+          20,
+          22,
+          47,
+          "lesson",
+          "gossip"
+        ]
+      ]
+    },
+    {
+      "n": 16,
+      "title": "FEEDBACK BUILDS GROWTH",
+      "img": "image17.webp",
+      "media": "media16.mp4",
+      "spots": [
+        [
+          "Practice receiving feedback",
+          60,
+          20,
+          25,
+          47,
+          "lesson",
+          "feedback"
+        ]
+      ]
+    },
+    {
+      "n": 17,
+      "title": "DAY COMPLETE",
+      "img": "image18.webp",
+      "media": "media17.mp4",
+      "spots": [
+        [
+          "Review your first-day growth",
+          76,
+          66,
+          19,
+          24,
+          "lesson",
+          "growth"
+        ]
+      ]
+    },
+    {
+      "n": 18,
+      "title": "YOUR FUTURE AWAITS",
+      "img": "image19.webp",
+      "media": "media18.mp4",
+      "spots": [
+        [
+          "Continue to The First 30",
+          74,
+          66,
+          20,
+          23,
+          "reflection",
+          "reflection"
+        ]
+      ]
+    },
+    {
+      "n": 19,
+      "title": "HIDDEN LESSON: CONSEQUENCE MONSTER",
+      "img": "image20.webp",
+      "media": "media19.mp4",
+      "hidden": true,
+      "returnTo": 4,
+      "spots": [
+        [
+          "Missed communication",
+          82,
+          18,
+          14,
+          43,
+          "info",
+          "missedCommunication"
+        ],
+        [
+          "Loss of trust",
+          55,
+          66,
+          10,
+          18,
+          "info",
+          "lostTrust"
+        ],
+        [
+          "Recovery decision",
+          74,
+          66,
+          12,
+          18,
+          "lesson",
+          "missedShiftRecovery"
+        ],
+        [
+          "Return to the decision",
+          82,
+          87,
+          15,
+          9,
+          "nextstate",
+          4
+        ]
+      ]
+    },
+    {
+      "n": 20,
+      "title": "HIDDEN LESSON: ARRIVING LATE",
+      "img": "image21.webp",
+      "media": "media20.mp4",
+      "hidden": true,
+      "returnTo": 7,
+      "spots": [
+        [
+          "First impression",
+          53,
+          67,
+          11,
+          19,
+          "info",
+          "firstImpression"
+        ],
+        [
+          "Loss of trust",
+          64,
+          67,
+          11,
+          19,
+          "info",
+          "lateTrust"
+        ],
+        [
+          "Team impact",
+          75,
+          67,
+          11,
+          19,
+          "info",
+          "teamImpact"
+        ],
+        [
+          "Harder road",
+          86,
+          67,
+          11,
+          19,
+          "info",
+          "harderRoad"
+        ],
+        [
+          "Recovery decision",
+          39,
+          29,
+          22,
+          28,
+          "lesson",
+          "lateRecovery"
+        ],
+        [
+          "Return to the morning choice",
+          76,
+          87,
+          21,
+          9,
+          "return",
+          7
+        ]
+      ]
+    },
+    {
+      "n": 21,
+      "title": "HIDDEN XP: THE CLOCK TOWER",
+      "img": "image22.webp",
+      "media": "media21.mp4",
+      "hidden": true,
+      "returnTo": 6,
+      "spots": [
+        [
+          "Begin the Clock Tower challenge",
+          34,
+          1.5,
+          32,
+          28,
+          "lesson",
+          "clocktower"
+        ],
+        [
+          "Return to your route",
+          77,
+          87,
+          18,
+          9,
+          "return",
+          6
+        ]
+      ]
+    }
+  ],
+  "lessons": {
+    "loadoutPlan": [
+      "Build Your Readiness Plan",
+      "Your uniform is ready, but your usual ride says they may be late. What is the strongest preparation step?",
+      [
+        "Wait and see whether the ride arrives before making another plan",
+        "Arrange an alternate ride. If public transportation is your backup, confirm the schedule, walking time, required departure time, and expected arrival time so you can still arrive early.",
+        "Plan to contact the employer only after the shift begins"
+      ],
+      1,
+      "A backup plan must be usable, not just available. Confirm who or what will get you there, when you must leave, how long each part takes, and whether the plan preserves your arrival buffer."
+    ],
+    "route": [
+      "Protect Your Arrival Plan",
+      "Your usual ride cancels before your shift. What is your strongest next move?",
+      [
+        "Wait and hope your ride becomes available again",
+        "Switch to the backup transportation option you planned. If it may change your arrival time, notify work early.",
+        "Say nothing and arrive whenever you can"
+      ],
+      1,
+      "A dependable arrival plan includes a backup transportation option, the timing for that option, and early communication if your arrival may be affected."
+    ],
+    "punctuality": [
+      "Protect Your First Impression",
+      "You arrive ten minutes early for your restaurant shift, but your supervisor is still helping with opening tasks. What is the strongest response?",
+      [
+        "Wait near the entrance scrolling through your phone until someone comes to get you",
+        "Check in with the shift lead or available manager, let them know you arrived, and wait attentively",
+        "Leave to run a quick errand and come back at the scheduled start time"
+      ],
+      1,
+      "Arriving early is only part of the impression. Checking in professionally and staying ready shows that you are prepared to begin."
+    ],
+    "missedShiftRecovery": [
+      "Recover Professionally",
+      "You wake up after your shift has already started. What is the strongest next step?",
+      [
+        "Contact the supervisor immediately, take responsibility, and ask what action is appropriate",
+        "Wait until the end of the day so you have time to think of an explanation",
+        "Send a vague message saying something came up"
+      ],
+      0,
+      "You cannot undo the missed shift, but prompt, honest communication and accountability give you the best chance to begin repairing trust."
+    ],
+    "lateRecovery": [
+      "Respond Before the Problem Grows",
+      "Despite using your backup plan, an unexpected road closure may make you late. What should you do?",
+      [
+        "Contact the employer early, explain briefly, give a realistic arrival time, and keep them updated if it changes",
+        "Wait until the scheduled start time because the delay is not your fault",
+        "Send “running late” without an estimated arrival time"
+      ],
+      0,
+      "Early, specific communication helps the workplace adjust. It does not erase the delay, but it demonstrates responsibility."
+    ],
+    "orientation": [
+      "Orientation Intel",
+      "What is the best use of orientation?",
+      [
+        "Learn expectations, safety practices, and who to ask for help",
+        "Stay quiet so nobody notices you",
+        "Assume every workplace operates the same way"
+      ],
+      0,
+      "Orientation is your first source of workplace-specific information. Listen, take notes, and clarify what is unclear."
+    ],
+    "team": [
+      "Meet the Team",
+      "A coworker introduces themselves. What builds the strongest connection?",
+      [
+        "Ignore them and focus only on the task",
+        "Greet them, learn their name, and listen",
+        "Tell them how your last workplace did everything"
+      ],
+      1,
+      "Professional relationships begin with respect, curiosity, and dependable follow-through."
+    ],
+    "connections": [
+      "Professional Connections",
+      "A coworker tells Alex, “If the register gets slammed later, give me a shout and I can help.” What response best builds a professional connection?",
+      [
+        "Thanks—I appreciate it. Let me know if I can help you too.",
+        "I have my own work to worry about.",
+        "I only ask supervisors for help."
+      ],
+      0,
+      "Professional connections grow through small moments of respect and reciprocity. Acknowledge the offer, communicate clearly, and be willing to support teammates too."
+    ],
+    "rush": [
+      "Stay Focused Under Pressure",
+      "Orders are stacking up. What should you do first?",
+      [
+        "Rush every task and hope for the best",
+        "Pause, confirm priorities, and work accurately",
+        "Walk away until it slows down"
+      ],
+      1,
+      "Focus protects quality. Confirm priorities, communicate, and work steadily instead of letting urgency create mistakes."
+    ],
+    "help": [
+      "The Question Monster",
+      "You do not understand a task. What is the professional move?",
+      [
+        "Guess so nobody knows",
+        "Ask a focused question and confirm the answer",
+        "Avoid the task"
+      ],
+      1,
+      "Asking early prevents avoidable mistakes and shows that you care about doing the work correctly."
+    ],
+    "teamwork": [
+      "Teamwork Choice",
+      "A coworker needs help with a shared deadline. What builds trust?",
+      [
+        "Help when you can and communicate about your own responsibilities",
+        "Say it is not your job",
+        "Wait for a manager to notice"
+      ],
+      0,
+      "Teamwork is shared effort with clear communication—not silently taking on everything."
+    ],
+    "customer": [
+      "Stay Calm With Customers",
+      "A customer says their order is wrong. What should you do first?",
+      [
+        "Listen, acknowledge the concern, and verify what happened",
+        "Argue that the order is correct",
+        "Ignore them until they calm down"
+      ],
+      0,
+      "Calm listening creates room to solve the problem without escalating it."
+    ],
+    "initiative": [
+      "Initiative Activated",
+      "You finish your assigned task early. What is your best next move?",
+      [
+        "Hide until the shift ends",
+        "Ask what else would be useful and take appropriate action",
+        "Start changing procedures without asking"
+      ],
+      1,
+      "Initiative means noticing useful next steps while respecting priorities, roles, and safety."
+    ],
+    "gossip": [
+      "Protect Workplace Trust",
+      "Coworkers begin gossiping about someone. What should you do?",
+      [
+        "Add a story so you fit in",
+        "Stay focused, avoid spreading it, and redirect when appropriate",
+        "Post about it later"
+      ],
+      1,
+      "Professional boundaries protect trust, relationships, and your own reputation."
+    ],
+    "feedback": [
+      "Growth Mindset",
+      "A supervisor gives you corrective feedback. What response helps you grow?",
+      [
+        "Listen, ask for clarity, and apply it",
+        "Explain why none of it is your fault",
+        "Ignore it unless they repeat it"
+      ],
+      0,
+      "You do not have to feel comfortable with every correction. Listening and applying useful feedback shows professionalism."
+    ],
+    "growth": [
+      "First-Day Growth Check",
+      "Which statement best describes success on a first day?",
+      [
+        "Knowing everything immediately",
+        "Showing up prepared, learning, communicating, and improving",
+        "Never asking for help"
+      ],
+      1,
+      "A successful first day is not perfection. It is preparation, effort, awareness, and willingness to learn."
+    ]
+  },
+  "infoCards": {
+    "uniform": [
+      "Uniform",
+      "Dress requirements can support safety, identification, and a consistent professional image. Confirm expectations before your first shift.",
+      "👕"
+    ],
+    "badge": [
+      "Name badge",
+      "A name badge helps customers and coworkers identify you. Keep it clean, visible, and ready before you leave home.",
+      "▣"
+    ],
+    "shoes": [
+      "Non-slip shoes",
+      "The right footwear protects you and others. Workplace dress rules often exist for safety—not simply appearance.",
+      "👟"
+    ],
+    "essentials": [
+      "Work essentials",
+      "Pack only what supports the shift: identification, required documents, water if permitted, a pen, and any approved work items.",
+      "🎒"
+    ],
+    "missedCommunication": [
+      "Missed communication",
+      "Not showing up without contacting the employer turns one absence into a larger trust problem. Communicate as soon as you know there is an issue.",
+      "📱"
+    ],
+    "lostTrust": [
+      "Loss of trust",
+      "Coworkers and supervisors plan around your commitment. When you disappear, other people absorb the work and future opportunities may narrow.",
+      "🤝"
+    ],
+    "firstImpression": [
+      "Poor first impression",
+      "The first days give supervisors limited evidence about you. Punctuality and communication quickly become part of that evidence.",
+      "◉"
+    ],
+    "lateTrust": [
+      "Loss of trust",
+      "Reliability grows when your actions match what you agreed to do. Repeated lateness makes others uncertain that they can count on you.",
+      "🤝"
+    ],
+    "teamImpact": [
+      "Disrupted team dynamic",
+      "When one person is late, someone else may cover a station, delay a break, or begin training without them.",
+      "👥"
+    ],
+    "harderRoad": [
+      "Harder road ahead",
+      "A weak start is not always permanent, but rebuilding credibility requires consistent follow-through over time.",
+      "↗"
+    ]
+  },
+  "rounds": [
+    [
+      "Work backward",
+      "Your shift begins at 8:00. Travel takes 35 minutes, walking from the stop takes 10, and you want a 15-minute buffer. When should you leave?",
+      [
+        "7:00",
+        "7:15",
+        "7:35"
+      ],
+      0,
+      "Working backward protects the full travel time and the arrival buffer."
+    ],
+    [
+      "Prepare tonight",
+      "Which action most reduces morning uncertainty?",
+      [
+        "Choose clothes, pack essentials, confirm the route, and set an alarm",
+        "Leave everything near the door after waking up",
+        "Plan only the fastest route and assume it will run on time"
+      ],
+      0,
+      "Moving decisions to the night before gives you more room to respond when something changes."
+    ],
+    [
+      "The bus is delayed",
+      "Your bus is unexpectedly delayed. What is the strongest response?",
+      [
+        "Wait silently because the delay is outside your control",
+        "Check the backup route and communicate early if your arrival may change",
+        "Contact the employer only after the shift starts"
+      ],
+      1,
+      "Use the backup plan first, then communicate early and specifically when the workplace may be affected."
+    ],
+    [
+      "Protect the buffer",
+      "Which choice best protects tomorrow morning?",
+      [
+        "Prepare breakfast and work items tonight, then keep the planned departure time",
+        "Sleep later and remove the arrival buffer",
+        "Add errands to the trip because you are already leaving early"
+      ],
+      0,
+      "A buffer is protection for the unexpected—not spare time to fill with additional stops."
+    ]
+  ]
+};
+'use strict';
+// All activity, exploration, branch and handoff keys come from the current live FDC.
+// Keep the native answer text, grading and IDs; use learner-facing Classic prompts.
+const lessons=Object.fromEntries(Object.entries(SOURCE.lessons).map(([id,l])=>[id,[...l]])), info=SOURCE.infoCards, rounds=SOURCE.rounds;
+lessons.missedShiftRecovery[1]='Your scheduled shift has started, and you have not arrived or contacted work. What is the strongest next step?';
+lessons.connections[1]='A coworker tells you, “If we get busy later, let me know and I can help.” What response best builds a professional connection?';
+lessons.punctuality[1]='You arrive ten minutes early for your shift, but your supervisor is still helping with opening tasks. What is the strongest response?';
+const rename={loadoutPlan:'Build your readiness plan',route:'Protect your arrival plan',punctuality:'Check in professionally',missedShiftRecovery:'Recover professionally',lateRecovery:'Respond before the problem grows',orientation:'Make the most of orientation',team:'Meet your team',connections:'Build professional connections',rush:'Stay focused under pressure',help:'Ask a focused question',teamwork:'Support your team',customer:'Respond calmly to customers',initiative:'Take appropriate initiative',gossip:'Protect workplace trust',feedback:'Learn from feedback',growth:'Review your first-day growth'};
+const sections=[
+ {id:'welcome',native:[1,2],group:'Get ready',title:'Welcome to First Day Challenge',nav:'Introduction',summary:'Getting the job is the beginning. Your first days are an opportunity to learn the role, build trust and show what you can do.',nova:"Welcome to First Day Challenge. In Interview Arena, you learned how to prepare for an interview and communicate the value you bring to an employer. Getting the job is just the beginning. Your first day is not about knowing everything. It is about showing up prepared, paying attention, asking questions, and learning how the workplace operates. We will explore how to prepare for work, honor your commitments, communicate professionally, and build trust with your team. You will practice decisions you can use in any workplace, including how to recover when things do not go as planned.",learn:['Recognize the choices that make a first shift easier.','Practice professional communication, reliability, teamwork and learning on the job.','Prepare for the situations you may encounter during your first 30 days.']},
+ {id:'night',native:[3,4,19],group:'Before your first shift',title:'Balancing work and personal commitments',nav:'Work commitments',summary:'Make time for your personal life while honoring the work schedule you have agreed to.',nova:"Your time away from work is yours. Spending time with friends, gaming, and relaxing are important parts of life. When you agree to a work schedule, your supervisor and coworkers plan around that commitment. Check your schedule before making personal plans, and give yourself enough time to rest and prepare. If you want time off, ask in advance and follow your employer's process. Choosing not to show up without notice can affect your team and the trust you are building. If you cannot make it to work, communicate as early as possible and take responsibility. Let's explore the impact of a missed shift and how to respond professionally.",branch:19},
+ {id:'prepare',native:[5],group:'Before your first shift',title:'Prepare what you need',nav:'Preparation checklist',summary:'The night before, gather the items your employer requires, confirm your plans, and make the morning easier.',nova:"Check what your employer expects before your first day. Some jobs require a uniform, name badge, or safety footwear. Others have a different dress code. Your goal is not to buy expensive clothing; it is to be clean, safe, and appropriate for the workplace. Pack any required documents and approved work items, and confirm how you will get there. If your ride may be unreliable, make a backup plan that includes the actual timing.",activity:['loadoutPlan'],cards:['uniform','badge','shoes','essentials']},
+ {id:'route',native:[6,21],group:'Before your first shift',title:'Plan your route and a backup',nav:'Transportation & timing',summary:'Plan backward from the time you need to be there, including travel, walking, checking in and extra time for delays.',nova:"Being on time starts with knowing when you need to leave. Work backward from your shift start time. Include the time to get ready, travel, walk from your stop or parking spot, and check in. Build a buffer rather than assuming everything will go perfectly. Know what you will do if your ride cancels or the bus is delayed. If your arrival may be affected, contact the workplace early with a realistic estimate.",activity:['route'],clock:true},
+ {id:'morning',native:[7,20],group:'Arrive ready',title:'Protect your first impression',nav:'Morning choices',summary:'Reliability includes arriving ready, checking in and communicating early if something interrupts your plan.',nova:"Even with careful preparation, unexpected delays can happen. What matters is how you respond. If you expect to be late, contact the employer as soon as possible, explain briefly, and give a realistic arrival time. When you arrive early, check in with the appropriate person and stay ready to begin. Explore the impact of lateness and practice how to handle it professionally.",branch:20,activity:['punctuality']},
+ {id:'orientation',native:[8],group:'Arrive ready',title:'Welcome to the team',nav:'Orientation & introductions',summary:'Orientation helps you understand how this workplace operates. It is also your first chance to meet the people you will work with.',nova:"Your first day may begin with training or orientation. Use this time to learn the schedule, safety procedures, expectations, and who to ask when you need help. Take notes if permitted. Greet the people you meet and try to learn their names. You do not have to prove you already know everything. Showing interest and respect makes it easier for others to support your learning.",activity:['orientation','team']},
+ {id:'connections',native:[9],group:'Working with others',title:'Build professional connections',nav:'Team connections',summary:'Workplace relationships develop through everyday moments of respect, communication and follow-through.',nova:"A coworker may offer help, share a useful tip or introduce you to someone. These are small opportunities to build professional connections. Thank people when they help. Communicate clearly and offer appropriate support when you can. You do not have to be close friends with everyone. Being respectful, reliable and willing to learn builds working relationships over time.",activity:['connections']},
+ {id:'rush',native:[10],group:'Working with others',title:'Handle a busy moment',nav:'Working under pressure',summary:'A busy workplace can feel overwhelming, especially when you are new. Priorities and communication help you work accurately.',nova:"When work gets busy and tasks start piling up, it can be tempting to rush everything at once. Instead, pause long enough to identify the priority. Ask the shift lead if you are unsure, communicate what you are working on, and focus on accuracy and safety. Speed develops as you learn. A calm, dependable response is more useful than creating mistakes by rushing.",activity:['rush']},
+ {id:'help',native:[11],group:'Working with others',title:'Ask questions when you need help',nav:'Asking for help',summary:'Asking for clarification is a professional skill. It can prevent errors, support safety and help you learn faster.',nova:"It is normal to have questions in a new job. If you are unsure about an instruction, guessing can create extra work or safety concerns. Ask a specific question: for example, could you show me which items I should prepare first? Repeat the key instruction back in your own words if that helps. If you cannot find the person who assigned the work, follow the workplace's process for asking for guidance.",activity:['help']},
+ {id:'teamwork',native:[12],group:'Working with others',title:'Be a dependable teammate',nav:'Teamwork',summary:'Supporting the team means doing your part, communicating about priorities and helping appropriately.',nova:"Teamwork is not doing everyone else's work or ignoring your own responsibilities. It means understanding how your tasks connect to the people around you. If someone needs help, check what is needed, communicate about your own priorities, and offer what you can do safely. Consistent follow-through makes it easier for the team to count on you.",activity:['teamwork']},
+ {id:'customer',native:[13],group:'Working with others',title:'Respond calmly to customers',nav:'Customer communication',summary:'Listen first, acknowledge the concern and follow the workplace procedure for resolving the issue.',nova:"Sometimes a customer is disappointed or frustrated. You may not have caused the problem, but you can still respond professionally. Listen without interrupting, acknowledge the concern, and verify what happened. Follow the employer's process for correcting the issue, and involve a supervisor when the situation is beyond your role. If someone becomes threatening, prioritize safety and get help according to workplace procedures.",activity:['customer']},
+ {id:'initiative',native:[14],group:'Grow on the job',title:'Take appropriate initiative',nav:'Initiative',summary:'When your assigned work is complete, look for useful next steps while respecting safety, instructions and your role.',nova:"Initiative means noticing what could be helpful and taking appropriate action. If you finish your assigned task early, check whether another task needs attention. Ask what would be most useful, especially when you are new. Do not change procedures or take on work you have not been trained to do. Initiative is strongest when it supports the team's priorities and shows you can be trusted with responsibility.",activity:['initiative']},
+ {id:'trust',native:[15],group:'Grow on the job',title:'Protect workplace trust',nav:'Professional boundaries',summary:'Your choices about what you say and share can affect relationships. Stay respectful and avoid spreading gossip.',nova:"You may hear coworkers discussing another person or sharing information that is not yours to pass along. It can be tempting to join in to feel included. But gossip can damage trust and make the workplace uncomfortable. You can redirect the conversation, stay focused on your work, or respectfully step away. This does not mean ignoring safety concerns, discrimination, or inappropriate behavior. Report those through the appropriate workplace process.",activity:['gossip']},
+ {id:'feedback',native:[16],group:'Grow on the job',title:'Use feedback to improve',nav:'Receiving feedback',summary:'Feedback gives you information about what is working and what you can improve. Ask questions if you are unsure.',nova:"Everyone has something to learn when starting a new job. A supervisor may correct a process, demonstrate a better method, or ask you to approach something differently. Take a moment to listen. Ask for clarification if you need it, and apply the useful feedback. You do not need to be perfect or agree with every comment, but a willingness to learn and improve can strengthen trust.",activity:['feedback']},
+ {id:'growth',native:[17],group:'Reflect and continue',title:'Recognize your first-day growth',nav:'First-day growth check',summary:'Success on day one is not knowing everything. It is showing up prepared, communicating, learning and improving.',nova:"Take a moment to review the habits you have practiced: preparing for work, planning transportation, checking in professionally, building workplace relationships, and responding when things do not go as planned. A first day can bring uncertainty, and that is normal. Focus on what you can control and on the habits that will help you keep learning. Every shift is another opportunity to build skills and trust.",activity:['growth']},
+ {id:'first30',native:[18],group:'Reflect and continue',title:'Your first day is just the beginning',nav:'Continue to The First 30',summary:'The habits you practiced today will help you navigate the situations that arise in your first month of employment.',nova:"You have practiced skills that can help you make a strong start in a new job. Now think beyond the first day. Over the next thirty days, you may face schedule changes, transportation problems, feedback, and other choices that influence how you grow at work. In The First 30, you will practice responding to those situations. Keep building your habits one day at a time."}
+];
+const branchData={
+ 19:{heading:'Explore what can happen when a shift is missed',description:'When you miss a scheduled shift without notifying your employer, other people may have to cover your responsibilities without warning. Whether you chose a personal activity instead of work or something unexpected happened, how you communicate and take responsibility matters.',cards:['missedCommunication','lostTrust'],activity:'missedShiftRecovery',title:'A missed shift',button:'Explore the missed-shift scenario',resolution:'Check your work schedule before making personal plans. Ask in advance if you need time off, get enough rest, prepare what you need, and plan your arrival. If you cannot make it to work, contact your employer as soon as possible.'},
+ 20:{heading:'Explore the impact of arriving late',description:'When you arrive late, your team may have already started, and someone else may need to cover your responsibilities. Communicating early gives others time to adjust and shows that you take your commitment seriously.',cards:['firstImpression','lateTrust','teamImpact','harderRoad'],activity:'lateRecovery',title:'A delayed arrival',button:'Explore the late-arrival scenario',resolution:'Protect your first impression: make a realistic arrival plan, contact the employer early if you will be delayed, and check in professionally when you arrive.'}
+};
+const bridgeChannel='levelup-fdc-classic-v1',bridgeNonce=location.hash.slice(1);let connected=false,bridgeSeq=0;
+const blank=()=>({version:1,index:0,xp:0,completed:[],explored:[],answers:{},awards:{},decisions:{},roundAnswers:[],complete:false,completedAt:null});
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const has=id=>state.completed.includes(id);
+const seen=id=>state.explored.includes(id);
+const section=()=>sections[state.index];
+let state=blank(),selected={},feedback={},modalCard=null,clockRound=0,toastTimer;
+function sendBridge(type,extra={}){if(window.parent===window||!bridgeNonce)return;window.parent.postMessage({channel:bridgeChannel,nonce:bridgeNonce,type,...extra},location.origin)}
+function persist(){if(connected)sendBridge('save',{seq:++bridgeSeq,snapshot:state})}
+function continueFirst30(){if(state.complete)sendBridge('first30')}
+function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2500)}
+function mark(id,amount){if(has(id))return;state.completed.push(id);state.xp+=amount;state.awards[id]=amount;persist();if(amount)toast('+'+amount+' Learning Points')}
+function exploreKey(id){const s=SOURCE.scenes.find(x=>x.spots.some(h=>h[5]==='info'&&h[6]===id));const h=s?.spots.find(h=>h[5]==='info'&&h[6]===id);return s&&h?s.n+'-'+h[0]:id}
+function branchReady(n){const b=branchData[n];return has('branch-'+n)&&b.cards.every(id=>seen(exploreKey(id)))&&has(b.activity)}
+function ready(i=state.index){const s=sections[i];if(s.id==='welcome')return !!state.decisions.welcome;if(s.id==='first30')return state.complete;if(s.cards&&!s.cards.every(id=>seen(exploreKey(id))))return false;if(s.branch&&(!branchReady(s.branch)||!state.decisions['branch-'+s.branch]))return false;return (s.activity||[]).every(has)}
+function unlocked(){if(state.complete)return sections.length-1;const n=sections.findIndex((_,i)=>!ready(i));return n<0?sections.length-1:n}
+function closeLessonNav(){const b=$('mobileNavToggle');if(!b)return;document.querySelector('.sidebar').classList.remove('nav-open');b.setAttribute('aria-expanded','false');b.textContent='Show lessons ▾'}
+function toggleLessonNav(){const b=$('mobileNavToggle'),open=document.querySelector('.sidebar').classList.toggle('nav-open');b.setAttribute('aria-expanded',String(open));b.textContent=open?'Hide lessons ▴':'Show lessons ▾'}
+function go(i){if(i<0||i>unlocked()||i>=sections.length)return;state.index=i;persist();closeLessonNav();render(true)}
+function next(){if(section().id==='welcome'){state.decisions.welcome=true;persist()}if(!ready())return;go(state.index+1)}
+function renderNav(){let group='';const count=sections.filter((_,i)=>ready(i)).length;
+ $('count').textContent=count+' of '+sections.length+' sections completed';$('bar').style.width=(count/sections.length*100)+'%';$('barTrack').setAttribute('aria-valuenow',count);
+ $('nav').innerHTML=sections.map((s,i)=>{const g=group!==s.group?'<h3 class="navgroup">'+esc(s.group)+'</h3>':'';group=s.group;return g+'<button class="navitem '+(state.index===i?'active':'')+'" '+(i>unlocked()?'disabled':'')+' '+(state.index===i?'aria-current="step"':'')+' onclick="go('+i+')"><span class="navnum">'+(i+1)+'</span><span>'+esc(s.nav)+'</span><span class="mark">'+(ready(i)?'✓':i>unlocked()?'·':'')+'</span></button>'}).join('');
+ $('points').textContent=state.xp;$('pointBar').style.width=Math.min(100,state.xp/565*100)+'%';
+}
+function art(id,cls=''){const item=mediaCache.get(MEDIA_SCENES[section().id]),url=item&&item.expiresAt>Date.now()+60000&&mediaIdentity===readMediaSession()?.access_token?item.images[id===section().id?'hero':id]:'';return '<img class="'+esc(cls)+'" data-fdc-image="'+esc(id)+'" '+(url?'src="'+esc(url)+'" ':'')+'alt="'+esc(CLASSIC_ALT[id])+'" width="724" height="543">'}
+function sceneHeader(s){return '<section class="hero"><div class="hero-copy"><div class="eyebrow">'+esc(s.group)+'</div><h1 tabindex="-1">'+esc(s.title)+'</h1><p>'+esc(s.summary)+'</p><div class="hero-meta">Section '+(state.index+1)+' of '+sections.length+'</div></div>'+art(s.id,'hero-image')+'</section>'}
+const MEDIA_PROJECT='https://dnijrzotfyvmmnmueknk.supabase.co';
+const MEDIA_PUBLIC_KEY='sb_publishable_qSEo4iczJBozMaSIvTKisw_BsJy-iPc';
+const MEDIA_AUTH_KEY='sb-dnijrzotfyvmmnmueknk-auth-token';
+const MEDIA_LOGIN='https://pinalworkforce1-del.github.io/Level_Up_Portal/';
+const MEDIA_CATALOG={"FDC_01":{"video":"classic/first-day-challenge-classic/videos/01_welcome.mp4","captions":"classic/first-day-challenge-classic/captions/01_welcome.vtt","image":"classic/first-day-challenge-classic/images/01_welcome.webp","contextImages":{}},"FDC_02":{"video":"classic/first-day-challenge-classic/videos/02_work_commitments.mp4","captions":"classic/first-day-challenge-classic/captions/02_work_commitments.vtt","image":"classic/first-day-challenge-classic/images/02_work_commitments.webp","contextImages":{}},"FDC_03":{"video":"classic/first-day-challenge-classic/videos/03_preparation.mp4","captions":"classic/first-day-challenge-classic/captions/03_preparation.vtt","image":"classic/first-day-challenge-classic/images/03_preparation.webp","contextImages":{"uniform":"classic/first-day-challenge-classic/images/prep_uniform.webp","badge":"classic/first-day-challenge-classic/images/prep_badge.webp","shoes":"classic/first-day-challenge-classic/images/prep_shoes.webp","essentials":"classic/first-day-challenge-classic/images/prep_essentials.webp"}},"FDC_04":{"video":"classic/first-day-challenge-classic/videos/04_transportation.mp4","captions":"classic/first-day-challenge-classic/captions/04_transportation.vtt","image":"classic/first-day-challenge-classic/images/04_transportation.webp","contextImages":{}},"FDC_05":{"video":"classic/first-day-challenge-classic/videos/05_first_impression.mp4","captions":"classic/first-day-challenge-classic/captions/05_first_impression.vtt","image":"classic/first-day-challenge-classic/images/05_first_impression.webp","contextImages":{}},"FDC_06":{"video":"classic/first-day-challenge-classic/videos/06_orientation.mp4","captions":"classic/first-day-challenge-classic/captions/06_orientation.vtt","image":"classic/first-day-challenge-classic/images/06_orientation.webp","contextImages":{}},"FDC_07":{"video":"classic/first-day-challenge-classic/videos/07_connections.mp4","captions":"classic/first-day-challenge-classic/captions/07_connections.vtt","image":"classic/first-day-challenge-classic/images/07_connections.webp","contextImages":{}},"FDC_08":{"video":"classic/first-day-challenge-classic/videos/08_working_under_pressure.mp4","captions":"classic/first-day-challenge-classic/captions/08_working_under_pressure.vtt","image":"classic/first-day-challenge-classic/images/08_working_under_pressure.webp","contextImages":{}},"FDC_09":{"video":"classic/first-day-challenge-classic/videos/09_asking_for_help.mp4","captions":"classic/first-day-challenge-classic/captions/09_asking_for_help.vtt","image":"classic/first-day-challenge-classic/images/09_asking_for_help.webp","contextImages":{}},"FDC_10":{"video":"classic/first-day-challenge-classic/videos/10_teamwork.mp4","captions":"classic/first-day-challenge-classic/captions/10_teamwork.vtt","image":"classic/first-day-challenge-classic/images/10_teamwork.webp","contextImages":{}},"FDC_11":{"video":"classic/first-day-challenge-classic/videos/11_customer_communication.mp4","captions":"classic/first-day-challenge-classic/captions/11_customer_communication.vtt","image":"classic/first-day-challenge-classic/images/11_customer_communication.webp","contextImages":{}},"FDC_12":{"video":"classic/first-day-challenge-classic/videos/12_initiative.mp4","captions":"classic/first-day-challenge-classic/captions/12_initiative.vtt","image":"classic/first-day-challenge-classic/images/12_initiative.webp","contextImages":{}},"FDC_13":{"video":"classic/first-day-challenge-classic/videos/13_professional_boundaries.mp4","captions":"classic/first-day-challenge-classic/captions/13_professional_boundaries.vtt","image":"classic/first-day-challenge-classic/images/13_professional_boundaries.webp","contextImages":{}},"FDC_14":{"video":"classic/first-day-challenge-classic/videos/14_feedback.mp4","captions":"classic/first-day-challenge-classic/captions/14_feedback.vtt","image":"classic/first-day-challenge-classic/images/14_feedback.webp","contextImages":{}},"FDC_15":{"video":"classic/first-day-challenge-classic/videos/15_first_day_growth.mp4","captions":"classic/first-day-challenge-classic/captions/15_first_day_growth.vtt","image":"classic/first-day-challenge-classic/images/15_first_day_growth.webp","contextImages":{}},"FDC_16":{"video":"classic/first-day-challenge-classic/videos/16_the_first_30.mp4","captions":"classic/first-day-challenge-classic/captions/16_the_first_30.vtt","image":"classic/first-day-challenge-classic/images/16_the_first_30.webp","contextImages":{}}};
+const MEDIA_SCENES={"welcome":"FDC_01","night":"FDC_02","prepare":"FDC_03","route":"FDC_04","morning":"FDC_05","orientation":"FDC_06","connections":"FDC_07","rush":"FDC_08","help":"FDC_09","teamwork":"FDC_10","customer":"FDC_11","initiative":"FDC_12","trust":"FDC_13","feedback":"FDC_14","growth":"FDC_15","first30":"FDC_16"};
+function readMediaSession(){if(classroomNonce)return {access_token:'classroom-media-broker',user:{id:'classroom'}};try{const r=JSON.parse(localStorage.getItem(MEDIA_AUTH_KEY)||'null'),local=r?.currentSession||r?.session||r;if(local?.access_token&&local?.user?.id)return local;const b=JSON.parse(sessionStorage.getItem('level-up-supabase-session-v1')||'null');return b?.access_token&&b?.user?.id?b:null}catch{return null}}
+function mediaError(code,missing=[]){const e=new Error(code);e.code=code;e.missing=missing;return e}
+function safeMediaURL(value,key){
+ if(typeof value!=='string'||!key)throw mediaError('invalid_media');
+ const u=new URL(value);
+ if(u.protocol!=='https:'||!(/^[a-f0-9]{32}(?:\.(?:eu|us|fedramp))?\.r2\.cloudflarestorage\.com$/).test(u.hostname)||u.username||u.password||u.port||u.hash||u.pathname!=='/levelup-media/'+key||!u.searchParams.has('X-Amz-Signature'))throw mediaError('invalid_media');
+ return u.href;
+}
+const mediaCache=new Map(),mediaPending=new Map();let mediaIdentity='';
+async function requestMedia(id,force=false){
+ const token=readMediaSession()?.access_token,entry=MEDIA_CATALOG[id];
+ if(!entry)throw mediaError('invalid_media');
+ if(typeof token!=='string'||!token)throw mediaError('sign_in');
+ if(token!==mediaIdentity){mediaCache.clear();mediaPending.clear();mediaIdentity=token}
+ const prev=mediaCache.get(id);if(!force&&prev&&prev.expiresAt>Date.now()+60000)return prev;
+ if(mediaPending.has(id))return mediaPending.get(id);
+ const p=(async()=>{try{
+  const response=await fetch(MEDIA_PROJECT+'/functions/v1/levelup-fdc-media-preview',{method:'POST',headers:{Authorization:'Bearer '+token,apikey:MEDIA_PUBLIC_KEY,'Content-Type':'application/json'},body:JSON.stringify({lessonId:id}),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(30000)});
+  if(response.status===401)throw mediaError('sign_in');
+  const result=await response.json();
+  if(response.status===403)throw mediaError('access_denied');
+  if(!response.ok){const missing=Array.isArray(result.missing)?result.missing.filter(k=>typeof k==='string'&&k.startsWith('classic/first-day-challenge-classic/')):[];throw mediaError(missing.length?'missing_files':'media_unavailable',missing)};
+  if(token!==readMediaSession()?.access_token||token!==mediaIdentity)throw mediaError('sign_in');
+  const expiresAt=Date.parse(result.expiresAt);
+  if(result.lessonId!==id||result.expiresIn!==900||!Number.isFinite(expiresAt)||expiresAt<=Date.now())throw mediaError('invalid_media');
+  const images={hero:safeMediaURL(result.imageUrl,entry.image)};
+  for(const [name,path] of Object.entries(entry.contextImages))images[name]=safeMediaURL(result.contextImages?.[name],path);
+  const item={id,expiresAt,video:safeMediaURL(result.videoUrl,entry.video),captions:safeMediaURL(result.captionsUrl,entry.captions),images};mediaCache.set(id,item);return item;
+ }catch(e){throw e?.code?e:mediaError('media_unavailable')}})();
+ mediaPending.set(id,p);try{return await p}finally{if(mediaPending.get(id)===p)mediaPending.delete(id)}
+}
+function learn(s){return '<section class="panel learn"><div class="nova"><span class="nova-initial" aria-hidden="true">N</span><div><div class="eyebrow">Learn with Nova</div><h2>Before you practice</h2></div></div><div class="nova-media"><video id="novaVideo" controls playsinline preload="metadata" crossorigin="anonymous" hidden aria-label="'+esc(s.title)+' — Nova narration"></video><p class="media-msg" id="mediaMessage" role="status">Loading private lesson media…</p><button id="mediaRetry" class="secondary" hidden onclick="loadCurrentMedia(true)">Retry media</button></div><details id="novaTranscript" class="nova-transcript" open><summary>Read the narration</summary><p>'+esc(s.nova)+'</p></details></section>'}
+function activateNova(){
+ const v=$('novaVideo');if(!v)return;const msg=$('mediaMessage'),t=$('novaTranscript');
+ v.addEventListener('loadedmetadata',()=>{v.hidden=false;msg.hidden=true;t.open=false;$('mediaRetry').hidden=true});
+ v.addEventListener('error',()=>{v.hidden=true;msg.hidden=false;msg.textContent='Video unavailable. Try again or read the narration below.';t.open=true;$('mediaRetry').hidden=false});
+}
+function applyMedia(item,force=false){
+ if(MEDIA_SCENES[section().id]!==item.id)return;
+ for(const img of document.querySelectorAll('img[data-fdc-image]')){
+  const name=img.dataset.fdcImage,url=item.images[name===section().id?'hero':name];if(url&&img.getAttribute('src')!==url)img.src=url;
+ }
+ const v=$('novaVideo');if(!v)return;
+ if(v.dataset.mediaId!==item.id||force){
+  const time=v.currentTime||0,paused=v.paused;
+  v.dataset.mediaId=item.id;v.querySelectorAll('track').forEach(t=>t.remove());
+  const track=document.createElement('track');track.kind='captions';track.label='English';track.srclang='en';track.default=true;track.src=item.captions;
+  track.addEventListener('error',()=>{const msg=$('mediaMessage');if(document.getElementById('novaVideo')===v){msg.hidden=false;msg.textContent='Video is available, but captions failed to load. Try again or read the transcript.';$('mediaRetry').hidden=false}});
+  v.append(track);v.src=item.video;
+  if(time>0)v.addEventListener('loadedmetadata',()=>{v.currentTime=Math.min(time,v.duration||time);if(!paused)v.play().catch(()=>{})},{once:true});
+ }
+ $('media-login').hidden=true;
+}
+async function loadCurrentMedia(force=false){
+ const id=MEDIA_SCENES[section().id],msg=$('mediaMessage'),initialToken=readMediaSession()?.access_token;
+ const verify=$('verify-result'),button=$('verify-media');
+ if(force&&msg){msg.hidden=false;msg.textContent='Refreshing private lesson media…'}
+ try{
+  const item=await requestMedia(id,force);applyMedia(item,force);
+  if(!button.disabled&&verify.textContent.startsWith('Sign in'))verify.textContent='Signed in · ready to verify all 52 media files.';
+ }catch(e){
+  if(MEDIA_SCENES[section().id]!==id||!msg||msg!==$('mediaMessage'))return;
+  if(initialToken!==readMediaSession()?.access_token){if(readMediaSession()?.access_token)loadCurrentMedia(true);return}
+  msg.hidden=false;
+  if(e.code==='missing_files'){
+   msg.textContent='Some lesson media is unavailable right now. You can retry or read the narration.';
+   if(!button.disabled&&(verify.textContent.startsWith('Sign in')||verify.textContent.startsWith('Check all')))verify.textContent='Signed in · media paths not found. Click Verify all 52 media files to review the missing assets.';
+  }else if(e.code==='sign_in')msg.textContent='Sign in to Level Up in this browser, then return here and retry.';
+  else if(e.code==='access_denied')msg.textContent='This page is not authorized to request private media. Contact the review administrator.';
+  else msg.textContent='Private media unavailable. Use the transcript or retry.';
+  $('media-login').hidden=e.code!=='sign_in';$('mediaRetry').hidden=false;
+ }
+}
+window.addEventListener('storage',e=>{if(e.key===MEDIA_AUTH_KEY){mediaCache.clear();mediaPending.clear();loadCurrentMedia(true)}});
+window.addEventListener('focus',()=>{const token=readMediaSession()?.access_token;if(token!==mediaIdentity||!mediaCache.get(MEDIA_SCENES[section().id]))loadCurrentMedia(true)});
+
+function choiceBox(id){const l=lessons[id];const answered=has(id),a=state.answers[id],picked=answered?l[2].indexOf(a):selected[id];
+ return '<section class="exercise '+(answered?'doneexercise':'')+'"><div class="sectionhead"><div><div class="eyebrow">Put it into practice</div><h2>'+esc(rename[id])+'</h2></div><b class="tag">'+(answered?'✓ '+(Object.hasOwn(state.awards,id)?state.awards[id]+' Learning Points earned':'Completed'):'Up to +25 Learning Points')+'</b></div><p class="prompt">'+esc(l[1])+'</p><p class="small">Choose the strongest response.</p><div class="choices" role="group" aria-label="'+esc(l[1])+'">'+l[2].map((v,i)=>'<button class="choice '+(picked===i?'chosen':'')+' '+(answered&&i===l[3]?'correct':'')+' '+(answered&&picked===i&&i!==l[3]?'review':'')+'" '+(answered?'disabled':'')+' aria-pressed="'+(picked===i)+'" onclick="choose(\''+id+'\','+i+')"><span class="radio">'+(answered&&i===l[3]?'✓':picked===i?'●':'')+'</span><span>'+esc(v)+'</span></button>').join('')+'</div>'+(answered?'<div class="why '+(picked===l[3]?'':'reflect')+'" role="status"><strong>'+(picked===l[3]?'✓ Strong choice':'Review the strongest response')+'</strong><p>'+esc(l[4])+'</p></div>':'<button class="primary" onclick="submit(\''+id+'\')" '+(picked===undefined?'disabled':'')+'>Check my answer</button>')+'</section>'}
+function choose(id,i){selected[id]=i;render(false)}
+function submit(id){if(has(id)||selected[id]===undefined)return;const l=lessons[id],i=selected[id];if(!l[2][i])return;state.answers[id]=l[2][i];mark(id,i===l[3]?25:10);render(false)}
+const cardSymbols={uniform:'shirt',badge:'badge',shoes:'shoes',essentials:'bag',missedCommunication:'phone',lostTrust:'people',firstImpression:'clock',lateTrust:'people',teamImpact:'team',harderRoad:'route'};
+const short={uniform:'Dress requirements',badge:'Identification',shoes:'Safety footwear',essentials:'Items for the shift',missedCommunication:'Let work know',lostTrust:'Reliability matters',firstImpression:'Your first days',lateTrust:'Consistency',teamImpact:'Shared responsibilities',harderRoad:'Rebuild credibility'};
+function cards(ids,title,caption){return '<section class="panel checklist"><div class="sectionhead"><div><h2>'+esc(title)+'</h2><p class="muted">'+esc(caption)+'</p></div><b class="tag">'+ids.filter(id=>seen(exploreKey(id))).length+' of '+ids.length+' explored</b></div><div class="cardgrid">'+ids.map(id=>{const c=info[id],done=seen(exploreKey(id));return '<button id="card-'+id+'" class="prep-card '+(CLASSIC_ART[id]?'illustrated ':'')+(done?'explored':'')+'" onclick="openInfo(\''+id+'\')" aria-haspopup="dialog">'+(CLASSIC_ART[id]?art(id)+'<div class="card-copy">':'<span class="card-icon" aria-hidden="true">'+esc(c[2])+'</span>')+'<strong>'+esc(c[0])+'</strong><span>'+esc(short[id]||'Why it matters')+'</span><b class="small">'+(done?'✓ Explored':'Open lesson')+'</b>'+(CLASSIC_ART[id]?'</div>':'')+'</button>'}).join('')+'</div></section>'}
+function openInfo(id){const c=info[id];if(!c)return;const k=exploreKey(id);if(!seen(k)){state.explored.push(k);persist()}modalCard=id;$('modalTitle').textContent=c[0];$('modalBody').innerHTML='<div class="modal-learning '+(CLASSIC_ART[id]?'with-image':'')+'">'+(CLASSIC_ART[id]?art(id):'<span class="card-icon" aria-hidden="true">'+esc(c[2])+'</span>')+'<div><div class="eyebrow">Learn</div><h2>Why it matters</h2><p>'+esc(c[1])+'</p><span class="tag">✓ Explored</span></div></div><button class="primary full" onclick="closeInfo()">Keep exploring</button>';$('infoModal').showModal();render(false)}
+function closeInfo(){const id=modalCard;modalCard=null;$('infoModal').close();if(id)$('card-'+id)?.focus({preventScroll:true})}
+function branchPanel(n){const b=branchData[n],opened=has('branch-'+n);
+ return '<section class="panel consequence"><div class="sectionhead"><div><div class="eyebrow">Explore the consequences</div><h2>'+esc(b.heading)+'</h2><p>'+esc(b.description)+'</p></div><b class="tag gold">'+(opened?'✓ 25 Learning Points earned':'+25 Learning Points')+'</b></div>'+(opened?'': '<button class="primary" onclick="openBranch('+n+')">'+esc(b.button)+'</button>')+'</section>'+(opened?cards(b.cards,'Understand the impact','Explore each consequence before practicing the recovery decision.')+(b.cards.every(id=>seen(exploreKey(id)))?choiceBox(b.activity):'<p class="notice">Explore every consequence to unlock the recovery scenario.</p>'):'')+(branchReady(n)?'<section class="panel"><h2>Make a plan for a stronger outcome</h2><p>'+esc(b.resolution)+'</p><button class="primary" onclick="decide('+n+')" '+(state.decisions['branch-'+n]?'disabled':'')+'>'+(state.decisions['branch-'+n]?'✓ Plan acknowledged':'I will use this plan')+'</button></section>':'')
+}
+function openBranch(n){mark('branch-'+n,25);const s=SOURCE.scenes.find(x=>x.spots.some(h=>h[5]==='branch'&&h[6]===n));const h=s?.spots.find(h=>h[5]==='branch'&&h[6]===n);if(h&&!seen(s.n+'-'+h[0]))state.explored.push(s.n+'-'+h[0]);persist();render(false)}
+function decide(n){if(!branchReady(n))return;state.decisions['branch-'+n]=true;persist();render(false)}
+function clockPanel(){const d=has('clocktower'),opened=has('branch-21');return '<section class="panel optional"><div class="sectionhead"><div><div class="eyebrow">Optional learning challenge</div><h2>Work backward from your shift</h2><p>Practice four realistic timing and transportation decisions.</p></div><b class="tag gold">'+(d?'✓ 65 Learning Points earned':opened?'+40 Learning Points to finish':'+65 Learning Points available')+'</b></div><button class="secondary" onclick="openClock()">'+(d?'Review challenge':opened?'Resume challenge':'Explore time-management challenge')+'</button></section>'}
+function openClock(){openBranch(21);clockRound=has('clocktower')?0:Math.min(state.roundAnswers.length,rounds.length-1);drawClock();$('clockModal').showModal()}
+function drawClock(){const r=rounds[clockRound],a=state.roundAnswers[clockRound],answered=a!==undefined;$('clockTitle').textContent='Time-management challenge';$('clockBody').innerHTML='<div class="rounds" aria-label="Challenge progress">'+rounds.map((_,i)=>'<i class="'+(i<=clockRound?'on':'')+'"></i>').join('')+'</div><p class="small">Round '+(clockRound+1)+' of '+rounds.length+'</p><h2>'+esc(r[0])+'</h2><p class="prompt">'+esc(r[1])+'</p><div class="choices">'+r[2].map((v,i)=>'<button class="choice '+(answered&&i===r[3]?'correct':'')+' '+(answered&&i===a&&i!==r[3]?'review':'')+'" '+(answered?'disabled':'')+' onclick="clockChoose('+i+')"><span class="radio">'+(answered&&i===r[3]?'✓':'')+'</span><span>'+esc(v)+'</span></button>').join('')+'</div>'+(answered?'<div class="why"><strong>'+(a===r[3]?'Strong choice':'Review the strongest response')+'</strong><p>'+esc(r[4])+'</p></div><button class="primary full" onclick="clockNext()">'+(clockRound===rounds.length-1?'Complete challenge':'Next round →')+'</button>':'')}
+function clockChoose(i){if(state.roundAnswers[clockRound]!==undefined)return;state.roundAnswers[clockRound]=i;persist();drawClock()}
+function clockNext(){if(state.roundAnswers[clockRound]===undefined)return;if(clockRound<rounds.length-1){clockRound++;drawClock();return}if(!has('clocktower')){state.answers.clocktower='Four time-management rounds completed';mark('clocktower',40)}$('clockBody').innerHTML='<div class="why"><h2>✓ Challenge complete</h2><p>You worked backward, prepared ahead, used a backup plan, and protected your time buffer.</p><b>40 Learning Points earned for completing all four rounds.</b></div><button class="primary full" onclick="closeClock()">Return to your route</button>'}
+function closeClock(){$('clockModal').close();render(false)}
+function finish(){if(state.complete){continueFirst30();return}if(unlocked()!==sections.length-1||sections.slice(0,-1).some((_,i)=>!ready(i)))return;if(!has('reflection')){state.answers.reflection={replacedBy:'first30',completedVia:'scene18-handoff'};state.completedAt=new Date().toISOString();mark('reflection',50)}state.complete=true;persist();render(false)}
+function finalPanel(){return '<section class="panel finalpanel"><div class="sectionhead"><div><h2>'+(state.complete?'First Day Challenge complete!':'Ready for The First 30?')+'</h2><p>Next, practice real decisions from the first month on the job, including schedule changes, transportation, asking for help, and responding to feedback.</p></div><span class="tag">'+(state.complete?'✓ 50 Learning Points earned':'+50 Learning Points')+'</span></div>'+(state.complete?'<div class="completion"><h3>First-day learning summary</h3><div class="summarygrid"><div><b>'+state.xp+'</b><span>Learning Points earned</span></div><div><b>'+Object.keys(lessons).filter(has).length+' / 16</b><span>Scenarios completed</span></div><div><b>'+(has('clocktower')?'Complete':'Available')+'</b><span>Time-management challenge</span></div></div><p>Your progress is saved to Level Up. Continue to put these skills into action.</p><button class="primary" onclick="continueFirst30()">Continue to The First 30 →</button> <button class="secondary" onclick="window.print()">Print learning summary</button></div>':'<button class="primary" onclick="finish()">Complete First Day Challenge</button>')+'</section>'}
+function body(s){if(s.id==='welcome')return '<section class="panel"><h2>What will I learn?</h2><div class="goalgrid">'+s.learn.map(t=>'<div><span aria-hidden="true">✓</span>'+esc(t)+'</div>').join('')+'</div><div class="why"><strong>Why should I care?</strong><p>The first days on a job help you establish trust and set habits you can use throughout your working life.</p></div><h2>What can I earn?</h2><p>Up to <strong>565 Learning Points</strong> are available. Learn from each scenario, including choices that need improvement. The extra time-management challenge is optional.</p></section>';
+ let html='';if(s.branch)html+=branchPanel(s.branch);if(s.cards)html+=cards(s.cards,'Build your preparation checklist','Explore all four items, then put your plan into practice.');const allow=(!s.branch||branchReady(s.branch)&&state.decisions['branch-'+s.branch])&&(!s.cards||s.cards.every(id=>seen(exploreKey(id))));if(allow)html+=(s.activity||[]).map(choiceBox).join('');else if(s.activity?.length)html+='<p class="notice">Complete the exploration above to unlock the practice activity.</p>';if(s.clock)html+=clockPanel();if(s.id==='first30')html+=finalPanel();return html}
+function render(toTop){const y=window.scrollY,s=section(),main=$('main');renderNav();
+ if(main.dataset.section!==s.id){main.innerHTML=sceneHeader(s)+learn(s)+'<div id="activityBody"></div><div id="footer"></div>';main.dataset.section=s.id;activateNova();loadCurrentMedia()}
+ $('activityBody').innerHTML=body(s);$('footer').innerHTML='<footer class="footer"><span class="gate '+(ready()?'ok':'')+'">'+(s.id==='welcome'?'Ready to begin?':ready()?'✓ Section completed.':s.id==='first30'?'Finish this section to complete the review.':'Complete the required activities to continue.')+'</span><div><button class="secondary" onclick="go('+(state.index-1)+')" '+(state.index===0?'disabled':'')+'>← Previous</button>'+(s.id==='first30'?'':'<button class="primary" onclick="next()" '+(ready()||s.id==='welcome'?'':'disabled')+'>'+(s.id==='welcome'?'Start First Day Challenge':'Continue →')+'</button>')+'</div></footer>';
+ if(toTop){window.scrollTo(0,0);main.querySelector('h1')?.focus({preventScroll:true});}else requestAnimationFrame(()=>window.scrollTo(0,y))
+}
+$('infoModal').addEventListener('cancel',e=>{e.preventDefault();closeInfo()});$('clockModal').addEventListener('cancel',e=>{e.preventDefault();closeClock()});
+window.addEventListener('message',e=>{
+ if(e.origin!==location.origin||e.source!==window.parent)return;
+ const m=e.data;if(!m||m.channel!==bridgeChannel||m.nonce!==bridgeNonce)return;
+ if(m.type==='init'&&!connected&&m.snapshot?.version===1){
+  state={...blank(),...m.snapshot};connected=true;$('saveState').textContent='Progress is shared with Immersive.';render(true);
+ }else if(connected&&m.type==='flush')sendBridge('flushed',{seq:++bridgeSeq,snapshot:state});
+ else if(connected&&m.type==='status')$('saveState').textContent=m.text||'Shared learning progress';
+});
+if(window.parent===window||!bridgeNonce){$('main').innerHTML='<section class="panel"><h1>Open First Day Challenge</h1><p>Classic and Immersive share one course record.</p><a href="./">Return to First Day Challenge</a></section>';}
+else{$('main').innerHTML='<section class="panel"><h2>Loading shared progress…</h2></section>';sendBridge('ready')}
+</script><script>
+ document.body.classList.add(classroomStaff?'classroomStaff':'classroomParticipant');
+ let classroomCurrentRevision=0;
+ window.addEventListener('message',e=>{
+  const m=e.data;if(e.origin!==classroomOrigin||e.source!==parent||m?.channel!=="levelup-fdc-classic-v1"||m.nonce!==classroomNonce)return;
+  if(m.type==='district_navigate'){
+   const i=m.page;if(!Number.isInteger(i)||i<0||i>=16)return;
+   if(classroomStaff){document.querySelectorAll('dialog[open]').forEach(d=>d.close());state.index=i;render(true);window.scrollTo(0,0)}
+   else if(i!==state.index){if(i<=unlocked()){go(i)}else classroomSend('district_gate',{page:i,current:state.index})}
+   classroomSend('district_position',{page:state.index,complete:Boolean(ready())});
+  }else if(m.type==='district_video'&&classroomStaff&&m.page===state.index){
+   const v=document.querySelector('video');if(!v){classroomSend('district_video_status',{status:'Video is still loading. Press Play again.'});return}
+   if(m.command==='pause'){v.pause();return}
+   if(m.command==='restart')v.currentTime=0;
+   v.scrollIntoView({block:'center'});nativePlay.call(v).then(()=>classroomSend('district_video_status',{status:'Playing on shared screen'})).catch(()=>classroomSend('district_video_status',{status:'Tap Play on the shared display to enable audio.',blocked:true}));
+  }else if(m.type==='district_scroll'&&classroomRole==='display'&&m.page===state.index){
+   const max=Math.max(0,document.documentElement.scrollHeight-innerHeight);window.scrollTo(0,max*Math.min(1,Math.max(0,Number(m.ratio)||0)));
+  }
+ });
+ let scrollPending=false;
+ if(classroomRole==='facilitator')window.addEventListener('scroll',()=>{if(scrollPending)return;scrollPending=true;requestAnimationFrame(()=>{scrollPending=false;classroomSend('district_scroll',{page:state.index,ratio:scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)})})},{passive:true});
+ // The native frame saves through its existing bridge; this carries only current lesson status.
+ document.addEventListener('click',()=>{setTimeout(()=>classroomSend('district_position',{page:state.index,complete:Boolean(ready())}),0)});
+ </script></body></html>

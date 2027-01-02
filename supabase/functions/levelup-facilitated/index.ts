@@ -3,6 +3,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 import {CLASSIC_MARKER, ClassicError, applyOperation, canonicalPayload, changeRow, journey, mergeLinked, pendingLink, publicProgress, snapshot, summaryPayload} from "./classic-discovery.ts";
 
+import {isDistrict,DISTRICT_MARKER,pendingDistrict,districtJourney,districtMerge,districtMergeLinked,districtPayload,districtResult} from "./districts/adapter.ts";
+
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const db = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -338,6 +340,17 @@ function combineFirstDayAndFirst30(fdcState:any,first30State:any){
 
 async function mirrorFacilitatedRowToAuthenticated(participantId:string,userId:string,moduleId:string,row:any){
   if(!userId || !moduleId || !row) return;
+  if(isDistrict(moduleId)){
+    await changeRow(db,"module_progress","user_id",userId,prior=>{
+      if(pendingDistrict(row))return districtPayload(moduleId,prior,districtMergeLinked(moduleId,prior,row));
+      return summaryPayload(prior,row,undefined,prior?.journey_state||{});
+    },moduleId);
+    if(pendingDistrict(row)&&row.updated_at){
+      const {error}=await db.from("facilitated_progress").update({journey_state:{...row.journey_state,_districtLinked:true},updated_at:new Date(Math.max(Date.now(),Date.parse(row.updated_at)+1)).toISOString()}).eq("participant_id",participantId).eq("module_id",moduleId).eq("updated_at",row.updated_at);
+      if(error)throw error;
+    }
+    return;
+  }
   if(moduleId==="discovery"){
     await changeRow(db,"module_progress","user_id",userId,prior=>{
       if(pendingLink(row))return canonicalPayload(prior,mergeLinked(prior,row));
@@ -975,6 +988,45 @@ Deno.serve(async (req) => {
     if (!auth) return json({ error: "Participant access expired or is invalid." }, 401);
     const participantId = auth.participantId;
 
+    if(action==="classic_district_load"||action==="classic_district_save"){
+      const moduleId=cleanModule(body.module_id),room=cleanRoom(body.room);
+      if(!isDistrict(moduleId)||room.length<8)return json({error:"Valid classroom and district required."},400);
+      const participant=await profile(participantId),userId=participant.auth_user_id;
+      if(userId){
+        const jwt=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"").trim();
+        const {data,error}=jwt?await db.auth.getUser(jwt):{data:null,error:null};
+        if(error||data?.user?.id!==userId)return json({error:"Verify your Level Up account to access your private progress.",verify_account:true},403);
+      }
+      const sessionId=await attachToSession(participantId,room);
+      const table=userId?"module_progress":"facilitated_progress",key=userId?"user_id":"participant_id",owner=userId||participantId;
+      try{
+        if(userId){
+          const {data:fac,error}=await db.from("facilitated_progress").select("*").eq("participant_id",participantId).eq("module_id",moduleId).maybeSingle();
+          if(error)throw error;
+          if(pendingDistrict(fac))await mirrorFacilitatedRowToAuthenticated(participantId,userId,moduleId,fac);
+        }
+        if(action==="classic_district_load"){
+          const {data,error}=await db.from(table).select("*").eq(key,owner).eq("module_id",moduleId).maybeSingle();
+          if(error)throw error;
+          return json(districtResult(moduleId,data,!!userId));
+        }
+        if(!body.snapshot||typeof body.snapshot!=="object"||JSON.stringify(body.snapshot).length>250000)return json({error:"Invalid activity state."},400);
+        const row=await changeRow(db,table,key,owner,prior=>{
+          if((prior?.updated_at||null)!==(body.revision||null))throw new ClassicError("Progress changed on another device. Reconnect to load your latest progress.",409);
+          const base=districtJourney(moduleId,prior,!!userId);
+          const next=districtMerge(moduleId,base,body.snapshot);
+          if(!userId)Object.assign(next,{[DISTRICT_MARKER]:true,_districtLinked:false,facilitatedSession:prior?.journey_state?.facilitatedSession||(!prior?.journey_state?.[DISTRICT_MARKER]?prior?.journey_state||{}:{})});
+          return districtPayload(moduleId,prior,next,userId?{}:{last_session_id:sessionId});
+        },moduleId);
+        if(userId)await changeRow(db,"facilitated_progress","participant_id",participantId,prior=>summaryPayload(prior,row,sessionId),moduleId);
+        else{
+          const current=await profile(participantId);
+          if(current.auth_user_id)await mirrorFacilitatedRowToAuthenticated(participantId,current.auth_user_id,moduleId,row);
+        }
+        return json(districtResult(moduleId,row,!!userId));
+      }catch(e){if(e instanceof ClassicError)return json({error:e.message},e.status);console.error("Classic district progress failed");return json({error:"Progress could not be saved. Please retry."},500)}
+    }
+
     // Participant-only canonical Discovery actions. The room broadcast never receives this data.
     if (action === "classic_discovery_load" || action === "classic_discovery_save") {
       const room=cleanRoom(body.room);
@@ -1041,6 +1093,16 @@ Deno.serve(async (req) => {
       const isComplete = Boolean(body.is_complete);
       const xp = Math.max(0, Math.floor(Number(body.xp) || 0));
       const state = body.journey_state && typeof body.journey_state === "object" ? body.journey_state : {};
+      if(isDistrict(moduleId)){
+        const data=await changeRow(db,"facilitated_progress","participant_id",participantId,prior=>{
+          const { [DISTRICT_MARKER]:_marker,_districtLinked:_link,...metadata}=state;
+          const nextState=prior?.journey_state?.[DISTRICT_MARKER]?{...prior.journey_state,facilitatedSession:metadata}:metadata;
+          return summaryPayload(prior,{xp,is_complete:isComplete,completed_at:now},sessionId,nextState);
+        },moduleId);
+        const linked=await profile(participantId);
+        if(linked.auth_user_id)await mirrorFacilitatedRowToAuthenticated(participantId,linked.auth_user_id,moduleId,data);
+        return json({progress:publicProgress(data),mirrored_to_authenticated:Boolean(linked.auth_user_id)});
+      }
       if(moduleId==="discovery"){
         const data=await changeRow(db,"facilitated_progress","participant_id",participantId,prior=>{
           const priorState=prior?.journey_state;

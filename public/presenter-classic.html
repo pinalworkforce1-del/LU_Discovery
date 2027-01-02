@@ -135,14 +135,18 @@ function showMap(){clearResults();if(mode==='map')return;mode='map';frame.style.
 function startDiscovery(){if(mode==='discovery')return;mode='discovery';const u=new URL('facilitator-classic-discovery-test.html',location.href);u.searchParams.set('room',room);u.searchParams.set('role','display');map.style.display='none';frame.style.display='block';frame.src=u.href}
 if(room.length<8){tag.textContent='Invalid classroom room code';throw Error('room required')}
 const channel=supabase.channel('levelup:facilitator:'+room,{config:{presence:{key:crypto.randomUUID()},broadcast:{self:false}}});
-channel.on('broadcast',{event:'classic_discovery_page'},({payload})=>{if(!payload?.room||payload.room===room)startDiscovery()})
+const classroomDistricts=new Set(['resume-district','confidence-checkpoint','interview-arena','first-day-challenge','money-moves']);
+function startDistrict(s){if(s?.room!==room||!classroomDistricts.has(s.module)||mode===s.module)return;clearResults();mode=s.module;const u=new URL('classroom-district.html',location.href);u.searchParams.set('room',room);u.searchParams.set('module',s.module);u.searchParams.set('role','display');map.style.display='none';frame.style.display='block';frame.src=u.href}
+channel.on('broadcast',{event:'classic_district_state'},({payload})=>startDistrict(payload))
+.on('presence',{event:'sync'},()=>{const peers=Object.values(channel.presenceState()).flat();const latest=peers.filter(p=>p.classicDistrict&&p.classroomState).sort((a,b)=>b.classroomState.revision-a.classroomState.revision)[0];if(latest)startDistrict(latest.classroomState)})
+.on('broadcast',{event:'classic_discovery_page'},({payload})=>{if(!payload?.room||payload.room===room)startDiscovery()})
 .on('broadcast',{event:'classic_display_map'},({payload})=>{if(!payload?.room||payload.room===room)showMap()})
-.on('broadcast',{event:'classic_results_reveal'},({payload})=>showResults(payload))
+.on('broadcast',{event:'classic_results_reveal'},({payload})=>{if(mode==='discovery')showResults(payload)})
 .subscribe(async status=>{
  connected=status==='SUBSCRIBED';tag.textContent=connected?'Level Up Live · Classic · Room '+room:'Classic connection: '+status;
  if(connected){
   await channel.track({role:'display-map',module:'classic',online_at:new Date().toISOString()});
-  await channel.send({type:'broadcast',event:'classic_discovery_hello',payload:{room}});
+  await channel.send({type:'broadcast',event:'classic_discovery_hello',payload:{room}});await channel.send({type:'broadcast',event:'classic_district_hello',payload:{room}});
  }
 });
 window.addEventListener('beforeunload',()=>{try{channel.untrack();supabase.removeChannel(channel)}catch{}});

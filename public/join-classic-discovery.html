@@ -302,9 +302,13 @@ try{
  saved=cacheRead(store,{});pending=cacheRead(queueStore,[]);if(!Array.isArray(pending))pending=[];
  hydrate(result.snapshot);cloudReady=true;cloudStatus('Level Up progress connected.');void flushQueue();
 }catch(error){cloudReady=false;$('connection').textContent='Identity connection unavailable';cloudStatus(error.data?.verify_account?'Verify your existing Level Up account to continue.':'Unable to connect to Level Up progress. Retry to continue.',true,!!error.data?.verify_account)}
-channel.on('broadcast',{event:'classic_activity_state'},({payload})=>applyState(payload))
+const classroomDistricts=new Set(['resume-district','confidence-checkpoint','interview-arena','first-day-challenge','money-moves']);
+function joinDistrict(s){if(s?.room!==room||!classroomDistricts.has(s.module)||!Number.isSafeInteger(s.revision))return;if(pending.length||flushing){cloudStatus('Sync your pending Discovery responses before continuing to the next district.',true);return}location.replace('classroom-district.html?room='+encodeURIComponent(room)+'&module='+encodeURIComponent(s.module)+'&role=participant')}
+channel.on('broadcast',{event:'classic_district_state'},({payload})=>joinDistrict(payload))
+.on('broadcast',{event:'classic_activity_state'},({payload})=>applyState(payload))
 .on('presence',{event:'sync'},()=>{
  const peers=Object.values(channel.presenceState()).flat();
+ const district=peers.filter(p=>p.classicDistrict&&p.classroomState).sort((a,b)=>b.classroomState.revision-a.classroomState.revision)[0];if(district){joinDistrict(district.classroomState);return}
  const facilitator=peers.filter(p=>p.role==='facilitator'&&p.module==='classic-discovery').sort((a,b)=>(b.activityRevision||0)-(a.activityRevision||0))[0];
  if(facilitator&&facilitator.activityRevision!==undefined)applyState({room,activity:facilitator.activeActivity||null,pollId:facilitator.pollId||null,revision:facilitator.activityRevision});
 }).subscribe(async status=>{

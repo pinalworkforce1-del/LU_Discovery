@@ -148,6 +148,19 @@ replace(/function setupQA\(\)\{[\s\S]*?\n\}\n\n/,'');
 replace('if(oldUser!==newUser){location.reload();return}','if(oldUser!==newUser){MEDIA_CACHE.clear();MEDIA_PENDING.clear();mediaIdentity=null;document.body.textContent="Account changed. Return to Discovery to continue.";return}');
 // Keep the displayed counters in sync with shared historical records. Filter out obsolete visual example ids.
 replace("(state.exploredVisuals[13]||[]).length","DATA.explorers[13].visualItems.filter(x=>(state.exploredVisuals[13]||[]).includes(x.id)).length");
+// Classroom video is controlled by the facilitator; independent learners keep autoplay.
+replace("function mountNova(item,shouldPlay=true,position=0)", "function mountNova(item,shouldPlay=!state.classroomMode,position=0)");
+replace("Autoplays when permitted · captions included", "Captions included · playback is facilitator-controlled in classrooms");
+replace('}else if(m.type==="status"){', `}else if(m.type==="classroom_media"&&initialized&&state.classroomMode&&m.page===state.page){
+     const video=$('novaPlayer');
+     if(m.command==='pause'){video?.pause();return}
+     if(!video){send('classroom_media_status',{page:state.page,status:'Video not ready. Wait for media to load and press Play again.'});return}
+     if(m.command==='restart')video.currentTime=0;
+     if(m.command==='play'||m.command==='restart'){
+       video.scrollIntoView({block:'center',behavior:'instant'});
+       video.play().then(()=>send('classroom_media_status',{page:state.page,status:'Playing on shared screen'})).catch(()=>send('classroom_media_status',{page:state.page,status:'Tap Play on the shared display to enable audio.',blocked:true}));
+     }
+   }else if(m.type==="status"){`);
 fs.writeFileSync(new URL('public/classic-course.html',root),html);
 buildClassroomCatalog(data,root);
 const compact=data.activities.map(a=>({id:a.id,questions:a.questions.map(({id,prompt,type,options,required,min,max,allowOther,exclusive})=>({id,prompt,type,options,required,min,max,allowOther,exclusive}))}));

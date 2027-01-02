@@ -233,7 +233,7 @@ function renderNav(){
 let mediaDirty=false;
 function audioMarkup(id){
   const x=DATA.nova[id];if(!x)return '';
-  return '<section class="audio novaPanel" id="audioDetails"><div class="novaHeader"><div class="novaBrand"><div class="novaInitial" aria-hidden="true">N</div><div><p class="kicker">Learn with Nova</p><strong>Before you practice</strong><div class="small muted">Autoplays when permitted · captions included</div></div></div><label class="novaSwitch"><input id="nova-toggle" type="checkbox" role="switch" aria-label="Watch Nova’s video" '+(state.video?'checked':'')+'> Watch video</label></div><p class="small muted novaStatus" role="status" id="nova-status">Connecting to protected lesson media…</p><div class="novaPreview" id="nova-player" '+(state.video?'':'hidden')+'></div><div class="outputTools"><button type="button" id="nova-retry" hidden>Retry media</button><a id="nova-signin" href="'+MEDIA_LOGIN+'" hidden>Sign in to Level Up</a></div><details class="transcript"><summary>Instructor transcript</summary>'+x.script.split(/\n\n/).map(p=>'<p>'+E(p)+'</p>').join('')+'</details></section>';
+  return '<section class="audio novaPanel" id="audioDetails"><div class="novaHeader"><div class="novaBrand"><div class="novaInitial" aria-hidden="true">N</div><div><p class="kicker">Learn with Nova</p><strong>Before you practice</strong><div class="small muted">Captions included · playback is facilitator-controlled in classrooms</div></div></div><label class="novaSwitch"><input id="nova-toggle" type="checkbox" role="switch" aria-label="Watch Nova’s video" '+(state.video?'checked':'')+'> Watch video</label></div><p class="small muted novaStatus" role="status" id="nova-status">Connecting to protected lesson media…</p><div class="novaPreview" id="nova-player" '+(state.video?'':'hidden')+'></div><div class="outputTools"><button type="button" id="nova-retry" hidden>Retry media</button><a id="nova-signin" href="'+MEDIA_LOGIN+'" hidden>Sign in to Level Up</a></div><details class="transcript"><summary>Instructor transcript</summary>'+x.script.split(/\n\n/).map(p=>'<p>'+E(p)+'</p>').join('')+'</details></section>';
 }
 function mediaStatus(message,error=false,signin=false){
   if($('nova-status'))$('nova-status').textContent=message;
@@ -244,7 +244,7 @@ function mediaStatus(message,error=false,signin=false){
 function mediaFailure(error){
   mediaStatus(error.code==='sign_in'?'Sign in to Level Up to load Nova and the illustrations. You can continue with the transcript.':'Lesson media could not load. Retry or read the transcript.',true,error.code==='sign_in');
 }
-function mountNova(item,shouldPlay=true,position=0){
+function mountNova(item,shouldPlay=!state.classroomMode,position=0){
   const host=$('nova-player');if(!host||!state.video||item.code!==lessons[state.page][0])return;
   const prior=$('novaPlayer');if(prior){prior.pause();prior.removeAttribute('src');prior.load()}
   const video=document.createElement('video');video.id='novaPlayer';video.controls=true;video.playsInline=true;video.crossOrigin='anonymous';video.preload='metadata';video.setAttribute('aria-label','Nova teaching: '+DATA.nova[item.code].title);
@@ -518,6 +518,15 @@ if(window.parent!==window && /^[a-zA-Z0-9-]{16,80}$/.test(nonce)){
      state={...fresh(),...m.snapshot,interest:{...freshInterest(),...m.snapshot.interest},practice:{...fresh().practice,...m.snapshot.practice}};
      initialized=true;render();
      if(state.legacyComplete&&!allComplete())$('syncStatus').textContent="Discovery was previously completed. You can review this course without losing that completion.";
+   }else if(m.type==="classroom_media"&&initialized&&state.classroomMode&&m.page===state.page){
+     const video=$('novaPlayer');
+     if(m.command==='pause'){video?.pause();return}
+     if(!video){send('classroom_media_status',{page:state.page,status:'Video not ready. Wait for media to load and press Play again.'});return}
+     if(m.command==='restart')video.currentTime=0;
+     if(m.command==='play'||m.command==='restart'){
+       video.scrollIntoView({block:'center',behavior:'instant'});
+       video.play().then(()=>send('classroom_media_status',{page:state.page,status:'Playing on shared screen'})).catch(()=>send('classroom_media_status',{page:state.page,status:'Tap Play on the shared display to enable audio.',blocked:true}));
+     }
    }else if(m.type==="status"){
      syncLabel=m.sync==="saved"?"Account saved":m.sync==="saving"?"Saving…":m.sync==="error"?"Device saved · cloud sync needs attention":"Device saved";
      $('syncStatus').textContent=syncLabel+(state.legacyComplete&&!allComplete()?" · Prior Discovery completion preserved":"");renderNav();

@@ -13,7 +13,7 @@ body.displayView .sharedBody{padding:0;height:100dvh}
 body.displayView .course{height:100dvh;width:100vw;border:0;border-radius:0}
 body.displayView iframe.course{pointer-events:none}
 .facilitatorCues{margin-top:12px;background:#f7f5ec;border:1px solid #d9d4bf;border-radius:12px;padding:15px;color:#18364b}.facilitatorCues h3{font-size:14px;margin:0 0 6px}.facilitatorCues p{margin:4px 0 10px;font-size:13px;line-height:1.5}.facilitatorResults{background:#edf5f8;border-left:5px solid #237b8b;border-radius:10px;padding:12px;margin-top:12px}.facilitatorResults strong{font-size:14px}.facilitatorResults button{margin-top:10px}.facilitatorResults .resultsInfo{font-size:12px;color:#536b78;margin-top:5px}.resultBars{margin-top:9px;display:grid;gap:8px}.resultRow{display:grid;grid-template-columns:minmax(0,2fr) 2fr 42px;gap:8px;align-items:center;font-size:12px}.resultBar{height:12px;border-radius:99px;background:#cfdee7;overflow:hidden}.resultBar i{height:100%;display:block;background:#398e8e;transition:width .2s}.facilitatorActionRow{display:flex;gap:8px;flex-wrap:wrap}.facilitatorActionRow button{background:#102d49;color:#fff;border:0;border-radius:9px;padding:9px 13px;font:inherit;font-size:13px;font-weight:750}.facilitatorActionRow button:disabled{opacity:.45}.facilitatorResults[hidden]{display:none}#code{font-weight:800;letter-spacing:.13em;font-size:16px}@media(max-width:700px){.course{height:calc(100dvh - 230px)}}
-</style></head><body>
+#youtubeLayer{position:fixed;inset:0;background:#050a12;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px}#youtubeLayer[hidden]{display:none!important}#youtubeLayer iframe{width:min(96vw,1500px);height:min(80vh,844px);border:0;aspect-ratio:16/9}#youtubeLayer h2{margin:0}#youtubeLayer a{color:#80e4d2}#youtubeLayer button{position:absolute;right:12px;top:12px}</style></head><body>
 <div class="top"><div class="brand"><b>Level Up Live · Classic Discovery</b><small id="role">Classroom test</small></div><span class="chip" id="connection">Connecting…</span><span class="chip">Room: <span id="code"></span></span><a class="action" id="mapLink" href="level-up-live.html">Classroom Map</a></div>
 <main class="shell"><div class="classroomGrid"><section class="workspacePanel"><div class="panelHeading"><small>Shared presentation · Classic Discovery</small><h2 id="sharedTitle">Welcome to Discovery</h2></div><div class="sharedBody"><iframe id="course" class="course" title="Discovery Classic course" allow="autoplay; fullscreen"></iframe>
 <div class="facilitatorCues" id="teachingPanel" hidden>
@@ -21,7 +21,8 @@ body.displayView iframe.course{pointer-events:none}
 <div class="facilitatorResults"><strong id="facResponseHeadline">Participant interaction</strong><div class="resultsInfo" id="facResponseCount">Waiting for an activity</div>
 <div class="facilitatorActionRow"><button id="revealResults" type="button" disabled>Reveal anonymous results on shared screen</button><button id="hideResults" type="button" disabled>Hide shared results</button></div>
 <div class="resultBars" id="facResultsChart" hidden></div>
-</div></div></div></section><aside class="remotePanel"><div class="panelHeading"><small>Facilitator console</small><h2>Classroom Remote</h2></div><div class="remoteBody"><section class="remoteSection"><h3>Classroom</h3><div class="remoteRoom" id="remoteRoom"></div><div>Participants online</div><div class="remoteBig" id="presence">0 participants online</div><div class="remoteHint">Presence is live while participant devices are connected.</div></section><section class="remoteSection"><h3>Participant entry</h3><div id="qrPreview" class="qrPreview">Preparing QR…</div><div class="links remoteJoin"><a id="joinLink" target="_blank" rel="noopener"></a></div><div class="remoteActions"><button id="copyJoin" type="button">Copy student link</button><button id="testJoin" type="button">Open student view</button><button id="openDisplay" type="button">Open shared display</button></div></section><section class="remoteSection"><h3>Lesson navigation</h3><div class="remoteToolbar"><button id="previous">← Previous</button><button id="next" class="gold">Next →</button></div><p id="lesson">Welcome to Discovery</p><div class="sceneList" id="sceneList"></div></section><section class="remoteSection"><h3>Participant interactions</h3><div class="activityDock" id="activityDock" hidden><label for="activityChoice">Classroom activity</label><select id="activityChoice"><option value="">No phone activity on this lesson</option></select><button id="launchActivity" type="button" class="gold">Open on participant phones</button><button id="closeActivity" type="button">Return phones to shared screen</button><span id="activityStatus" class="stat" role="status">No activity open · 0 responses</span></div></section><div class="remoteMedia">Facilitator test: Nova and lesson media appear on the shared presentation. Classroom choices can be shared as group results. Private reflections and personal profiles save to each participant’s Level Up record and never appear on the shared screen.<p id="instructions" style="margin:8px 0 0">Use the classroom remote to advance lessons and launch participant reflections.</p></div></div></aside></div></main>
+</div></div></div></section><aside class="remotePanel"><div class="panelHeading"><small>Facilitator console</small><h2>Classroom Remote</h2></div><div class="remoteBody"><section class="remoteSection"><h3>Classroom</h3><div class="remoteRoom" id="remoteRoom"></div><div>Participants online</div><div class="remoteBig" id="presence">0 participants online</div><div class="remoteHint">Presence is live while participant devices are connected.</div></section><section class="remoteSection"><h3>Participant entry</h3><div id="qrPreview" class="qrPreview">Preparing QR…</div><div class="links remoteJoin"><a id="joinLink" target="_blank" rel="noopener"></a></div><div class="remoteActions"><button id="copyJoin" type="button">Copy student link</button><button id="testJoin" type="button">Open student view</button><button id="openDisplay" type="button">Open shared display</button></div></section><section class="remoteSection"><h3>Lesson navigation</h3><div class="remoteToolbar"><button id="previous">← Previous</button><button id="next" class="gold">Next →</button></div><p id="lesson">Welcome to Discovery</p><div class="sceneList" id="sceneList"></div></section><section class="remoteSection"><h3>Shared-screen video</h3><div class="remoteActions"><button id="playNova" class="gold" type="button">▶ Play Nova</button><button id="pauseNova" type="button">Pause</button><button id="restartNova" type="button">Restart</button></div><p class="remoteHint" id="videoStatus" role="status">Video waits for the facilitator.</p><div id="youtubeChoices"></div></section><section class="remoteSection"><h3>Participant interactions</h3><div class="activityDock" id="activityDock" hidden><label for="activityChoice">Classroom activity</label><select id="activityChoice"><option value="">No phone activity on this lesson</option></select><button id="launchActivity" type="button" class="gold">Open on participant phones</button><button id="closeActivity" type="button">Return phones to shared screen</button><span id="activityStatus" class="stat" role="status">No activity open · 0 responses</span></div></section><div class="remoteMedia">Facilitator test: Nova and lesson media appear on the shared presentation. Classroom choices can be shared as group results. Private reflections and personal profiles save to each participant’s Level Up record and never appear on the shared screen.<p id="instructions" style="margin:8px 0 0">Use the classroom remote to advance lessons and launch participant reflections.</p></div></div></aside></div></main>
+<section id="youtubeLayer" hidden><h2 id="youtubeTitle"></h2><button id="closeYoutube">Close video</button><iframe id="youtubeFrame" title="Classroom supplemental video" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><p>Press Play on the shared display if the browser requires it.</p><a id="youtubeSource" target="_blank" rel="noopener noreferrer">Open on YouTube if embedding is unavailable</a></section>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';
 import {initFacilitatedIdentity} from './facilitated-identity.js?v=20270101classic';
@@ -92,7 +93,7 @@ function showPage(){
  $('next').disabled=!facilitator||page>=30;
  const scene=$('sceneList');
  if(scene){scene.querySelectorAll('button[data-page]').forEach(b=>b.setAttribute('aria-current',Number(b.dataset.page)===page?'step':'false'));}
- if(facilitator)renderFacilitatorCues();
+ if(facilitator){renderFacilitatorCues();renderYoutubeControls()}
 }
 function post(type,extra={}){$('course').contentWindow?.postMessage({channel:'levelup-dc-classic-v1',nonce,type,...extra},location.origin)}
 function loadFrame(){nonce=crypto.randomUUID();ready=false;initialized=false;$('course').src='classic-course.html#'+nonce}
@@ -119,7 +120,7 @@ function syncClassroomActivity(i){
 function advanceSharedLesson(i,source='remote'){
  if(!Number.isInteger(i)||i < -1||i > 30||!facilitator)return;
  if(i===page)return;
- page=i;showPage();
+ closeYoutube();if(facilitator&&connected)void channel.send({type:'broadcast',event:'classic_discovery_youtube',payload:{room,page,command:'close'}});page=i;showPage();$('videoStatus').textContent='Video waits for the facilitator.';$('course').style.pointerEvents='';
  if(source==='remote'){
    if(ready)post('navigate',{page});else loadFrame();
  }
@@ -132,7 +133,7 @@ function advanceSharedLesson(i,source='remote'){
 function goTo(i,send=true){
  if(facilitator){advanceSharedLesson(i,'remote');return;}
  if(!Number.isInteger(i)||i < -1||i > 30||i===page)return;
- page=i;showPage();
+ closeYoutube();if(facilitator&&connected)void channel.send({type:'broadcast',event:'classic_discovery_youtube',payload:{room,page,command:'close'}});page=i;showPage();$('videoStatus').textContent='Video waits for the facilitator.';$('course').style.pointerEvents='';
  if(ready)post('navigate',{page});else loadFrame();
 }
 const link=new URL('join-classic-discovery.html',location.href);link.searchParams.set('room',room);
@@ -236,11 +237,32 @@ if(display){$('role').textContent='Classroom display · Classic Discovery';$('in
 if(room.length<8){$('connection').textContent='Missing room code';$('next').disabled=true;$('previous').disabled=true;throw Error('Valid Level Up Live room required')}
 $('code').textContent=room;
 const channel=supabase.channel(channelName,{config:{broadcast:{self:false},presence:{key:clientId}}});
+const youtubeVideos={3:{title:'Awaken, Nurture and Empower Your Strengths',id:'U_l0p2v4nfg'},9:{title:'Values video',id:'aKNUkN3yWTw'},28:{title:'Your Next Step video',id:'4KwWbkho68E'}};
+function renderYoutubeControls(){
+ const wrap=$('youtubeChoices');wrap.replaceChildren();const v=youtubeVideos[page];if(!facilitator||!v)return;
+ const b=document.createElement('button');b.type='button';b.textContent='▶ '+v.title;b.onclick=()=>{hideShared();sendVideo('pause');void channel.send({type:'broadcast',event:'classic_discovery_youtube',payload:{room,page,command:'play',videoId:v.id}})};wrap.appendChild(b);
+ const close=document.createElement('button');close.type='button';close.textContent='Close supplemental video';close.onclick=()=>channel.send({type:'broadcast',event:'classic_discovery_youtube',payload:{room,page,command:'close'}});wrap.appendChild(close);
+}
+function closeYoutube(){$('youtubeLayer').hidden=true;$('youtubeFrame').removeAttribute('src')}
+$('closeYoutube').onclick=closeYoutube;
+let videoCommandRevision=0;
+function sendVideo(command){
+ if(!facilitator||!connected)return;
+ $('videoStatus').textContent=command==='pause'?'Pause requested':'Play requested on shared display';
+ void channel.send({type:'broadcast',event:'classic_media_command',payload:{room,page,command,videoRevision:Date.now()}});
+}
+$('playNova').onclick=()=>sendVideo('play');
+$('pauseNova').onclick=()=>sendVideo('pause');
+$('restartNova').onclick=()=>sendVideo('restart');
 window.addEventListener('message',async e=>{
  if(e.origin!==location.origin||e.source!==$('course').contentWindow)return;
  const m=e.data;if(!m||m.channel!=='levelup-dc-classic-v1'||m.nonce!==nonce)return;
  if(m.type==='ready'&&!initialized){initialized=true;ready=true;post('init',{snapshot:{...snapshot,page,classroomMode:true,classroomDisplay:display}});post('status',{sync:'local'});if(display&&connected)void channel.send({type:'broadcast',event:'classic_discovery_hello',payload:{room,displayReady:true}});if(facilitator)post('request_classroom_focus');}
- else if(m.type==='classroom_focus'&&facilitator&&ready){setPollFocus(m.pollId===null?null:m.pollId,m.page);}
+ else if(m.type==='classroom_media_status'&&display&&m.page===page){
+   if(m.blocked){$('course').style.pointerEvents='auto';$('course').title='Tap play on Nova to enable audio'}
+   void channel.send({type:'broadcast',event:'classic_media_status',payload:{room,page,status:String(m.status||'').slice(0,160)}});
+ }
+ else if(m.type==='classroom_focus' &&facilitator&&ready){setPollFocus(m.pollId===null?null:m.pollId,m.page);}
  else if(m.type==='mirror_action'&&facilitator&&ready&&typeof m.action==='string'){
    void channel.send({type:'broadcast',event:'classic_mirror_action',payload:{room,page,action:m.action}}).catch(console.warn);
  }
@@ -280,7 +302,19 @@ function followRemote(payload){
  lastRemoteRevision=incomingRevision;
  if(payload.page!==page)goTo(payload.page,false);
 }
-channel.on('broadcast',{event:'classic_discovery_page'},({payload})=>{
+channel.on('broadcast',{event:'classic_discovery_youtube'},({payload:p})=>{
+ if(!display||p?.room!==room)return;
+ if(p.command==='close'){closeYoutube();return}
+ const v=youtubeVideos[page];if(p.command!=='play'||p.page!==page||!v||p.videoId!==v.id)return;
+ post('classroom_media',{page,command:'pause'});$('youtubeTitle').textContent=v.title;
+ $('youtubeSource').href='https://www.youtube.com/watch?v='+v.id;
+ $('youtubeFrame').src='https://www.youtube-nocookie.com/embed/'+v.id+'?autoplay=1&rel=0';$('youtubeLayer').hidden=false;
+}).on('broadcast',{event:'classic_media_command'},({payload:p})=>{
+ if(!display||p?.room!==room||p.page!==page||!Number.isSafeInteger(p.videoRevision)||p.videoRevision<=videoCommandRevision||!['play','pause','restart'].includes(p.command))return;
+ videoCommandRevision=p.videoRevision;post('classroom_media',{page,command:p.command});
+}).on('broadcast',{event:'classic_media_status'},({payload:p})=>{
+ if(facilitator&&p?.room===room&&p.page===page)$('videoStatus').textContent=String(p.status||'').slice(0,160);
+}).on('broadcast',{event:'classic_discovery_page'},({payload})=>{
  followRemote(payload);
 }).on('broadcast',{event:'participant_hello'},()=>{
  // Older Immersive participant tabs can still be connected to this room.

@@ -46,7 +46,7 @@ const summary=summaryPayload(frow,{xp:100,is_complete:false},'room',{...frow.jou
 assert.equal(summary.xp,1200);assert(summary.is_complete);assert(summary.journey_state[CLASSIC_MARKER]);
 console.log('PASS: all activity types, private persistence, existing completion gates, one-time points, interest scoring/defer, account linking, generic progress redaction, concurrent save retry and parity with self-paced code.');
 // Exercise the actual Edge request handler against a fake database, never production participant data.
-const helpers=await import('../supabase/functions/levelup-facilitated/classic-discovery.ts');
+const helpers={...await import('../supabase/functions/levelup-facilitated/classic-discovery.ts'),...await import('../supabase/functions/levelup-facilitated/districts/adapter.ts')};
 const tokenHash=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('test-token'))).toString('hex');
 const tables={
  facilitated_access_tokens:[{id:'token',participant_id:'person',token_hash:tokenHash,revoked_at:null}],
@@ -93,3 +93,22 @@ assert(tables.module_progress[0].journey_state.answers.strengths.strength_story.
 assert.equal((await call('classic_discovery_save',{operation:ref('nextQuest')},'verified-jwt')).status,409);
 assert(!JSON.stringify((await call('resume')).data).includes('Synthetic'));
 console.log('PASS: actual Edge handler: invalid token, verified account ownership, private load/save, unlinked recovery, verified account linking, same-row updates, existing immersive summary and invalid early completion.');
+// Native district persistence via the same actual Edge handler (synthetic identities only).
+const district='resume-district';
+let loadedDistrict=await call('classic_district_load',{module_id:district},'verified-jwt');
+assert.equal(loadedDistrict.status,200);
+assert.equal((await call('classic_district_load',{module_id:district},'wrong-jwt')).status,403);
+let districtFrame=loadedDistrict.data.snapshot;districtFrame.completed=['skill-teamwork'];districtFrame.answers.skillRecognition={teamwork:1};
+const savedDistrict=await call('classic_district_save',{module_id:district,snapshot:districtFrame,revision:loadedDistrict.data.revision},'verified-jwt');
+assert.equal(savedDistrict.status,200);assert.equal(savedDistrict.data.xp,25);
+assert.equal((await call('classic_district_save',{module_id:district,snapshot:districtFrame,revision:loadedDistrict.data.revision},'verified-jwt')).status,409);
+const replay=await call('classic_district_save',{module_id:district,snapshot:districtFrame,revision:savedDistrict.data.revision},'verified-jwt');assert.equal(replay.data.xp,25);
+assert.equal(tables.module_progress.find(x=>x.module_id===district).xp,25);
+assert.equal(tables.facilitated_progress.find(x=>x.module_id===district).xp,25);
+for(const module_id of ['confidence-checkpoint','interview-arena','first-day-challenge','money-moves']){
+ const loaded=await call('classic_district_load',{module_id},'verified-jwt');
+ assert.equal(loaded.status,200);assert.equal(loaded.data.is_complete,false);
+ const saved=await call('classic_district_save',{module_id,snapshot:loaded.data.snapshot,revision:loaded.data.revision},'verified-jwt');
+ assert.equal(saved.status,200);assert.equal(saved.data.is_complete,false);assert.equal(saved.data.xp,0);
+}
+console.log('PASS: native district endpoints for all five, verified ownership, stale revision rejection and no duplicate points.');

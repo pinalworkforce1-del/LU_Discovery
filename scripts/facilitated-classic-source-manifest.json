@@ -1,0 +1,101 @@
+{
+  "description": "Pinned approved self-paced curriculum source. Restore each exact Git blob to inventory/<file>, then run node scripts/build-facilitated-districts.mjs. Regenerate only after reviewing changes to source curriculum and progression adapters.",
+  "files": [
+    {
+      "file": "inventory/resume/course.html",
+      "repo": "pinalworkforce1-del/Resume_District",
+      "path": "public/classic-course.html",
+      "sha": "375ccc62207362b6d4fc3eaeacdb9d714723f84f"
+    },
+    {
+      "file": "inventory/resume/progress.ts",
+      "repo": "pinalworkforce1-del/Resume_District",
+      "path": "src/classic-progress.ts",
+      "sha": "7a4ec22da2d1df03b256ca9cc609b216887947b9"
+    },
+    {
+      "file": "inventory/resume/host.tsx",
+      "repo": "pinalworkforce1-del/Resume_District",
+      "path": "src/ClassicCourse.tsx",
+      "sha": "7489697580964c035a093fc247ec65dc7e08c7bc"
+    },
+    {
+      "file": "inventory/confidence/course.html",
+      "repo": "pinalworkforce1-del/Confidence_Checkpoint",
+      "path": "classic-course-v1.html",
+      "sha": "07be7ce07291bdf32007d763263dcd421e1a945c"
+    },
+    {
+      "file": "inventory/confidence/progress.js",
+      "repo": "pinalworkforce1-del/Confidence_Checkpoint",
+      "path": "cc-shared-progress-v1.js",
+      "sha": "6950f4dca49398cc729a1ab0063b706986a1c5fd"
+    },
+    {
+      "file": "inventory/confidence/host.js",
+      "repo": "pinalworkforce1-del/Confidence_Checkpoint",
+      "path": "cc-classic-host-v1.js",
+      "sha": "ac329347f5ccffb75942b658e5bac86dcf0bffd8"
+    },
+    {
+      "file": "inventory/interview/course.html",
+      "repo": "pinalworkforce1-del/Interview_Arena",
+      "path": "classic-media-test.html",
+      "sha": "b4e0e1aeb402fb7e3bc790791b3c5f8b0033cd10"
+    },
+    {
+      "file": "inventory/interview/progress.js",
+      "repo": "pinalworkforce1-del/Interview_Arena",
+      "path": "classic-progress.js",
+      "sha": "ea4d915af3cc93c882d2202e2b979151d3a631c2"
+    },
+    {
+      "file": "inventory/interview/host.js",
+      "repo": "pinalworkforce1-del/Interview_Arena",
+      "path": "classic-host.js",
+      "sha": "6630150947eabced55dc38367f233e1a60224456"
+    },
+    {
+      "file": "inventory/first-day/course.html",
+      "repo": "pinalworkforce1-del/Level_Up_Portal",
+      "path": "public/first-day-challenge/classic-course-v1.html",
+      "sha": "74f0d6646d859e5d8f6dc386db774931c7ab78d4"
+    },
+    {
+      "file": "inventory/first-day/progress.js",
+      "repo": "pinalworkforce1-del/Level_Up_Portal",
+      "path": "public/first-day-challenge/fdc-shared-progress-v1.js",
+      "sha": "a3b79abe31eaba2e5085ebce5d1e75ab670ea166"
+    },
+    {
+      "file": "inventory/first-day/host.js",
+      "repo": "pinalworkforce1-del/Level_Up_Portal",
+      "path": "public/first-day-challenge/fdc-classic-host-v1.js",
+      "sha": "b2c81de689c9ca8d681901c3e6282e28014a49b5"
+    },
+    {
+      "file": "inventory/money-moves/course.html",
+      "repo": "pinalworkforce1-del/Level_Up_Portal",
+      "path": "public/money-moves/classic-course-v1.html",
+      "sha": "04491c9c58558608fd801a4404986eb107bb38a9"
+    },
+    {
+      "file": "inventory/money-moves/progress.js",
+      "repo": "pinalworkforce1-del/Level_Up_Portal",
+      "path": "public/money-moves/mm-shared-progress-v1.js",
+      "sha": "d9c32dd7b73eb4bac49abb529f10d81780bad4d3"
+    },
+    {
+      "file": "inventory/money-moves/host.js",
+      "repo": "pinalworkforce1-del/Level_Up_Portal",
+      "path": "public/money-moves/mm-classic-host-v1.js",
+      "sha": "84ee6731a21c841f4e64b0db6bc2642d691a470c"
+    },
+    {
+      "file": "inventory/money-moves/income.js",
+      "repo": "pinalworkforce1-del/Level_Up_Portal",
+      "path": "public/money-moves/money-moves-income-v1.js",
+      "sha": "08438ab0a9bfc10eb38043bb3efef66164dbfa50"
+    }
+  ]
+}

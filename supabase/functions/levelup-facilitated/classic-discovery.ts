@@ -76,13 +76,13 @@ export function canonicalPayload(prior:any,j:SharedDiscovery,extra:any={}){
   return {...extra,journey_state:j,xp,is_complete,started_at:prior?.started_at||now,completed_at:prior?.completed_at||(is_complete?j.completionDate||now:null),updated_at:now};
 }
 // Compare-and-swap on the same row revision used by the self-paced client.
-export async function changeRow(db:any,table:string,key:string,id:string,mutate:(prior:any)=>any){
+export async function changeRow(db:any,table:string,key:string,id:string,mutate:(prior:any)=>any,moduleId="discovery"){
   for(let attempt=0;attempt<5;attempt++){
-    const {data:prior,error:readError}=await db.from(table).select("*").eq(key,id).eq("module_id","discovery").maybeSingle();
+    const {data:prior,error:readError}=await db.from(table).select("*").eq(key,id).eq("module_id",moduleId).maybeSingle();
     if(readError)throw readError;
-    const payload={...mutate(prior),[key]:id,module_id:"discovery"};
+    const payload={...mutate(prior),[key]:id,module_id:moduleId};
     if(prior){
-      const q=db.from(table).update(payload).eq(key,id).eq("module_id","discovery");
+      const q=db.from(table).update(payload).eq(key,id).eq("module_id",moduleId);
       const {data,error}=await (prior.updated_at?q.eq("updated_at",prior.updated_at):q.is("updated_at",null)).select().maybeSingle();
       if(error)throw error;if(data)return data;
     }else{
@@ -97,4 +97,4 @@ export function summaryPayload(prior:any,source:any,sessionId?:string,state?:any
   return {journey_state:state??prior?.journey_state??{},xp:Math.max(Number(prior?.xp||0),Number(source.xp||0)),is_complete:!!(prior?.is_complete||source.is_complete),started_at:prior?.started_at||source.started_at||now,completed_at:prior?.completed_at||(source.is_complete?source.completed_at||now:null),updated_at:now,...(sessionId?{last_session_id:sessionId}:{})};
 }
 // Generic resume and generic gameplay responses must not carry the private Classic state.
-export function publicProgress(row:any){return row?.module_id==="discovery"&&row.journey_state?.[CLASSIC_MARKER]?{...row,journey_state:row.journey_state.facilitatedSession||{}}:row}
+export function publicProgress(row:any){return (row?.module_id==="discovery"&&row.journey_state?.[CLASSIC_MARKER]||row?.journey_state?._facilitatedDistrictV1)?{...row,journey_state:row.journey_state.facilitatedSession||{}}:row}

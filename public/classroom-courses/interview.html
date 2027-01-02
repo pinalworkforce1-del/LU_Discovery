@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Level Up | Interview Arena — Classic</title>
+<style>
+:root{--bg:#edf2f5;--navy:#10283d;--ink:#183247;--muted:#50677a;--teal:#087d71;--teal-dark:#06635a;--mint:#e1f4ef;--line:#d5e1e8;--gold:#f4c779;--white:#fff;--shadow:0 5px 20px #10283d09}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button,a,input,textarea,select,summary{touch-action:manipulation}button{cursor:pointer;background:#fff;color:var(--ink);border:1px solid #bdcdd7;border-radius:10px;padding:10px 15px;font-weight:650;text-align:left}button:hover:not(:disabled){border-color:var(--teal);background:#f0faf7}button:disabled{cursor:not-allowed;opacity:.58}button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #c98b2e;outline-offset:3px}a{color:var(--teal-dark)}h1,h2,h3,p{margin-top:0}h2{font-size:23px;letter-spacing:-.025em;line-height:1.24;margin-bottom:10px}h3{font-size:18px;line-height:1.3;margin:0 0 8px}p{margin-bottom:12px}small,.small{font-size:13px;color:var(--muted)}.muted{color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:.105em;text-transform:uppercase;color:var(--teal-dark);font-weight:850}.top{background:var(--navy);color:#fff;min-height:77px;display:flex;justify-content:space-between;align-items:center;padding:12px max(24px,calc((100vw - 1320px)/2));gap:24px;position:sticky;top:0;z-index:20;box-shadow:0 4px 12px #10283d20}.brand{display:flex;align-items:center;gap:12px;min-width:0}.logo{display:grid;place-items:center;width:45px;height:45px;background:#81d5c5;border-radius:11px;color:var(--navy);font-weight:950;font-size:22px;letter-spacing:-.07em;flex:none}.brand b{display:block;letter-spacing:.1em;font-size:15px}.brand small{display:block;color:#bed3df;letter-spacing:.06em;font-size:11px}.topright{display:flex;align-items:center;gap:16px}.points{text-align:right;white-space:nowrap}.points b{font-size:25px;color:#91e0d3;line-height:1.1}.points small{display:block;color:#d5e3ea;font-size:10px;letter-spacing:.045em}.layout{margin:auto;max-width:1320px;padding:24px 24px 60px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px}.side{position:sticky;top:101px;align-self:start;max-height:calc(100vh - 125px);overflow:auto;padding:18px;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.side h2{font-size:18px;margin:3px 0 10px}.track{height:7px;background:#e2e9ee;border-radius:50px;overflow:hidden}.track i{height:100%;display:block;background:#299a89;border-radius:50px;transition:width .2s}.navgroup{font-size:11px;color:#5d7282;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:17px 0 4px}.nav{display:flex;width:100%;justify-content:space-between;gap:8px;align-items:center;border:0;border-radius:7px;background:transparent;font-size:13px;padding:8px 8px;font-weight:550;text-align:left}.nav.active{background:var(--mint);color:var(--teal-dark);font-weight:800}.nav .done{color:var(--teal-dark);font-weight:900}.nav:disabled{opacity:.48}.nav-num{color:#718798;font-size:11px;min-width:14px}.navtext{flex:1;text-align:left}.sidefooter{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}.sidefooter button{font-size:12px;width:100%}.hero{background:linear-gradient(120deg,#122a40,#1d455c);border-radius:19px;color:white;padding:29px;display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,35%);gap:24px;align-items:center;overflow:hidden;min-height:235px;box-shadow:var(--shadow)}.hero h1{font-size:clamp(29px,4vw,43px);line-height:1.12;letter-spacing:-.04em;margin:8px 0 12px}.hero p{font-size:16px;color:#d6e6ee;margin:0;max-width:660px}.hero .eyebrow{color:#9fdfd2}.hero-image{background:#10283d;border-radius:13px;overflow:hidden;min-height:150px;display:grid;place-items:center;box-shadow:0 6px 15px #08192740}.hero-image img{display:block;width:100%;height:auto;max-height:230px;object-fit:contain}.hero-image.fallback{padding:14px;text-align:center;color:#c9e2e8;font-weight:700;font-size:15px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:18px;box-shadow:var(--shadow)}.activity{border-top:4px solid #15978a}.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.tag{display:inline-flex;border-radius:50px;align-items:center;padding:4px 10px;background:var(--mint);color:#07665c;font-size:12px;font-weight:750;white-space:nowrap}.tag.gold{background:#fdf1d9;color:#775018}.tag.ghost{background:#eef3f6;color:#4e6576}.why{border-left:4px solid #77beb0;background:#edf8f5;border-radius:0 10px 10px 0;padding:14px 16px;margin:14px 0;color:#285c53}.why strong{display:block;margin-bottom:4px}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0}.tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px;min-height:115px;border:1px solid var(--line);border-radius:11px;background:#f9fbfc;line-height:1.4}.tile span{font-size:13px;color:var(--muted);font-weight:450}.tile strong{display:block;font-size:15px}.tile .checkmark{color:var(--teal-dark);font-size:13px;font-weight:750}.tile.active,.tile.checked{border-color:#209b8a;background:#e3f4f0}.tile:hover{transform:translateY(-1px)}.tile:disabled{opacity:1}.resources{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:11px;margin-top:12px}.resource{padding:14px;border:1px solid var(--line);border-radius:10px;background:#f9fbfc}.resource strong{display:block;margin-bottom:6px}.resource button{display:block;width:100%;font-size:13px;margin-top:8px}.choices{display:grid;gap:9px;margin:12px 0 15px}.choice{display:flex;align-items:flex-start;gap:11px;width:100%;padding:13px 15px;line-height:1.45;font-weight:500;background:white}.choice .mark{width:23px;height:23px;flex:0 0 23px;display:grid;place-items:center;border:1px solid #aec1cd;border-radius:50%;color:var(--teal-dark);font-weight:850;line-height:1}.choice.multi .mark{border-radius:6px}.choice.selected{border-color:var(--teal);background:#e4f4ef}.choice.selected .mark{background:#0b806e;border-color:#0b806e;color:white}.choice.complete{border-color:#269b87;background:#e3f5ee;opacity:1}.choice:disabled:not(.complete){opacity:.72}.primary{background:var(--teal);border-color:var(--teal);color:#fff;text-align:center}.primary:hover:not(:disabled){background:var(--teal-dark);color:white}.primary:disabled{background:#e5ebef;color:#657785;border-color:var(--line);opacity:1}.secondary{background:#f5f8fa}.textbutton{border:0;background:transparent;color:var(--teal-dark);padding:5px;font-size:13px}.feedback{background:var(--mint);color:#185b50;padding:13px 15px;border-left:4px solid #1b9b87;border-radius:0 9px 9px 0;margin:13px 0;line-height:1.45}.feedback.warn{background:#fff3df;border-color:#ce8d34;color:#754d16}.feedback strong{display:block;margin-bottom:3px}.field{display:block;margin:12px 0;font-weight:650}.field textarea,.field select{display:block;width:100%;border:1px solid #b5c8d5;border-radius:9px;color:var(--ink);background:#fff;margin-top:7px;padding:11px 12px;font-weight:400}.field textarea{min-height:92px;resize:vertical}.field-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.tip{background:#edf6f8;border-left:3px solid #7eb6c0;border-radius:0 8px 8px 0;padding:10px 13px;font-size:14px;margin-top:8px;color:#385e70}.tip p{margin:4px 0}.layout-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.load-detail{background:#f8fbfc;border:1px solid #bcd9d4;padding:18px;border-radius:12px;margin-top:12px}.load-detail h3{margin-bottom:5px}.bonus{border-left:4px solid #dab16a}.panel-sub{border-top:1px solid var(--line);margin-top:18px;padding-top:18px}.group-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}.group-list div{background:#f5f8fa;border:1px solid var(--line);border-radius:10px;padding:14px}.group-list strong{display:block;margin-bottom:4px}.narration{padding:14px 18px;margin-top:14px}.narration label{display:flex;gap:10px;align-items:center;font-weight:650;font-size:14px}.narration input{accent-color:var(--teal)}.narration summary{cursor:pointer;font-weight:650;color:var(--teal-dark);margin-top:10px}.narration video{width:100%;max-height:360px;border-radius:10px;background:#10283d;display:block;margin-top:10px}.narration .small{margin:4px 0}.footer{background:#fff;border:1px solid var(--line);border-radius:13px;margin-top:18px;padding:14px 18px;box-shadow:var(--shadow)}.gate{font-size:14px;color:#725321;font-weight:700;margin:0 0 10px}.gate.ok{color:#167064}.footer .primary{min-width:145px}.report-row{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.report-row:last-child{border-bottom:0}.report-row b{display:block}.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:13px 0}.report-grid>div{border:1px solid var(--line);border-radius:10px;padding:14px;background:#f7fafb}.report-grid p{white-space:pre-wrap;margin:6px 0 0;overflow-wrap:anywhere}.detail-list{padding-left:20px}.capstone{border:1px solid #d8b876;background:#fffcf4}.capstone h2{display:flex;align-items:center;gap:8px}.capstone .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.preview-note{margin-top:15px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}.mobile{display:none}.toast{position:fixed;bottom:16px;right:16px;max-width:min(400px,90vw);background:#10283d;color:white;padding:12px 18px;border-radius:10px;box-shadow:0 7px 20px #10283d44;z-index:40;font-size:14px}.toast:empty{display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}dialog{border:1px solid var(--line);border-radius:16px;max-width:560px;width:calc(100% - 28px);padding:24px;color:var(--ink);box-shadow:0 15px 60px #10283d50}dialog::backdrop{background:#10283daa}dialog h2{margin-top:0}[hidden]{display:none!important}
+@media(max-width:900px){.layout{grid-template-columns:1fr;padding:14px;gap:14px}.side{position:static;max-height:none}.side nav{display:none}.side.open nav{display:block}.sidefooter{display:none}.side.open .sidefooter{display:block}.mobile{display:inline-block}.hero{grid-template-columns:1fr minmax(145px,34%);padding:23px;min-height:215px}.top{padding:12px 15px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){.hero{grid-template-columns:1fr;gap:14px}.hero-image{max-width:100%;min-height:0}.hero-image img{max-height:180px;object-fit:contain}.panel{padding:17px}.group-list,.report-grid,.cards{grid-template-columns:1fr}.topright{gap:8px}.logo{width:37px;height:37px}.brand small{font-size:9px}.points b{font-size:20px}.points small{font-size:9px}.hero h1{font-size:32px}.footer .primary{min-width:120px}.footer button{flex:1}.tag{white-space:normal}.panel-head{flex-wrap:wrap;gap:5px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+@media print{body{background:white;color:#111}.top,.side,.hero,.narration,.footer,.capstone,.preview-note,.toast,.no-print,.activity,.bonus,.practice-panel{display:none!important}.layout{display:block;padding:0}.panel{display:none;box-shadow:none;border:0;padding:0;margin:0}.panel.printable{display:block!important}.report-grid{grid-template-columns:1fr 1fr}#report{padding:12px}.report-row,.report-grid>div{break-inside:avoid}.tag{color:#111;background:#fff}}
+
+/* Classic photo cards and keyboard-accessible preparation dialog */
+.hero{min-height:230px;grid-template-columns:minmax(0,1fr) minmax(170px,38%)}
+.hero-image{display:block;position:relative;min-height:0;background:#203c50;border:1px solid #ffffff1c}
+.photo-crop{position:relative;aspect-ratio:1/1;width:100%;overflow:hidden;background:#dce9ea;border-radius:11px}
+.photo-crop .atlas-tile{position:absolute;left:0;top:50%;transform:translateY(-50%);width:100%;aspect-ratio:1/1;background-size:300% 200%;background-repeat:no-repeat}
+.hero-image .photo-crop{aspect-ratio:1/1;border-radius:10px}
+.cards.photo-cards{gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.photo-cards .tile{padding:0;overflow:hidden;min-height:0;gap:0;display:flex;flex-direction:column;border:1px solid var(--line);background:#f9fbfc}
+.photo-cards .tile .photo-crop{border-radius:10px 10px 0 0;aspect-ratio:1/1}
+.photo-cards .tile-copy{display:flex;flex-direction:column;gap:4px;padding:13px 14px;min-height:104px;width:100%}
+.photo-cards .tile.checked{background:#e3f4f0;border-color:#209b8a}
+.photo-cards .checkmark{margin-top:auto}
+.prep-modal{width:min(700px,calc(100% - 24px));max-width:700px;padding:0;max-height:min(86vh,800px);overflow:auto;border:1px solid #bfd2dd;overscroll-behavior:contain}
+.prep-modal::backdrop{background:#12283dbb}
+.modal-head{position:sticky;top:0;z-index:3;background:#fff;border-bottom:1px solid var(--line);padding:15px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.modal-head h2{margin:0;font-size:22px;line-height:1.25}
+.modal-head .close-modal{flex:none;border-radius:50%;height:39px;width:39px;padding:0;text-align:center;font-size:25px;line-height:1}
+.modal-content{padding:20px}
+.modal-learn{display:grid;grid-template-columns:minmax(150px,42%) minmax(0,1fr);gap:20px;align-items:center}
+.modal-learn .photo-crop{aspect-ratio:1/1}
+.modal-learn h3{margin:0 0 6px}#applyPractice{scroll-margin-top:82px}
+.modal-actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
+.modal-actions .primary{flex:1;text-align:center}
+.modal-actions .secondary{flex:none}
+.nova-strip .nova-copy{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
+.nova-mark{width:38px;height:38px;display:grid;place-items:center;background:#e2f4ef;border:1px solid #b4ded5;color:#08695e;font-weight:850;border-radius:50%;font-size:13px}
+.nova-strip p{margin:5px 0 0}
+.nova-strip .nova-transcript{margin:12px 0 0;background:#f5faf9;border-left:3px solid #7ebeb0;padding:13px 15px;border-radius:0 9px 9px 0;color:#315b57}
+.nova-strip .nova-transcript p{font-size:15px;line-height:1.6;margin:0}
+.nova-strip .media-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.nova-strip .media-status{font-size:12px;color:var(--muted)}
+.nova-strip summary{color:var(--teal-dark);margin-top:10px}
+@media(max-width:900px){.cards.photo-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){.hero{grid-template-columns:1fr}.hero-image{width:100%;max-width:370px;margin-inline:auto}.hero-image .photo-crop{aspect-ratio:1/1}.cards.photo-cards{grid-template-columns:1fr 1fr;gap:10px}.photo-cards .tile-copy{min-height:112px;padding:10px}.modal-learn{grid-template-columns:1fr}.modal-learn .photo-crop{aspect-ratio:1/1;max-width:340px;margin-inline:auto}.modal-content{padding:15px}.modal-head{padding:12px 15px}.modal-head h2{font-size:19px}}
+@media(max-width:360px){.cards.photo-cards{grid-template-columns:1fr}}
+
+
+
+
+
+/* Role-appropriate outfit reference photographs */
+.outfit-photo{background-repeat:no-repeat;background-color:#eeeae2}
+.outfit-thumb{background-size:contain;background-position:center;background-color:#f0eee8}
+.outfit-intro h3{margin-bottom:6px}
+.outfit-examples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0}
+.outfit-example{border:1px solid var(--line);background:#f8fafb;border-radius:11px;overflow:hidden}
+.outfit-example .outfit-photo{aspect-ratio:1/2;background-size:300% 100%;background-position-y:center;width:100%}
+.outfit-caption{display:flex;flex-direction:column;padding:10px;gap:5px}
+.outfit-caption strong{font-size:.9rem;line-height:1.25}
+.outfit-caption span{font-size:.82rem;line-height:1.45;color:var(--muted)}
+.outfit-advice{background:#e9f4f1;border:1px solid #cce4df;padding:12px 14px;border-radius:10px;margin-top:14px}
+@media(max-width:600px){.outfit-examples{grid-template-columns:1fr}.outfit-example{display:grid;grid-template-columns:minmax(110px,40%) 1fr;align-items:center}.outfit-caption{padding:12px}.outfit-example .outfit-photo{border-radius:0}}
+
+#prepModal.outfit-dialog{max-width:820px}
+
+.photo-crop img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center top;position:absolute;inset:0}
+.outfit-example .outfit-photo{display:block;width:100%;height:auto;aspect-ratio:1/2;object-fit:contain}
+.media-status{max-width:100%;overflow-wrap:anywhere}
+.media-qa{max-width:1240px;margin:12px auto 0;padding:12px 20px;background:white;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.media-qa #verify-result{font-size:.85rem;flex:1;min-width:200px}
+.media-login[hidden],.media-retry[hidden]{display:none}
+.nova-strip video:not([src]){display:none}
+
+/* Level Up Classic — shared First Day Challenge presentation.
+   Theme only: retain the course's existing DOM, activities and state contract. */
+:root{
+ color-scheme:dark;
+ --bg:#070c20;--top:#080d1c;--navy:#080d1c;--surface:#0d172b;
+ --surface-raised:#10243a;--surface-soft:#111d31;--surface-hover:#172d40;
+ --ink:#eef8ff;--text:#d9e5ef;--muted:#a8bacf;--line:#2a4057;--line-strong:#3b5870;
+ --teal:#81e8d4;--teal-dark:#81e8d4;--teal2:#173a3c;--mint:#15372f;
+ --accent-ink:#062b2e;--accent-line:#429a92;
+ --gold:#f0c477;--gold-soft:#31291e;--gold-line:#80623e;
+ --shadow:0 12px 36px #02061438;--radius:18px
+}
+body{background:var(--bg);color:var(--ink);font:15.5px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{min-width:0}
+h1,h2,h3{color:var(--ink)}
+p,li{color:var(--text)}
+p.muted,.muted,.small,small,.tiny{color:var(--muted)}
+a{color:var(--teal)}
+button{background:var(--surface-raised);color:var(--ink);border:1px solid var(--line-strong);border-radius:10px;padding:11px 15px;transition:border-color .16s,background .16s}
+button:hover:not(:disabled){background:var(--surface-hover);border-color:var(--accent-line)}
+button:disabled{background:#101a2b;color:#9fb1c4;border-color:var(--line);opacity:1}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.top{background:var(--top);color:var(--ink);padding:13px max(23px,calc((100vw - 1400px)/2));border-bottom:1px solid #263c51;box-shadow:0 7px 24px #03071d66;gap:20px}
+.brand{min-width:0;gap:12px}
+.logo{width:46px;height:46px;border-radius:12px;background:var(--teal);color:var(--accent-ink);font-size:19px;letter-spacing:-.08em;flex:none}
+.brand b{font-size:15px;letter-spacing:.1em;font-weight:800}
+.brand small{color:var(--muted);font-size:10.5px;letter-spacing:.065em;line-height:1.4}
+.points{line-height:1.2;min-width:185px;color:var(--text)}
+.points b{font-size:28px;color:var(--teal);font-variant-numeric:tabular-nums}
+.points small{font-size:10px;color:var(--muted);letter-spacing:.06em;margin-top:4px}
+.layout{max-width:1440px;padding:25px 24px 50px;grid-template-columns:266px minmax(0,1fr);gap:24px;align-items:start}
+.side{background:var(--surface);padding:19px 15px 17px;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);top:97px;max-height:calc(100vh - 119px);scrollbar-width:thin;scrollbar-color:#3a556b transparent}
+.side h2{font-size:20px;line-height:1.25;margin:5px 0 12px}
+.eyebrow{color:var(--teal);font-size:11px;letter-spacing:.115em;font-weight:800}
+.track{background:#283c51;height:7px;border-radius:30px;overflow:hidden;margin:12px 0 5px}
+.track i{background:var(--teal);border-radius:30px}
+.navgroup{color:#9eb5cc;font-size:10px;letter-spacing:.1em;margin:20px 5px 6px}
+.nav{border:1px solid transparent;border-radius:9px;background:transparent;color:var(--ink);padding:9px 7px;font-weight:550;line-height:1.35}
+.nav:hover:not(:disabled){background:var(--surface-raised);border-color:var(--line)}
+.nav.active,.nav.active:hover{background:#173a3c;border-color:#4fa79c;color:var(--teal);font-weight:760}
+.nav:disabled{background:transparent;color:#8498af;border-color:transparent;opacity:1}
+.nav:disabled span{color:#8498af}
+.hero{background:radial-gradient(ellipse at 3% 0%,#163741 0%,transparent 67%),linear-gradient(125deg,#101e33,#0d172b 70%);color:var(--ink);border:1px solid #345268;border-radius:var(--radius);padding:25px;min-height:230px;box-shadow:var(--shadow)}
+.hero h1{font-size:clamp(30px,3.35vw,45px);line-height:1.12;letter-spacing:-.045em;font-weight:760;margin:10px 0 14px}
+.hero p{font-size:16px;line-height:1.55;color:var(--text);margin-bottom:0;max-width:650px}
+.hero .eyebrow{color:var(--teal);margin-bottom:10px}
+.panel{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:24px 25px;margin-top:16px;box-shadow:var(--shadow)}
+.panel h2{font-size:22px;line-height:1.27;letter-spacing:-.025em}
+.panel h3{font-size:17px;line-height:1.3}
+.activity{border-top:2px solid var(--accent-line)}
+.tag{display:inline-flex;align-items:center;flex-shrink:0;font-size:12px;font-weight:750;padding:5px 10px;border:1px solid #356d63;border-radius:7px;line-height:1.45;background:var(--mint);color:var(--teal)}
+.hero .tag,.tag.ghost{background:var(--surface-raised);color:var(--muted);border-color:var(--line-strong)}
+.tag.gold{background:var(--gold-soft);color:var(--gold);border-color:var(--gold-line)}
+.tile{background:var(--surface-soft);border-color:var(--line-strong);color:var(--ink)}
+.tile p,.tile span{color:var(--muted)}
+.tile.active,.tile.checked,.choice.selected,.choice.correct,.choice.complete{background:#173a36;border-color:#57b9a6;color:var(--ink)}
+.tile .check,.tile .checkmark,.nav .done{color:var(--teal)}
+.choice{background:var(--surface-soft);border:1px solid #354e64;min-height:48px;padding:13px 15px;color:var(--ink)}
+.choice.wrong{background:#352b20;border-color:#b18b54}
+.choice:disabled:not(.complete):not(.correct){color:#b8cadb;background:#101b2e}
+.primary{background:var(--teal);color:var(--accent-ink);border-color:var(--teal);font-weight:780}
+.primary:hover:not(:disabled){background:#b0f5e7;color:var(--accent-ink);border-color:#bcf9ec;box-shadow:0 0 0 3px #81e8d41a}
+.primary:disabled,.footer-next button:disabled{background:#25374a;color:#a6bacd;border-color:#3c5469;opacity:1}
+.secondary{background:var(--surface-raised);color:var(--ink)}
+.secondary:disabled{background:#101a2b;color:#9fb1c4;border-color:var(--line)}
+.feedback,.why{color:var(--text);background:#14332e;border:1px solid #376b5f;border-left:3px solid var(--accent-line);border-radius:12px;padding:15px 17px}
+.feedback strong,.feedback b,.why strong{color:var(--teal)}
+.feedback.warn{background:#352b20;border-color:#795d39;color:var(--text)}
+.feedback.warn strong,.feedback.warn b{color:var(--gold)}
+.field :is(input,textarea,select){color:var(--ink);background:var(--surface-soft);border:1px solid var(--line-strong);border-radius:9px}
+.field :is(input,textarea)::placeholder{color:#9eb0c4}
+input[type=checkbox],input[type=radio]{accent-color:var(--teal)}
+input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline-offset:4px}
+.toast{background:var(--teal);color:var(--accent-ink);font-weight:780;border:1px solid #a5f1e1;box-shadow:0 8px 32px #03061680}
+.notice{background:var(--gold-soft);color:var(--gold);border-color:var(--gold-line)}
+.gate,.gate-status{color:var(--gold)}
+.gate.ok,.gate-done,.score{color:var(--teal)}
+.footer{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;box-shadow:var(--shadow)}
+@media(min-width:901px) and (max-width:1080px){.layout{grid-template-columns:224px minmax(0,1fr);gap:18px;padding:20px}.side{padding:15px 11px}.hero{padding:22px}}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr);padding:13px;gap:14px}.side{position:relative;top:0;max-height:none;padding:13px 14px}.hero{padding:19px;min-height:unset}.top{padding:12px 14px;gap:12px}.points{min-width:0}.panel{padding:18px}.tag{white-space:normal}}
+@media(max-width:560px){.top{padding:10px 13px;gap:8px;min-height:0}.brand{gap:8px}.brand b{font-size:13px}.brand small{font-size:9px;letter-spacing:.025em}.logo{width:38px;height:38px}.points b{font-size:23px}.points small{font-size:8.5px;letter-spacing:.02em;white-space:normal}.points{min-width:100px}.hero h1{font-size:33px}.hero p{font-size:15px}.footer{padding:14px}.panel{padding:17px}}
+@media(max-width:375px){.hero h1{font-size:29px}.brand small{font-size:8px}.points small{font-size:8px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+/* Interview Arena: preserve full illustrations, outfits and practice dialogs. */
+.hero{grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:26px}
+.hero>div:first-child{padding:7px 4px 7px 6px;min-width:0}
+.hero-image{background:#0a1323;border:1px solid #426075;border-radius:13px;box-shadow:none;min-height:0}
+.hero-image .photo-crop:has(img),.photo-cards .tile .photo-crop:has(img),.modal-learn .photo-crop:has(img){aspect-ratio:4/3;background:#0a1323}
+.photo-crop{background:#0a1323}
+.photo-crop img{object-fit:contain;object-position:center top}
+.hero-image .photo-crop{max-width:none}
+.nav-num{color:var(--muted)}
+.nav.active .nav-num{color:var(--teal)}
+.nova-strip{border-left:3px solid var(--accent-line);padding:20px 25px}
+.nova-mark{width:44px;height:44px;background:#173b40;border:1px solid #4b9c99;color:var(--teal);border-radius:12px;font-size:18px}
+.nova-strip .nova-copy{align-items:center}
+.nova-strip .nova-transcript{background:var(--surface-soft);border-color:var(--accent-line);color:var(--text)}
+.nova-strip .nova-transcript p{color:var(--text)}
+.narration summary,.nova-strip summary,.textbutton{color:var(--teal)}
+.narration video{max-height:520px;aspect-ratio:16/9;background:#030711;object-fit:contain;border:1px solid var(--line);border-radius:12px}
+.photo-cards .tile{background:var(--surface-soft);border-color:var(--line-strong)}
+.photo-cards .tile.checked{background:#16372f;border-color:#57b9a6}
+.photo-cards .tile-copy{min-height:104px}
+.resource,.group-list div,.report-grid>div,.load-detail,.outfit-example{background:var(--surface-soft);border-color:var(--line-strong);color:var(--text)}
+.choice .mark{background:transparent;border-color:#6d879e;color:var(--teal)}
+.choice.selected .mark,.choice.complete .mark{background:var(--teal);border-color:var(--teal);color:var(--accent-ink)}
+.tip{background:#132237;border-color:#426075;color:var(--text)}
+.capstone{background:var(--surface);border:1px solid var(--gold-line);border-left:3px solid #b78b4c}
+.capstone .eyebrow,.bonus .eyebrow{color:var(--gold)}
+.bonus{border-left:3px solid #b78b4c}
+dialog{background:var(--surface);color:var(--ink);border:1px solid #4a7a88;border-radius:var(--radius);box-shadow:0 20px 65px #010411b8;max-height:88dvh}
+dialog::backdrop,.prep-modal::backdrop{background:#030613cc;backdrop-filter:blur(3px)}
+.prep-modal{border-color:#4a7a88;max-height:min(88dvh,850px)}
+.modal-head{background:#101d31;color:var(--ink)}
+.close-modal{background:#0c1729;color:var(--text);border:1px solid var(--line-strong)}
+.modal-learn{grid-template-columns:minmax(150px,43%) minmax(0,1fr)}
+.outfit-advice{background:#14332e;color:var(--text);border-color:#376b5f}
+.outfit-example .outfit-photo{background:#eeeae2;aspect-ratio:1/2;object-fit:contain}
+.media-qa{background:var(--surface);color:var(--ink);border-color:var(--line);margin:12px auto 0}
+.preview-note{color:var(--muted)}
+@media(min-width:901px) and (max-width:1080px){.hero{grid-template-columns:1fr;gap:16px}.hero-image{max-width:540px}}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.nova-strip{padding:18px}.media-qa{margin-inline:13px}}
+@media(max-width:550px){.hero{grid-template-columns:1fr;gap:15px}.hero>div:first-child{padding:0}.hero-image{max-width:100%;width:100%;margin:0}.hero-image img{max-height:none}.modal-learn{grid-template-columns:1fr}.modal-learn .photo-crop{max-width:390px}.cards.photo-cards .tile-copy{min-height:112px}.nova-strip{padding:17px}.modal-head{padding:12px 15px}.modal-content{padding:15px}.panel-head{flex-wrap:wrap}}
+@media print{ :root{color-scheme:light;--bg:#fff;--surface:#fff;--surface-soft:#fff;--ink:#172f43;--text:#213443;--muted:#526778;--teal:#087b70;--line:#c9d5dd}body,.panel.printable{background:#fff;color:#213443}.panel.printable{box-shadow:none;border:0;padding:0}.report-grid>div{background:#f7fafb;color:#213443;border-color:#c9d5dd}.tag{color:#213443;background:#fff;border-color:#c9d5dd}.top,.side,.hero,.narration,.footer,.capstone,.preview-note,.toast,.no-print,.activity,.bonus,.practice-panel{display:none!important}.layout{display:block;padding:0}}
+</style>
+<base href="https://pinalworkforce1-del.github.io/Interview_Arena/"><script>
+ const classroomOrigin=location.origin, classroomNonce=location.hash.slice(1), classroomRole=new URLSearchParams(location.search).get('role')||'participant';
+ const classroomStaff=classroomRole!=='participant';
+ function classroomSend(type,data={}){if(parent!==window)parent.postMessage({channel:"levelup-ia-classic-v1",nonce:classroomNonce,type,...data},classroomOrigin)}
+ const originalFetch=window.fetch.bind(window),nativePlay=HTMLMediaElement.prototype.play;
+ // These copies intentionally never autoplay. The explicit video command uses native play.
+ HTMLMediaElement.prototype.play=function(){return Promise.resolve()};
+ const observer=new MutationObserver(()=>{document.querySelectorAll('video[autoplay],audio[autoplay]').forEach(v=>{v.autoplay=false;v.removeAttribute('autoplay');v.pause()})});
+ observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['autoplay']});
+ window.fetch=async function(input,options){
+ const url=typeof input==='string'?input:input?.url||String(input);
+ if(/^https:\/\/dnijrzotfyvmmnmueknk\.supabase\.co\/functions\/v1\/levelup-(?:media-links|confidence-checkpoint-media-preview|fdc-media-preview|money-moves-media-preview)$/.test(url)){
+   let data;try{data=JSON.parse(options.body)}catch{return new Response('{}',{status:400})}
+   const requestId=crypto.randomUUID();
+   return new Promise(resolve=>{const timeout=setTimeout(()=>{window.removeEventListener('message',listen);resolve(new Response('{}',{status:503}))},20000);
+    function listen(e){const m=e.data;if(e.origin!==classroomOrigin||e.source!==parent||m?.channel!=="levelup-ia-classic-v1"||m.nonce!==classroomNonce||m.type!=='district_media_result'||m.requestId!==requestId)return;clearTimeout(timeout);window.removeEventListener('message',listen);resolve(new Response(JSON.stringify(m.result||{}),{status:m.result?200:403,headers:{'Content-Type':'application/json'}}))}
+    window.addEventListener('message',listen);classroomSend('district_media_request',{requestId,lessonId:data.lessonId});
+   });
+ }
+ return originalFetch(input,options);
+ };
+ </script><style>
+ body.classroomStaff .sidebar,body.classroomStaff #side,body.classroomStaff .side,body.classroomStaff .lesson-nav,body.classroomStaff .nav-panel,body.classroomStaff .footerNav{display:none!important}
+ body.classroomStaff .layout{display:block!important;max-width:none!important;padding:16px!important}
+ body.classroomStaff #main,body.classroomStaff #content{width:100%;min-width:0}
+ body.classroomStaff input,body.classroomStaff textarea,body.classroomStaff select{pointer-events:none}
+ body.classroomStaff .private-classroom-note{display:block}
+ body.classroomParticipant video{max-height:240px}
+ </style></head>
+<body>
+<header class="top">
+ <div class="brand"><div class="logo" aria-hidden="true">LU</div><div><b>LEVEL UP</b><small>INTERVIEW ARENA / CLASSIC</small></div></div>
+ <div class="topright"><div class="points"><b id="pointTotal">0</b> pts<small>LEARNING POINTS · 730 AVAILABLE</small></div></div>
+</header>
+<div class="layout"><aside id="side" class="side"></aside><main id="main" aria-label="Interview Arena lesson"></main></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<dialog id="prepModal" aria-labelledby="prepModalTitle" class="prep-modal"><div id="prepModalBody"></div></dialog>
+
+<script>
+'use strict';
+const MEDIA_PROJECT='https://dnijrzotfyvmmnmueknk.supabase.co';
+const MEDIA_PUBLIC_KEY='sb_publishable_qSEo4iczJBozMaSIvTKisw_BsJy-iPc';
+const MEDIA_AUTH_KEY='sb-dnijrzotfyvmmnmueknk-auth-token';
+const MEDIA_LOGIN='https://pinalworkforce1-del.github.io/Level_Up_Portal/';
+
+const MEDIA_CATALOG=Object.freeze({"IA_01":{"video":"classic/interview-arena/videos/01_welcome.mp4","captions":"classic/interview-arena/captions/01_welcome.vtt","image":"classic/interview-arena/images/01_welcome.webp","contextImages":{}},"IA_02":{"video":"classic/interview-arena/videos/02_opportunity_awareness.mp4","captions":"classic/interview-arena/captions/02_opportunity_awareness.vtt","image":"classic/interview-arena/images/02_opportunity_awareness.webp","contextImages":{}},"IA_03":{"video":"classic/interview-arena/videos/03_interview_invitation.mp4","captions":"classic/interview-arena/captions/03_interview_invitation.vtt","image":"classic/interview-arena/images/03_interview_invitation.webp","contextImages":{}},"IA_04":{"video":"classic/interview-arena/videos/04_interview_preparation.mp4","captions":"classic/interview-arena/captions/04_interview_preparation.vtt","image":"classic/interview-arena/images/04_interview_preparation.webp","contextImages":{"prep_appropriate_outfit":"classic/interview-arena/images/prep_appropriate_outfit.webp","prep_resume_folder":"classic/interview-arena/images/prep_resume_folder.webp","prep_notebook_and_pen":"classic/interview-arena/images/prep_notebook_and_pen.webp","prep_interview_questions":"classic/interview-arena/images/prep_interview_questions.webp","prep_directions_and_route":"classic/interview-arena/images/prep_directions_and_route.webp","prep_positive_mindset":"classic/interview-arena/images/prep_positive_mindset.webp","outfit_retail_and_service":"classic/interview-arena/images/outfit_retail_and_service.webp","outfit_skilled_trades_and_warehouse":"classic/interview-arena/images/outfit_skilled_trades_and_warehouse.webp","outfit_office_and_customer_service":"classic/interview-arena/images/outfit_office_and_customer_service.webp"}},"IA_05":{"video":"classic/interview-arena/videos/05_rest_and_recharge.mp4","captions":"classic/interview-arena/captions/05_rest_and_recharge.vtt","image":"classic/interview-arena/images/05_rest_and_recharge.webp","contextImages":{}},"IA_06":{"video":"classic/interview-arena/videos/06_first_impressions.mp4","captions":"classic/interview-arena/captions/06_first_impressions.vtt","image":"classic/interview-arena/images/06_first_impressions.webp","contextImages":{}},"IA_07":{"video":"classic/interview-arena/videos/07_one_on_one.mp4","captions":"classic/interview-arena/captions/07_one_on_one.vtt","image":"classic/interview-arena/images/07_one_on_one.webp","contextImages":{}},"IA_08":{"video":"classic/interview-arena/videos/08_panel_interviews.mp4","captions":"classic/interview-arena/captions/08_panel_interviews.vtt","image":"classic/interview-arena/images/08_panel_interviews.webp","contextImages":{}},"IA_09":{"video":"classic/interview-arena/videos/09_virtual_interviews.mp4","captions":"classic/interview-arena/captions/09_virtual_interviews.vtt","image":"classic/interview-arena/images/09_virtual_interviews.webp","contextImages":{}},"IA_10":{"video":"classic/interview-arena/videos/10_follow_up.mp4","captions":"classic/interview-arena/captions/10_follow_up.vtt","image":"classic/interview-arena/images/10_follow_up.webp","contextImages":{}},"IA_11":{"video":"classic/interview-arena/videos/11_preparation_checkpoint.mp4","captions":"classic/interview-arena/captions/11_preparation_checkpoint.vtt","image":"classic/interview-arena/images/11_preparation_checkpoint.webp","contextImages":{}},"IA_12":{"video":"classic/interview-arena/videos/12_readiness_and_practice.mp4","captions":"classic/interview-arena/captions/12_readiness_and_practice.vtt","image":"classic/interview-arena/images/12_readiness_and_practice.webp","contextImages":{}}});
+const MEDIA_SCENES={"entry":"IA_01","awareness":"IA_02","invitation":"IA_03","prepare":"IA_04","energy":"IA_05","lobby":"IA_06","one":"IA_07","panel":"IA_08","virtual":"IA_09","follow":"IA_10","complete":"IA_11","reflection":"IA_12"};
+const PREP_IMAGE_NAMES=["prep_appropriate_outfit","prep_resume_folder","prep_notebook_and_pen","prep_interview_questions","prep_directions_and_route","prep_positive_mindset"];
+const OUTFIT_IMAGE_NAMES=["outfit_retail_and_service","outfit_skilled_trades_and_warehouse","outfit_office_and_customer_service"];
+const HERO_IMAGE_NAMES=["01_welcome","02_opportunity_awareness","03_interview_invitation","04_interview_preparation","05_rest_and_recharge","06_first_impressions","07_one_on_one","08_panel_interviews","09_virtual_interviews","10_follow_up","11_preparation_checkpoint","12_readiness_and_practice"];
+function readMediaSession(){if(classroomNonce)return {access_token:'classroom-media-broker',user:{id:'classroom'}};
+  try{const r=JSON.parse(localStorage.getItem(MEDIA_AUTH_KEY)||'null');return r?.currentSession||r?.session||r}catch{return null}
+}
+function mediaError(code,missing=[]){const e=new Error(code);e.code=code;e.missing=missing;return e}
+function safeMediaURL(value,key){
+  if(typeof value!=='string'||!key)throw mediaError('invalid_media');
+  const u=new URL(value);
+  if(u.protocol!=='https:'||!(/^[a-f0-9]{32}(?:\.(?:eu|us|fedramp))?\.r2\.cloudflarestorage\.com$/).test(u.hostname)||u.username||u.password||u.port||u.hash||u.pathname!=='/levelup-media/'+key||!u.searchParams.has('X-Amz-Signature'))throw mediaError('invalid_media');
+  return u.href;
+}
+const mediaCache=new Map(),mediaPending=new Map();
+let mediaIdentity='';
+async function requestMedia(id,force=false){
+ const token=readMediaSession()?.access_token, entry=MEDIA_CATALOG[id];
+ if(!entry)throw mediaError('invalid_media');
+ if(typeof token!=='string'||!token)throw mediaError('sign_in');
+ if(token!==mediaIdentity){mediaCache.clear();mediaPending.clear();mediaIdentity=token}
+ const prev=mediaCache.get(id);
+ if(!force&&prev&&prev.expiresAt>Date.now()+60000)return prev;
+ if(mediaPending.has(id))return mediaPending.get(id);
+ const p=(async()=>{
+  try{
+   const r=await fetch(MEDIA_PROJECT+'/functions/v1/levelup-media-links',{method:'POST',headers:{Authorization:'Bearer '+token,apikey:MEDIA_PUBLIC_KEY,'Content-Type':'application/json'},body:JSON.stringify({lessonId:id}),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(30000)});
+   if(r.status===401||r.status===403)throw mediaError('sign_in');
+   const result=await r.json();
+   if(!r.ok)throw mediaError('media_unavailable',Array.isArray(result.missing)?result.missing:[]);
+   if(token!==readMediaSession()?.access_token||token!==mediaIdentity)throw mediaError('sign_in');
+   const expiresAt=Date.parse(result.expiresAt);
+   if(result.lessonId!==id||result.expiresIn!==900||!Number.isFinite(expiresAt)||expiresAt<=Date.now())throw mediaError('invalid_media');
+   const imgs={hero:safeMediaURL(result.imageUrl,entry.image)};
+   for(const [name,path] of Object.entries(entry.contextImages))imgs[name]=safeMediaURL(result.contextImages?.[name],path);
+   const item={id,expiresAt,video:safeMediaURL(result.videoUrl,entry.video),captions:safeMediaURL(result.captionsUrl,entry.captions),images:imgs};
+   mediaCache.set(id,item);return item;
+  }catch(e){throw e?.code?e:mediaError('media_unavailable')}
+ })();
+ mediaPending.set(id,p);
+ try{return await p}finally{if(mediaPending.get(id)===p)mediaPending.delete(id)}
+}
+function mediaStatus(message,error){
+ const status=document.getElementById('media-status');if(status)status.textContent=message;
+ const login=document.getElementById('media-login');if(login)login.hidden=error!=='sign_in';
+ const retry=document.getElementById('media-retry');if(retry)retry.hidden=!error||error==='sign_in';
+}
+function applyMedia(item){
+ const scene=scenes[state.scene]?.id;
+ if(MEDIA_SCENES[scene]!==item.id)return;
+ for(const img of document.querySelectorAll('img[data-ia-image]')){
+  const key=img.dataset.iaImage,src=item.images[key];if(src&&img.getAttribute('src')!==src)img.src=src;
+ }
+ const v=document.getElementById('nova-video');
+ if(v&&v.dataset.mediaId!==item.id){
+  v.dataset.mediaId=item.id;v.src=item.video;
+  const t=document.createElement('track');t.kind='captions';t.label='English';t.srclang='en';t.default=true;t.src=item.captions;v.append(t);
+  v.addEventListener('error',()=>{if(document.getElementById('nova-video')===v)mediaStatus('Video could not load. Try again or read the transcript.','media_unavailable')});
+  v.play().catch(()=>{});
+ }
+ mediaStatus(state.settings.media?'Optional video · English captions':'Video hidden · read the transcript');
+}
+async function loadCurrentMedia(force=false){
+ const id=MEDIA_SCENES[scenes[state.scene]?.id];if(!id)return;
+ if(force){const v=document.getElementById('nova-video');if(v){v.removeAttribute('src');v.removeAttribute('data-media-id');v.querySelectorAll('track').forEach(t=>t.remove())}}
+ const cached=mediaCache.get(id);
+ if(!force&&cached&&cached.expiresAt>Date.now()+60000&&mediaIdentity===readMediaSession()?.access_token){applyMedia(cached);return}
+ try{const item=await requestMedia(id,force);applyMedia(item)}
+ catch(e){if(MEDIA_SCENES[scenes[state.scene]?.id]!==id)return;mediaStatus(e.code==='sign_in'?'Sign in to your Level Up account to see the lesson media.':'Media temporarily unavailable. You can continue with the transcript.',e.code)}
+}
+async function verifyMedia(){
+ const button=document.getElementById('verify-media'),status=document.getElementById('verify-result');
+ button.disabled=true;const seen=new Set(),errors=[];
+ const range=async(url,path)=>{
+  const response=await fetch(url,{headers:{Range:'bytes=0-0'},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
+  await response.body?.cancel();
+  if(response.status!==206)throw Error(path.split('/').pop());seen.add(path);
+ };
+ for(const [id,entry] of Object.entries(MEDIA_CATALOG)){
+  status.textContent='Checking '+id+' · '+seen.size+' of 45 confirmed';
+  try{
+   const item=await requestMedia(id,true);
+   const cap=await fetch(item.captions,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
+   if(!cap.ok||!(await cap.text()).trimStart().startsWith('WEBVTT'))throw Error('caption');
+   seen.add(entry.captions);
+   await range(item.video,entry.video);
+   await range(item.images.hero,entry.image);
+   const checked=await Promise.allSettled(Object.entries(entry.contextImages).map(([name,path])=>range(item.images[name],path)));
+   for(const c of checked)if(c.status==='rejected')errors.push(id+': illustration unavailable');
+  }catch(e){if(e.code==='sign_in'){status.textContent='Sign in to Level Up first, then return here.';button.disabled=false;return}
+   errors.push(id+': '+(e.missing?.length?e.missing.map(k=>k.split('/').pop()).join(', '):e.code||e.message||'unavailable'))}
+ }
+ status.textContent=seen.size+' / 45 files confirmed'+(errors.length?' · '+errors.join(' | '):' · All private media passed');
+ button.disabled=false;loadCurrentMedia();
+}
+window.addEventListener('storage',e=>{if(e.key===MEDIA_AUTH_KEY){mediaCache.clear();mediaPending.clear();location.reload()}});
+
+// Isolated authenticated media QA. No live progress or mock interview writes.
+// Existing live IDs are retained for a later shared-progress adapter; isolated local preview data only.
+const STORAGE_KEY='level-up-interview-arena-classic-media-test-v1:'+((readMediaSession()?.user?.id)||'guest');
+// Individual signed R2 videos, VTTs, and WebP images.
+// Production mock-interview routing is intentionally absent in this private preview.
+const MODULE_POINTS=530, CAPSTONE_POINTS=200;
+const heroPhotos={entry:['heroA',0],awareness:['heroA',1],invitation:['heroA',2],prepare:['heroA',3],energy:['heroA',4],lobby:['heroA',5],one:['heroB',0],panel:['heroB',1],virtual:['heroB',2],follow:['heroB',3],complete:['heroB',4],reflection:['heroB',5]};
+const scenes=[
+{id:'entry',title:'Welcome to Interview Arena',nav:'Introduction',group:'Get ready',img:2,vid:1,intro:'An interview is a conversation about how your skills, experience and goals fit an opportunity. With practice, you can walk in prepared and communicate with confidence.'},
+{id:'awareness',title:'Recognize opportunities',nav:'Opportunity awareness',group:'Get ready',img:7,vid:5,intro:'Employers may contact you at any time. Make it easy for them to reach you and build a habit of following up.',required:['awareness']},
+{id:'invitation',title:'Respond to the invitation',nav:'Interview invitation',group:'Get ready',img:4,vid:2,intro:'Your interview starts before you arrive. A professional phone response or email reply shows an employer that you are reliable and interested.',required:['phone','email']},
+{id:'prepare',title:'Prepare for your interview',nav:'Interview preparation',group:'Before the interview',img:8,vid:6,intro:'Planning your outfit, materials, questions and route the night before helps you focus on the conversation instead of last-minute stress.',required:['flip:outfit','flip:resume','flip:notebook','flip:questions','flip:route','flip:pma']},
+{id:'energy',title:'Rest and recharge',nav:'Rest and recharge',group:'Before the interview',img:19,vid:17,intro:'Give yourself a chance to feel rested and focused. A simple preparation routine can reduce stress and help you think clearly.',required:['energy']},
+{id:'lobby',title:'Make a strong first impression',nav:'The arrival',group:'During the interview',img:20,vid:18,intro:'Professionalism begins the moment you arrive. The way you treat people before the interview communicates respect, awareness and reliability.',required:['lobby']},
+{id:'one',title:'One-on-one interviews',nav:'One-on-one interview',group:'During the interview',img:21,vid:19,intro:'In a conversation with one interviewer, listen carefully, answer with relevant examples, and take a moment to organize your thoughts.',required:['one']},
+{id:'panel',title:'Panel interviews',nav:'Panel interview',group:'During the interview',img:22,vid:20,intro:'A panel interview is a conversation with several people. Include the entire group while responding clearly to the question asked.',required:['panel']},
+{id:'virtual',title:'Virtual interviews',nav:'Virtual interview',group:'During the interview',img:23,vid:21,intro:'A remote interview requires the same professionalism as an in-person interview, plus a little extra planning for technology and your environment.',required:['virtual']},
+{id:'follow',title:'Follow up after the interview',nav:'24-hour follow-up',group:'After the interview',img:24,vid:22,intro:'A brief, personalized thank-you can demonstrate appreciation, reinforce your interest and leave a positive impression.',required:['follow']},
+{id:'complete',title:'Your interview preparation is complete',nav:'Preparation checkpoint',group:'Review and practice',img:25,vid:23,intro:'You have practiced the essential steps before, during and after an interview. Review the skills you captured, then make a plan for your next opportunity.',required:['complete']},
+{id:'reflection',title:'Your interview readiness plan',nav:'Reflection & mock interview',group:'Review and practice',img:26,vid:24,intro:'Reflect on your growth and create a coach-ready plan. When you are ready, take the next step with a live mock interview.',required:['reflection']}
+];
+const novaLessons={"entry":{"title":"Welcome to Interview Arena","file":"01_welcome","script":"Welcome to Interview Arena. In Confidence Checkpoint, you explored how to build confidence and recognize the value you bring to an employer. Now, it's time to put that confidence into action. Remember, your resume gets you the interview opportunity, and a strong interview positions you to get the job. An interview is a conversation, not a test of whether you are perfect. It's a chance for an employer to learn how your experience, skills, and strengths fit the job, and for you to discover whether the opportunity fits your goals. Even if you've never had a formal job, the skills you've developed at school, at home, through volunteering, or while helping others are valuable experiences you can share. Together, we'll explore what to do before, during, and after an interview, helping you develop the skills, preparation, and confidence to make a strong impression. You'll leave Interview Arena with a plan and the confidence to put those skills into action. Let's get started."},"awareness":{"title":"Opportunity awareness","file":"02_opportunity_awareness","script":"Imagine applying for a job and missing the call because your voicemail is full or your email goes unchecked. Employers may move on if they cannot reach you. Keep your phone charged when possible. Check your email, including spam, and listen to voicemail regularly. Make sure your voicemail greeting is professional. If you miss a call, return it promptly from a safe, quiet place. You do not need to answer every unknown caller. Verify the employer before sharing personal information. These simple habits help you turn an opportunity into a real interview."},"invitation":{"title":"Interview invitation","file":"03_interview_invitation","script":"When an employer contacts you, slow down and start with a friendly, professional greeting. Avoid casual greetings you may use with friends out of habit, such as \"What's up?\" \"Hey, bruh,\" or simply \"Yeah.\" While these may be perfectly normal in everyday conversations, they may not create the first impression you want with an employer. Instead, try something like, \"Hello, this is Alex. Thank you for calling.\" If an employer contacts you by email, respond using complete sentences. Avoid texting abbreviations, thank them for reaching out, and confirm the time, location, or video link. Ask for clarification if something is missing. If you need to reschedule, communicate early and politely. Being professional doesn't mean changing who you are. It means recognizing your audience and adapting how you communicate. The goal is simple: show that you are interested, reliable, and respectful. Let's practice responding by phone and email."},"prepare":{"title":"Interview preparation","file":"04_interview_preparation","script":"Preparing the night before can make a big difference. Start with clothing and shoes that are clean, in good condition, and appropriate for the workplace. A simple polo may fit a retail interview. Clean work clothes may fit a trades interview, and a neat shirt or blouse may fit an office interview. You do not need to buy a suit or spend money to look prepared. Check any instructions from the employer. Organize your resume, notebook, and questions, and plan your route and backup options. If you need help with clothing or transportation, ask your career coach. Explore each of the six preparation items and build a checklist that works for you."},"energy":{"title":"Rest and recharge","file":"05_rest_and_recharge","script":"When you're nervous about an interview, it can be tempting to stay up practicing or worrying about what might happen. But getting some rest, preparing your materials ahead of time, and setting an alarm can help you feel calmer and think more clearly. Think about what you can control tonight: your clothes, your route, your notes, and the time you plan to wake up. If your schedule or living situation makes this challenging, start with one small step that you can manage. Let's choose a routine that helps you start your interview on the right foot."},"lobby":{"title":"First impressions","file":"06_first_impressions","script":"Your interview can begin before you meet the person making the hiring decision. When you arrive, greet the front desk or the person who helps you check in. Be respectful to everyone, silence distractions, and pay attention to what's happening around you. A friendly greeting, a calm tone, and respectful communication help build trust. You don't need to act like someone else or force a particular kind of eye contact. Focus on showing that you are present, prepared, and considerate. Let's look at what professionalism looks like before the interview begins."},"one":{"title":"One-on-one interviewing","file":"07_one_on_one","script":"In a one-on-one interview, listen to the entire question before you respond. It's okay to pause and think for a moment. Answer clearly, using a real example when you can. One way to organize an example is S-A-R: situation, action, and result. Explain what happened, what you personally did, and what changed or what you learned. Experiences from school, caregiving, volunteering, or work can all help you tell your story. When asked to tell the interviewer about yourself, focus on a relevant strength, experience, and why the opportunity interests you. Let's practice these skills."},"panel":{"title":"Panel interviews","file":"08_panel_interviews","script":"A panel interview can feel different because several people are part of the conversation. The same communication skills still apply. Listen to the person asking the question, respond to that person, and acknowledge the other panelists as you speak in a way that feels comfortable for you. Keep your answers focused and connect your experience to what the employer needs. If you're unsure who asked a question or you didn't hear it clearly, it's okay to ask them to repeat it. Let's practice how to engage the full panel."},"virtual":{"title":"Virtual interviews","file":"09_virtual_interviews","script":"For a virtual interview, give yourself time to test the meeting link, camera, microphone, and internet connection. Find the quietest, most distraction-free space available to you, and turn off notifications. Position your device so the interviewer can see and hear you comfortably. If reliable internet, a quiet space, or a device is difficult to access, ask your career coach about possible options before the interview. And if the technology fails, calmly communicate with the employer as soon as possible. Let's identify the preparation steps that make a virtual interview go more smoothly."},"follow":{"title":"Following up","file":"10_follow_up","script":"After an interview, a short thank you message is a chance to reinforce your interest. Aim to send it within 24 hours when possible. Begin by thanking the interviewer for their time. Mention a specific detail you discussed so your message feels personal. Then, close by expressing your continued interest in the opportunity. Keep it brief, respectful, and genuine. Proofread the message and check the interviewer's name before sending. You do not have to write a long email. Let's build a simple follow-up message you can adapt after a real interview."},"complete":{"title":"Preparation checkpoint","file":"11_preparation_checkpoint","script":"Take a moment to recognize what you have practiced. You know how to stay reachable, respond professionally, plan ahead, communicate during different interview formats, and follow up after the conversation. You may still feel nervous, and that's okay. Confidence grows through preparation and practice, not by waiting until the nervousness goes away. Think about one skill you already feel stronger in, and one skill you want to develop further. Next, you'll put those ideas into a personal interview readiness plan that you can share with your career coach."},"reflection":{"title":"Readiness and mock interview","file":"12_readiness_and_practice","script":"Before you finish Interview Arena, reflect on how you feel about interviews now and what you will do before your next opportunity. Be honest about what feels comfortable and where you could use support. Save your readiness plan so you can review it or discuss it with your career coach. When you're ready, an optional mock interview will give you the opportunity to practice answering questions in a realistic conversation and receive feedback. Use that feedback to build on your strengths and keep improving. Every practice session is an opportunity to learn."}};
+const lessons={
+phone:{title:'Answer an employer’s call',prompt:'Which opening creates the strongest first impression?',choices:['What’s up?','Hello, this is Alex. Thank you for calling.','Yeah?'],correct:[1],why:'Answer clearly, identify yourself, and use a respectful tone.',context:'Before you answer, pause and identify yourself. Speak clearly, thank the caller, and be ready to confirm the interview details. Imagine an employer calls to schedule an interview.',points:25},
+email:{title:'Reply to an interview email',prompt:'Choose the most professional reply.',choices:['K.','Sounds good lol','Thank you for the invitation. I look forward to speaking with you. Please let me know if you need anything else.'],correct:[2],why:'Complete sentences, clear punctuation, and a professional tone build trust.',context:'Acknowledge the invitation, use complete sentences, and confirm the details. If the time, location, or link is unclear, ask for what you need.',points:25},
+awareness:{title:'Stay reachable',prompt:'Which habits help you avoid missing an interview invitation?',multi:2,choices:['Check email and voicemail regularly','Return employer messages promptly','Ignore unknown calls for several days','Use an inbox you never open'],correct:[0,1],why:'Opportunities can arrive by phone or email. Stay alert and respond promptly.',points:25},
+outfit:{title:'Plan what to wear',context:'Set out clean, well-cared-for clothes and shoes that are appropriate for the job. A polo and tidy trousers may work for retail; clean work clothes may fit a trades interview; a simple blouse or button-up may fit an office. Follow any employer instructions. You do not need an expensive outfit.',prompt:'What should be ready the night before?',multi:3,choices:['Clean, appropriate clothes','Clean shoes','Résumé and notes','A brand-new expensive outfit','Nothing—decide in the morning'],correct:[0,1,2],why:'Planning early reduces stress. Clean, appropriate clothing shows preparation. Clothes you already own, borrow, or find affordably can work just as well as new clothes.',points:15},
+questions:{title:'Prepare questions for the employer',context:'Thoughtful questions help you learn what to expect and show genuine interest. Prepare questions about the role, training, and what success looks like.',prompt:'Choose two thoughtful questions to ask the employer.',multi:2,choices:['What does success look like in this role?','How soon can I take vacation?','What does training look like?','Can I leave early on Fridays?'],correct:[0,2],why:'Strong questions show preparation and help you evaluate the opportunity. It is also reasonable to ask about scheduling, pay or benefits at an appropriate point.',points:15},
+route:{title:'Plan your travel',context:'Check the route, traffic or transit schedule, and arrival location. Plan extra time and identify a backup option if possible.',prompt:'Your route normally takes 25 minutes. What is the strongest plan?',choices:['Leave exactly 25 minutes before','Plan for delays and arrive 10–15 minutes early','Wait until the interview time to check traffic'],correct:[1],why:'Reliable candidates know the location, check traffic or transit, build in time, and keep a backup plan.',points:15},
+pma:{title:'Build a growth mindset',context:'A positive mindset is not pretending everything is easy. It means preparing, acknowledging nerves, and using each experience to improve.',prompt:'Which mindset supports long-term growth?',choices:['I only win if I get the job','Every outcome can build skill, wisdom, and confidence','A rejection means I should stop trying'],correct:[1],why:'Positive mental attitude means learning and growing regardless of the immediate outcome.',points:15},
+shrine:{title:'How confidence is built',context:'You can feel nervous and still act with confidence. Preparing, practicing, and showing up are skills that build confidence over time.',prompt:'What creates confidence over time?',choices:['Waiting until nervousness disappears','Preparing, practicing, and continuing to show up','Pretending you never make mistakes'],correct:[1],why:'Confidence is built through preparation, repetition, and resilience.',points:25},
+energy:{title:'Get ready the night before',prompt:'Which choice gives you the strongest interview start?',choices:['Stay up late gaming','Prepare tonight and protect your sleep','Skip preparation and hope for the best'],correct:[1],why:'Rest supports clear thinking, calm communication, and confidence.',points:25},
+lobby:{title:'Show professionalism from the start',prompt:'What should professionalism look like before the interview begins?',multi:3,choices:['Greet the front desk respectfully','Be polite to everyone you meet','Stay engaged and aware','Only act professionally once the interviewer arrives'],correct:[0,1,2],why:'Every interaction counts. Anyone you meet may influence the hiring decision.',points:25},
+one:{title:'Practice active listening',prompt:'Choose the strongest interview behavior.',choices:['Rush through answers so there is no silence','Listen fully, take a breath, and answer with a specific example','Avoid eye contact and keep answers to one word'],correct:[1],why:'Strong communication is attentive, specific, authentic, and concise. Comfortable ways of showing attention vary by individual.',points:25},
+panel:{title:'Engage the full panel',prompt:'How should you engage a panel?',choices:['Speak only to the person who asked the question','Include every panelist with eye contact and connect your experience to their needs','Choose one favorite panelist and ignore the others'],correct:[1],why:'Engage the full panel while keeping answers focused and relevant. Use comfortable, appropriate ways to acknowledge everyone.',points:25},
+virtual:{title:'Prepare for a virtual interview',prompt:'Select three essentials for a virtual interview.',multi:3,choices:['Test technology and audio','Use a clean, distraction-limited space','Position the camera for eye contact','Keep notifications on','Join from a noisy public place'],correct:[0,1,2],why:'Technology, environment, and presence work together. If a quiet space or reliable device is a barrier, ask your career coach about options.',points:25},
+follow:{title:'Draft your thank-you message',fields:['Thank the interviewer','Reference one specific topic','Express continued interest'],tips:[['Start with appreciation and name the interview or position.','Thank you for taking the time to speak with me today about the customer service position.'],['Mention one meaningful detail from the conversation.','I especially appreciated learning how the team supports new employees during training.'],['Close positively and professionally.','Our conversation strengthened my interest in the role, and I would be excited to contribute to the team.']],why:'A brief thank-you within 24 hours reinforces interest and helps you stand out.',points:25},
+sar:{title:'S.A.R. response practice',fields:['Situation — set the scene','Action — explain what you did','Result — share the outcome'],tips:[['Keep it brief: where were you, what was happening, and what needed attention?','During a school project, two teammates disagreed about how to finish the work.','At my volunteer shift, we became short-staffed during a busy period.'],['Focus on what you personally did—not what the whole group did.','I listened to both teammates and helped divide the remaining tasks.','I reorganized the work and asked where I could help most.'],['Share what changed, improved, or was learned.','We finished on time and both teammates contributed.','Customers were served more quickly, and the team stayed calm.']],why:'A clear Situation, Action, and Result turns your real experience into an interview-ready story.',points:0},
+story:{title:'Tell me about yourself',prompt:'Select the details that belong in a strong answer.',multi:3,choices:['A relevant strength','A useful experience or skill','Why this opportunity interests you','Every personal detail you can remember','A complaint about a past supervisor'],correct:[0,1,2],why:'Keep your answer concise, relevant, positive, and connected to the role.',points:0}
+};
+const loadout=[
+{id:'outfit',label:'Appropriate outfit',tip:'Choose clean, well-cared-for clothing and shoes that fit the role and workplace. You do not need a suit, formal shoes or new clothes unless the employer requires specific attire.',deep:'outfit',short:'Clothing and shoes'},
+{id:'resume',label:'Résumé folder',tip:'Bring a few clean copies so you can share your experience and give each interviewer something easy to reference.',short:'Copies and application'},
+{id:'notebook',label:'Notebook & pen',tip:'Capture names, questions, and important details so your follow-up can be accurate and personal.',short:'Notes and details'},
+{id:'questions',label:'Interview questions',tip:'Prepare thoughtful questions that show curiosity and preparation.',deep:'questions',short:'Ask about the role'},
+{id:'route',label:'Directions & route',tip:'Know the route, plan for delays, and arrive 10–15 minutes early.',deep:'route',short:'Travel and timing'},
+{id:'pma',label:'Positive mindset',tip:'Prepare, breathe, and treat every outcome as a chance to grow.',deep:'pma',short:'Confidence and growth'}
+];
+const bonusVideos={
+monster:{title:'Avoiding Missed Interview Opportunities',url:'https://youtube.com/shorts/89toMiXzwKI?si=vCtiHIfxlILuYr_R',desc:'Avoid missed interview communications.'},
+lobbyBody:{title:'First Impressions & Body Language',url:'https://youtu.be/HG68Ymazo18?si=7cNzSfaRV097y3CJ',desc:'Explore professional communication and first impressions.'},
+lobbyPrep:{title:'Interview Preparation Bonus',url:'https://youtu.be/DzbFBgGUGdU?si=sfHAqBTXcbvR2AmS',desc:'Explore additional ways to prepare for an interview.'},
+virtualEmployer:{title:'Virtual Interviewing Employer',url:'https://youtu.be/xNGrePi32ho?si=KdKiuolLmI_UpEys',desc:'Learn what employers notice in virtual interviews.'}
+};
+const blank=()=>({scene:0,furthest:0,xp:0,earned:[],done:[],answers:{},flips:[],videos:[],reflection:{confidence:'',strength:'',next:'',coach:''},complete:false,settings:{media:true},startedAt:new Date().toISOString(),savedAt:new Date().toISOString()});
+let state=blank(),activeLoadout=null,openDeep=false,feedback={},toastTimer=null,mobileOpen=false,storageWarning=false;
+
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const done=id=>state.done.includes(id);
+let classroomSeq=0;const save=()=>{state.savedAt=new Date().toISOString();classroomSend('save',{seq:++classroomSeq,snapshot:state})};
+function toast(s){clearTimeout(toastTimer);document.getElementById('toast').textContent=s;toastTimer=setTimeout(()=>document.getElementById('toast').textContent='',3200)}
+function earn(id,amount){if(amount>0&&!state.earned.includes(id)){state.earned.push(id);state.xp+=amount;toast('+'+amount+' Learning Points');return true}return false}
+function markDone(id,amount=0){if(!done(id))state.done.push(id);earn(id,amount);save()}
+function ready(i=state.scene){const s=scenes[i];return s.id==='entry'?done('entry'):(s.required||[]).every(done)}
+function completedCount(){return scenes.filter((s,i)=>ready(i)).length}
+function step(i){if(i<0||i>state.furthest||i>11)return;state.scene=i;if(document.getElementById('prepModal')?.open)closePrep();activeLoadout=null;openDeep=false;feedback={};mobileOpen=false;save();render(true)}
+function next(){if(state.scene===0&&!done('entry'))markDone('entry',0);if(!ready())return;if(state.scene===11)return;state.furthest=Math.max(state.furthest,state.scene+1);step(state.scene+1)}
+function back(){if(state.scene>0)step(state.scene-1)}
+function toggleNav(){mobileOpen=!mobileOpen;renderSide()}
+function renderSide(){const side=document.getElementById('side');side.classList.toggle('open',mobileOpen);const n=completedCount();let last='';side.innerHTML='<div class="layout-row"><div><div class="eyebrow">My learning</div><h2>Interview Arena</h2></div><button class="mobile secondary" aria-expanded="'+mobileOpen+'" onclick="toggleNav()">Lessons</button></div><div class="track" role="progressbar" aria-label="Required learning completed" aria-valuenow="'+n+'" aria-valuemax="12"><i style="width:'+n/12*100+'%"></i></div><p class="small" style="margin:8px 0 0">'+n+' of 12 sections completed</p><nav aria-label="Lesson navigation">'+scenes.map((s,i)=>{let group=s.group!==last?'<div class="navgroup">'+esc(s.group)+'</div>':'';last=s.group;return group+'<button class="nav '+(i===state.scene?'active':'')+'" '+(i>state.furthest?'disabled':'')+' '+(i===state.scene?'aria-current="step"':'')+' onclick="step('+i+')"><span class="nav-num">'+(i+1)+'</span><span class="navtext">'+esc(s.nav)+'</span><span class="done">'+(ready(i)?'✓':i>state.furthest?'·':'')+'</span></button>'}).join('')+'</nav>';}
+function photo(atlas,index,label){const key=atlas==='prep'?PREP_IMAGE_NAMES[index]:'hero';return '<div class="photo-crop"><img data-ia-image="'+esc(key)+'" alt="'+esc(label)+'" loading="lazy" referrerpolicy="no-referrer"></div>'}
+function renderHero(s){const [asset,index]=heroPhotos[s.id];return '<section class="hero"><div><div class="eyebrow">Interview Arena · '+esc(s.group)+'</div><h1>'+esc(s.title)+'</h1><p>'+esc(s.intro)+'</p></div><div class="hero-image">'+photo(asset,index,s.nav+' illustrated real-world example')+'</div></section>'}
+function renderNarration(s){const n=novaLessons[s.id],enabled=state.settings.media;return '<section class="panel narration nova-strip no-print" id="novaLesson"><div class="nova-copy"><span class="nova-mark" aria-hidden="true">N</span><div><div class="eyebrow">Learn with Nova</div><h3>'+esc(n.title)+'</h3><p class="small">Understand the skill before putting it into practice.</p></div></div><div class="media-row"><label><input type="checkbox" '+(enabled?'checked':'')+' onchange="toggleMedia(this.checked)"> Show Nova video</label><span id="media-status" class="media-status" role="status">Loading private lesson media…</span><a id="media-login" class="media-login" href="'+esc(MEDIA_LOGIN)+'" target="_blank" rel="noopener" hidden>Sign in to Level Up</a><button id="media-retry" class="secondary media-retry" onclick="loadCurrentMedia(true)" hidden>Retry media</button></div>'+(enabled?'<video id="nova-video" controls playsinline preload="metadata" crossorigin="anonymous" aria-label="'+esc(n.title)+'"></video>':'')+(enabled?'<details><summary>Read the transcript</summary><div class="nova-transcript"><p>'+esc(n.script)+'</p></div></details>':'<div class="nova-transcript"><p>'+esc(n.script)+'</p></div>')+'</section>'}
+function toggleMedia(value){state.settings.media=value;save();render(false)}
+function lessonInner(id){const l=lessons[id],selected=state.answers[id]||[],complete=done(id),m=feedback[id];let html='<div class="panel-head"><div><h3>'+esc(l.title)+'</h3>'+(l.context?'<p class="muted">'+esc(l.context)+'</p>':'')+'</div><span class="tag '+(l.points===0?'ghost':'')+'">'+(complete?'✓ Saved':l.points?'+'+l.points+' Learning Points':'Optional practice')+'</span></div>';
+if(l.choices){html+='<p><strong>'+esc(l.prompt)+'</strong></p><p class="small">'+(l.multi?'Choose '+l.multi+' answers.':'Choose the strongest response.')+'</p><div class="choices" role="group" aria-label="'+esc(l.prompt)+'">'+l.choices.map((c,i)=>'<button class="choice '+(l.multi?'multi ':'')+(selected.includes(i)?'selected ':'')+(complete&&l.correct.includes(i)?'complete':'')+'" aria-pressed="'+selected.includes(i)+'" '+(complete?'disabled':'')+' id="choice-'+id+'-'+i+'" onclick="choose(\''+id+'\','+i+')"><span class="mark" aria-hidden="true">'+(selected.includes(i)?'✓':'')+'</span><span>'+esc(c)+'</span></button>').join('')+'</div>'+(complete?'':'<button class="primary" onclick="submitChoice(\''+id+'\')">Check my answer</button>');}
+else{html+='<p class="small">Write in your own words. You can use the examples for guidance.</p>'+l.fields.map((f,i)=>'<label class="field"><span class="field-top"><span>'+esc(f)+'</span><button class="textbutton" type="button" aria-expanded="false" onclick="toggleTip(\''+id+'\','+i+',this)">Show me how</button></span><textarea id="field-'+id+'-'+i+'" oninput="cacheField(\''+id+'\','+i+',this.value)" placeholder="Write your own response…">'+esc(selected[i]||'')+'</textarea></label><div class="tip" id="tip-'+id+'-'+i+'" hidden><strong>Nova’s guidance</strong>'+l.tips[i].map(t=>'<p>'+esc(t)+'</p>').join('')+'</div>').join('')+'<button class="primary" onclick="submitFields(\''+id+'\')">'+(complete?'Update my response':'Save my response')+'</button>';}
+if(complete)html+='<div class="feedback" role="status"><strong>✓ '+(l.points?'Skill completed':'Practice saved')+'</strong>'+esc(l.why)+'</div>';else if(m)html+='<div class="feedback warn" role="status">'+esc(m)+'</div>';return html;}
+function lessonPanel(id,extra=''){return '<section class="panel activity '+extra+'"><div class="eyebrow">Put it into practice</div>'+lessonInner(id)+'</section>'}
+function choose(id,i){if(done(id))return;const l=lessons[id];let a=state.answers[id]||[];if(l.multi){if(a.includes(i))a=a.filter(x=>x!==i);else if(a.length<l.multi)a=[...a,i];else{feedback[id]='Choose only '+l.multi+' responses. Deselect one first.';render(false);return}}else a=[i];state.answers[id]=a;delete feedback[id];save();render(false)}
+function submitChoice(id){const l=lessons[id],a=state.answers[id]||[];if(a.length!==l.correct.length||!l.correct.every(x=>a.includes(x))){feedback[id]='Not quite. Re-read the situation and consider which response best demonstrates preparation or professionalism.';render(false);return}delete feedback[id];markDone(id,l.points);render(false)}
+function toggleTip(id,i,b){const t=document.getElementById('tip-'+id+'-'+i);t.hidden=!t.hidden;b.setAttribute('aria-expanded',String(!t.hidden));b.textContent=t.hidden?'Show me how':'Hide guidance'}
+function cacheField(id,i,value){const a=state.answers[id]||[];a[i]=value;state.answers[id]=a;save()}
+function submitFields(id){const l=lessons[id],values=l.fields.map((f,i)=>(document.getElementById('field-'+id+'-'+i)?.value||'').trim());if(values.some(x=>!x)){feedback[id]='Complete each part of the response before saving.';render(false);return}state.answers[id]=values;delete feedback[id];markDone(id,l.points);render(false)}
+function bonusPanel(ids){return '<section class="panel bonus"><div class="panel-head"><div><h2>Optional learning videos</h2><p class="muted">Explore an extra example to reinforce what you learned.</p></div><span class="tag gold">+15 Learning Points each</span></div><div class="resources">'+ids.map(id=>{const v=bonusVideos[id],view=state.videos.includes(id);return '<div class="resource"><strong>'+esc(v.title)+'</strong><div class="small">'+esc(v.desc)+'</div><button onclick="openBonus(\''+id+'\')">'+(view?'✓ Open again':'Open video · +15 Learning Points')+' ↗</button></div>'}).join('')+'</div><p class="small" style="margin:10px 0 0">Opens the external video. This is a supplemental video hosted on an external website.</p></section>'}
+function openBonus(id){const v=bonusVideos[id];if(!v)return;if(classroomStaff){classroomSend('district_bonus',{id});return}window.open(v.url,'_blank','noopener,noreferrer');if(!state.videos.includes(id))state.videos.push(id);earn('video:'+id,15);save();render(false)}
+function openLoad(id){if(!loadout.some(c=>c.id===id))return;activeLoadout=id;openDeep=false;const key='flip:'+id;markDone(key,10);if(!state.flips.includes(id))state.flips.push(id);save();render(false);const dialog=document.getElementById('prepModal');dialog.classList.toggle('outfit-dialog',id==='outfit');if(!dialog.open){dialog.showModal();dialog.scrollTop=0}document.getElementById('prepModalTitle')?.focus({preventScroll:true})}
+function showDeep(){openDeep=true;renderPrepDialog(true)}
+function closePrep(){const id=activeLoadout;activeLoadout=null;openDeep=false;const dialog=document.getElementById('prepModal');if(dialog.open)dialog.close();if(id)document.getElementById('prep-card-'+id)?.focus({preventScroll:true})}
+function outfitExamples(){const examples=[['Retail & service','Clean polo or simple knit top, tidy trousers, and clean closed-toe shoes.'],['Skilled trades & warehouse','Clean work shirt or polo, practical trousers or clean dark jeans where appropriate, and sturdy clean shoes. Follow any safety or footwear instructions.'],['Office & customer service','Neat button-up or blouse with clean trousers and simple shoes. A suit or tie generally is not needed unless requested.']];return '<div class="outfit-intro"><div class="eyebrow">Learn</div><h3>Dress for the job, not the price tag</h3><p>'+esc(loadout.find(c=>c.id==='outfit').tip)+'</p><span class="tag">✓ 10 Learning Points earned</span></div><div class="outfit-examples">'+examples.map(([role,desc],i)=>'<div class="outfit-example"><img class="outfit-photo" data-ia-image="'+esc(OUTFIT_IMAGE_NAMES[i])+'" alt="'+esc(role+' examples of clean, appropriate men’s and women’s interview outfits, including shoes')+'" referrerpolicy="no-referrer"><div class="outfit-caption"><strong>'+esc(role)+'</strong><span>'+esc(desc)+'</span></div></div>').join('')+'</div><div class="outfit-advice"><strong>Use what you have.</strong> Look for clothes that are clean, fit comfortably, and are in good condition. These are examples, not rules about gender or a requirement to buy anything. If you are unsure what to wear or need clothing support, ask the employer or your career coach.</div>'}
+function renderPrepDialog(scrollDeep=false){const c=loadout.find(x=>x.id===activeLoadout);if(!c)return;const d=document.getElementById('prepModal'),y=d.scrollTop||0,i=loadout.indexOf(c),body=document.getElementById('prepModalBody');body.innerHTML='<div class="modal-head"><h2 id="prepModalTitle" tabindex="-1">'+esc(c.label)+'</h2><button type="button" class="close-modal" aria-label="Close preparation lesson" onclick="closePrep()">×</button></div><div class="modal-content">'+(c.id==='outfit'?outfitExamples():'<div class="modal-learn">'+photo('prep',i,c.label+' preparation example')+'<div><div class="eyebrow">Learn</div><h3>Why it matters</h3><p>'+esc(c.tip)+'</p><span class="tag">✓ 10 Learning Points earned</span></div></div>')+(c.deep?(openDeep?'<div class="panel-sub" id="applyPractice" tabindex="-1"><div class="eyebrow">Apply</div>'+lessonInner(c.deep)+'</div>':'<div class="panel-sub"><h3>Put this skill into practice</h3><p class="small">Try a quick optional scenario to reinforce what you learned.</p><button class="'+(done(c.deep)?'secondary':'primary')+'" onclick="showDeep()">'+(done(c.deep)?'✓ Review practice':'Explore More · +15 Learning Points')+'</button></div>'):'')+(!c.deep||openDeep||done(c.deep)?'<div class="modal-actions"><button class="primary" onclick="closePrep()">Keep Exploring</button></div>':'')+'</div>';loadCurrentMedia();if(scrollDeep){document.getElementById('applyPractice')?.focus({preventScroll:true});document.getElementById('applyPractice')?.scrollIntoView({block:'start',behavior:'smooth'})}else{d.scrollTop=y}}
+function prep(){const n=loadout.filter(x=>done('flip:'+x.id)).length;return '<section class="panel activity"><div class="panel-head"><div><h2>Build your preparation checklist</h2><p class="muted">Explore each of the six items and learn how it helps you prepare.</p></div><span class="tag">'+n+' of 6 explored</span></div><div class="cards photo-cards">'+loadout.map((x,i)=>'<button id="prep-card-'+x.id+'" class="tile '+(done('flip:'+x.id)?'checked':'')+'" aria-haspopup="dialog" onclick="openLoad(\''+x.id+'\')">'+photo('prep',i,x.label+' preparation example')+'<span class="tile-copy"><strong>'+esc(x.label)+'</strong><span>'+esc(x.short)+'</span><span class="checkmark">'+(done('flip:'+x.id)?'✓ Explored':'+10 Learning Points')+(x.deep&&done(x.deep)?' · Practice complete':'')+'</span></span></button>').join('')+'</div><div class="track"><i style="width:'+n/6*100+'%"></i></div><p class="small" style="margin:12px 0 0">Explore all six cards to continue. Try the four optional practice activities for an additional 15 Learning Points each.</p></section>'+(n===6?'<section class="panel bonus"><div class="eyebrow">Optional confidence challenge</div>'+lessonInner('shrine')+'</section>':'')}
+function intro(){return '<section class="panel"><h2>What will I learn?</h2><div class="group-list"><div><strong>Respond professionally</strong>Stay reachable, recognize opportunities, and respond professionally by phone and email.</div><div><strong>Prepare with confidence</strong>Plan your materials, timing, mindset and questions.</div><div><strong>Communicate your skills</strong>Practice common interview formats and strong responses.</div><div><strong>Follow up and improve</strong>Write a thank-you, reflect on your growth, and prepare for a mock interview.</div></div><div class="why"><strong>Why should I care?</strong>Interviewing is a learnable skill. Every conversation is a chance to show what you can do, learn about the employer and decide whether the opportunity fits your goals.</div><h3>How will I use it?</h3><p>Work through practical scenarios, make decisions, and apply the skills to a real interview. You will leave with a personal readiness review you can discuss with your career coach.</p></section><section class="panel"><div class="panel-head"><div><h2>Practice at your own pace</h2><p class="muted">Complete the required activities in order. Revisit any completed section to review or extend your learning.</p></div><span class="tag">530 Learning Points</span></div><p><strong>Optional mock interview:</strong> Earn 200 additional Learning Points by putting your interview skills into practice.</p></section>'}
+function completePanel(){return '<section class="panel activity"><div class="panel-head"><div><h2>Review your preparation</h2><p class="muted">You’ve completed the essential interview preparation activities.</p></div><span class="tag">'+(done('complete')?'✓ Completed':'+25 Learning Points')+'</span></div><ul class="detail-list"><li>Respond to employer invitations and stay reachable.</li><li>Prepare your clothing, materials, questions, route and mindset.</li><li>Make a strong first impression and communicate in different interview formats.</li><li>Follow up professionally.</li></ul>'+(done('complete')?'<div class="feedback">✓ Preparation checkpoint complete. Your final readiness reflection is next.</div>':'<button class="primary" onclick="finishCheckpoint()">Complete preparation checkpoint</button>')+'</section>'}
+function finishCheckpoint(){markDone('complete',25);render(false)}
+function reflectionForm(){const r=state.reflection;return '<section class="panel activity"><div class="panel-head"><div><h2>Reflect on your interview readiness</h2><p class="muted">Think about what has changed and how you can use your new skills.</p></div><span class="tag">'+(state.complete?'✓ Saved':'+75 Learning Points')+'</span></div><label class="field">How confident do you feel about your next interview?<select id="confidence" onchange="cacheReflection(\'confidence\',this.value)"><option value="">Choose one</option>'+['Very confident','More confident than before','Still building confidence'].map(x=>'<option '+(r.confidence===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>'+[['strength','Which interview skill grew the most?'],['next','What will you do before your next interview?'],['coach','What would you like to discuss with your career coach?']].map(([k,l])=>'<label class="field">'+esc(l)+'<textarea id="ref-'+k+'" oninput="cacheReflection(\''+k+'\',this.value)" placeholder="Your reflection…">'+esc(r[k])+'</textarea></label>').join('')+'<button class="primary" onclick="finishReflection()">'+(state.complete?'Update my readiness plan':'Complete Interview Arena')+'</button>'+(feedback.reflection?'<div class="feedback warn" role="status">'+esc(feedback.reflection)+'</div>':'')+'</section>'}
+function cacheReflection(k,v){state.reflection[k]=v;save()}
+function finishReflection(){const keys=['confidence','strength','next','coach'];if(keys.some(k=>!String(state.reflection[k]||'').trim())){feedback.reflection='Complete each reflection before finishing.';render(false);return}for(const k of keys)state.reflection[k]=String(state.reflection[k]).trim();state.complete=true;delete feedback.reflection;markDone('reflection',75);save();render(false);document.getElementById('report')?.scrollIntoView({block:'start',behavior:'smooth'})}
+function report(){const r=state.reflection,written=[['S.A.R. — Situation',state.answers.sar?.[0]],['S.A.R. — Action',state.answers.sar?.[1]],['S.A.R. — Result',state.answers.sar?.[2]],['Follow-up — Thank you',state.answers.follow?.[0]],['Follow-up — Specific topic',state.answers.follow?.[1]],['Follow-up — Continued interest',state.answers.follow?.[2]]].filter(x=>x[1]);const optional=loadout.filter(x=>x.deep&&!done(x.deep)).map(x=>x.label);if(!done('shrine'))optional.push('Confidence challenge');Object.entries(bonusVideos).forEach(([id,v])=>{if(!state.videos.includes(id))optional.push(v.title)});return '<section id="report" class="panel printable"><div class="panel-head"><div><div class="eyebrow">Level Up · Interview Arena</div><h2>My Interview Readiness Review</h2><p class="muted">Completed · '+state.xp+' Learning Points earned </p></div><span class="tag">✓ Complete</span></div><div class="report-grid">'+[['Confidence',r.confidence],['Skill growth',r.strength],['Next preparation step',r.next],['Coach conversation',r.coach]].map(([a,b])=>'<div><b>'+esc(a)+'</b><p>'+esc(b)+'</p></div>').join('')+'</div><h3>My written practice</h3>'+written.map(([a,b])=>'<div class="report-row"><b>'+esc(a)+'</b><span>'+esc(b)+'</span></div>').join('')+'<div class="panel-sub"><h3>Keep exploring</h3><p>'+esc(optional.length?'Optional opportunities to review: '+optional.join(', ')+'.':'You explored all available extended learning.')+'</p></div><button class="primary no-print" onclick="window.print()">Print or save as PDF</button></section>'}
+function capstone(){return '<section class="panel capstone"><div class="panel-head"><div><div class="eyebrow">Optional live practice</div><h2>Meet Jacqueline: Your mock interviewer</h2><p>Put your interview skills into practice with Jacqueline, a virtual interviewer. Answer interview questions and receive feedback to help you prepare for a real interview.</p></div><span class="tag gold">200 Learning Points</span></div><div class="feedback"><strong>What to expect</strong>Practice communicating your strengths, reflect on your responses, and identify one next step.</div><button class="primary" onclick="launchMock()">Start mock interview</button> <button class="secondary" onclick="showCapstoneDetails()">See how the mock interview works</button><div id="capstone-detail" class="tip" hidden><strong>Mock interview</strong><p>When you start the live activity, be ready to speak your answers. You can practice again whenever you want to build confidence.</p><p class="small">A verified completed interview can earn the practice credit once.</p></div></section>'}
+function launchMock(){if(!state.complete||classroomStaff)return;save();classroomSend('mock')}
+function showCapstoneDetails(){const el=document.getElementById('capstone-detail');el.hidden=!el.hidden}
+function content(s){switch(s.id){
+case 'entry':return intro();
+case 'invitation':return lessonPanel('phone')+lessonPanel('email');
+case 'awareness':return lessonPanel('awareness')+bonusPanel(['monster']);
+case 'prepare':return prep();
+case 'energy':return lessonPanel('energy');
+case 'lobby':return lessonPanel('lobby')+bonusPanel(['lobbyBody','lobbyPrep']);
+case 'one':return lessonPanel('one')+'<section class="panel practice-panel"><div class="panel-head"><div><h2>Practice telling your story</h2><p class="muted">Build a short example from work, school, volunteering, caregiving or another real-life experience. You do not need formal work experience to have a useful story.</p></div><span class="tag ghost">Optional · practice</span></div><div class="why"><strong>Use S.A.R. to answer behavioral questions</strong>Situation: what happened? Action: what did you do? Result: what changed or what did you learn?</div>'+lessonInner('sar')+'<div class="panel-sub">'+lessonInner('story')+'</div></section>';
+case 'panel':return lessonPanel('panel');
+case 'virtual':return lessonPanel('virtual')+bonusPanel(['virtualEmployer']);
+case 'follow':return lessonPanel('follow')+'<section class="panel"><h2>Before you send it</h2><p>Check the interviewer’s name, use a clear subject line, proofread, and send the message within 24 hours when possible.</p><div class="why"><strong>Suggested subject:</strong>Thank you — [Position] interview</div></section>';
+case 'complete':return completePanel();
+case 'reflection':return reflectionForm()+(state.complete?report()+capstone():'<section class="panel capstone"><h2>Next: Optional mock interview</h2><p class="muted">Complete your readiness reflection to unlock the optional mock interview.</p><span class="tag gold">200 Learning Points</span></section>');
+default:return '';
+}}
+function gateText(s){if(s.id==='entry')return 'Ready to begin your interview preparation.';if(ready())return s.id==='reflection'?'✓ Interview Arena complete. Your readiness plan is ready to review.':'✓ Required activities complete. You can continue.';const n=(s.required||[]).filter(done).length;return (s.required||[]).length>1?n+' of '+s.required.length+' required activities complete.':'Complete the required activity to continue.'}
+function renderFooter(s){const r=ready();return '<footer class="footer no-print"><p class="gate '+(r||s.id==='entry'?'ok':'')+'" role="status">'+esc(gateText(s))+'</p><div class="layout-row"><button class="secondary" onclick="back()" '+(state.scene===0?'disabled':'')+'>← Previous</button>'+(state.scene===11?(state.complete?'<button class="primary" onclick="document.getElementById(\'report\').scrollIntoView({behavior:\'smooth\'})">View readiness review</button>':'<button class="primary" disabled>Complete reflection first</button>'):'<button class="primary" onclick="next()" '+(r||s.id==='entry'?'':'disabled')+'>'+(s.id==='entry'?'Start Interview Arena':'Continue →')+'</button>')+'</div></footer>'}
+function render(toTop=false){const y=window.scrollY,s=scenes[state.scene],main=document.getElementById('main'),oldNova=document.getElementById('novaLesson'),sameScene=main.dataset.scene===s.id,oldPlayer=oldNova?.querySelector('video'),wasPlaying=oldPlayer&&!oldPlayer.paused&&state.settings.media;const lastFocus=document.activeElement?.id;document.getElementById('pointTotal').textContent=state.xp.toLocaleString();renderSide();if(sameScene&&oldNova&&oldNova.dataset.enabled===String(state.settings.media)){document.getElementById('lessonBody').innerHTML=content(s)+renderFooter(s)}else{main.innerHTML=renderHero(s)+renderNarration(s)+'<div id="lessonBody">'+content(s)+renderFooter(s)+'</div><div class="preview-note">Your progress is shared with Level Up.</div>';main.dataset.scene=s.id;const nova=document.getElementById('novaLesson');if(nova)nova.dataset.enabled=String(state.settings.media)}
+if(activeLoadout&&s.id==='prepare')renderPrepDialog();loadCurrentMedia();if(toTop){window.scrollTo({top:0,behavior:'instant'});main.querySelector('h1')?.setAttribute('tabindex','-1');main.querySelector('h1')?.focus({preventScroll:true})}else{requestAnimationFrame(()=>{window.scrollTo({top:y,behavior:'instant'});if(lastFocus&&document.getElementById(lastFocus)&&!document.getElementById(lastFocus).disabled)document.getElementById(lastFocus).focus({preventScroll:true})})}}
+function resetPreview(){document.getElementById('confirmReset').close();state=blank();activeLoadout=null;openDeep=false;feedback={};save();render(true)}
+document.getElementById('prepModal').addEventListener('cancel',e=>{e.preventDefault();closePrep()});
+window.addEventListener('message',e=>{const m=e.data;if(e.origin!==classroomOrigin||e.source!==parent||m?.channel!=="levelup-ia-classic-v1"||m.nonce!==classroomNonce)return;if(m.type==='init'){state={...blank(),...m.snapshot,settings:{...blank().settings,...m.snapshot.settings}};render(true)}});classroomSend('ready');
+</script>
+<script>
+ document.body.classList.add(classroomStaff?'classroomStaff':'classroomParticipant');
+ let classroomCurrentRevision=0;
+ window.addEventListener('message',e=>{
+  const m=e.data;if(e.origin!==classroomOrigin||e.source!==parent||m?.channel!=="levelup-ia-classic-v1"||m.nonce!==classroomNonce)return;
+  if(m.type==='district_navigate'){
+   const i=m.page;if(!Number.isInteger(i)||i<0||i>=12)return;
+   if(classroomStaff){document.querySelectorAll('dialog[open]').forEach(d=>d.close());state.scene=i;render(true);window.scrollTo(0,0)}
+   else if(i!==state.scene){if(i<=state.furthest){step(i)}else classroomSend('district_gate',{page:i,current:state.scene})}
+   classroomSend('district_position',{page:state.scene,complete:Boolean(ready())});
+  }else if(m.type==='district_video'&&classroomStaff&&m.page===state.scene){
+   const v=document.querySelector('video');if(!v){classroomSend('district_video_status',{status:'Video is still loading. Press Play again.'});return}
+   if(m.command==='pause'){v.pause();return}
+   if(m.command==='restart')v.currentTime=0;
+   v.scrollIntoView({block:'center'});nativePlay.call(v).then(()=>classroomSend('district_video_status',{status:'Playing on shared screen'})).catch(()=>classroomSend('district_video_status',{status:'Tap Play on the shared display to enable audio.',blocked:true}));
+  }else if(m.type==='district_scroll'&&classroomRole==='display'&&m.page===state.scene){
+   const max=Math.max(0,document.documentElement.scrollHeight-innerHeight);window.scrollTo(0,max*Math.min(1,Math.max(0,Number(m.ratio)||0)));
+  }
+ });
+ let scrollPending=false;
+ if(classroomRole==='facilitator')window.addEventListener('scroll',()=>{if(scrollPending)return;scrollPending=true;requestAnimationFrame(()=>{scrollPending=false;classroomSend('district_scroll',{page:state.scene,ratio:scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)})})},{passive:true});
+ // The native frame saves through its existing bridge; this carries only current lesson status.
+ document.addEventListener('click',()=>{setTimeout(()=>classroomSend('district_position',{page:state.scene,complete:Boolean(ready())}),0)});
+ </script></body>
+</html>

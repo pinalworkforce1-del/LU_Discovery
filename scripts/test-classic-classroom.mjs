@@ -26,7 +26,7 @@ const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
 const moduleScript=name=>read(name).match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import .*?;\s*$/gm,'');
 function element(tag='div'){
  return {tag,style:{},attrs:{},hidden:false,disabled:false,children:[],className:'',textContent:'',value:'',classList:{set:new Set(),add(...s){s.forEach(x=>this.set.add(x))},remove(...s){s.forEach(x=>this.set.delete(x))},contains(x){return this.set.has(x)},toggle(x,force){const add=force??!this.set.has(x);add?this.add(x):this.remove(x);return add}},
- append(...xs){this.children.push(...xs)},replaceChildren(...xs){this.children=xs;if(this.tag==='select')this.value=xs[0]?.value||''},
+ append(...xs){this.children.push(...xs)},appendChild(x){this.children.push(x);return x},replaceChildren(...xs){this.children=xs;if(this.tag==='select')this.value=xs[0]?.value||''},
  getAttribute(k){return this.attrs[k]??null},removeAttribute(k){delete this.attrs[k]},setAttribute(k,v){this.attrs[k]=v},get src(){return this.attrs.src||''},set src(v){this.attrs.src=v},
  addEventListener(k,fn){this[k]=fn},querySelectorAll(sel){return sel==='[data-choice]'?this.children.filter(c=>c.dataset?.choice!==undefined):[]},querySelector(){return null}};
 }
