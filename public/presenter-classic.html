@@ -9,36 +9,72 @@
 #heading small{color:#8de6d8;letter-spacing:.12em;font-weight:850}#heading h1{font-size:clamp(27px,4vw,54px);margin:5px 0 6px}#heading p{font-size:clamp(14px,1.5vw,21px);margin:0;color:#d6e7ee}
 #tag{position:absolute;top:2%;right:2%;border:1px solid #ffffff65;background:#102d49e9;border-radius:99px;padding:8px 14px;font-size:12px}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#050d1e;display:none}
-#resultsOverlay{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:clamp(16px,4vw,64px);background:#071524e9;color:#fff}
-#resultsOverlay.visible{display:flex}
-#resultsPanel{width:min(960px,100%);max-height:95vh;overflow:auto;background:linear-gradient(145deg,#123652,#0a1d33);border:2px solid #79dccb;border-radius:22px;padding:clamp(20px,3vw,36px);box-shadow:0 22px 70px #000a}
-#resultsPanel .eyebrow{color:#89e7d6;text-transform:uppercase;letter-spacing:.12em;font-size:13px;font-weight:900}
-#resultsPanel h2{font-size:clamp(24px,3vw,43px);margin:7px 0 10px}
-#resultsPanel p{color:#b7d2df;margin:0 0 24px}
-.resultLine{display:grid;grid-template-columns:minmax(170px,1fr) minmax(120px,2fr) 35px;gap:16px;align-items:center;margin:17px 0}
-.resultLine span{font-size:clamp(13px,1.4vw,20px)}
-.resultTrack{height:20px;border-radius:99px;background:#29465a;overflow:hidden}
+#resultsOverlay{position:absolute;inset:0;z-index:30;display:none;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:center;gap:clamp(12px,2vw,32px);padding:clamp(12px,2.4vw,40px);background:#071524;color:#fff;overflow:auto}
+#resultsOverlay.visible{display:grid}
+#resultsArtwork{position:relative;margin:0;align-self:stretch;min-width:0;min-height:0;border:1px solid #365b70;border-radius:18px;background:#0a192b;overflow:hidden;display:grid;place-items:center}
+#resultsImage{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#resultsImage[hidden],#resultsImageStatus[hidden]{display:none}
+#resultsImageStatus{color:#b7d2df;text-align:center;padding:16px;font-size:clamp(14px,1.4vw,20px)}
+#resultsPanel{min-width:0;width:100%;max-height:100%;overflow:auto;background:linear-gradient(145deg,#123652,#0a1d33);border:2px solid #79dccb;border-radius:20px;padding:clamp(16px,2.2vw,34px);box-shadow:0 16px 46px #0007}
+#resultsPanel .eyebrow{color:#89e7d6;text-transform:uppercase;letter-spacing:.09em;font-size:clamp(11px,1vw,14px);font-weight:900}
+#resultsPanel h2{font-size:clamp(23px,2.5vw,42px);line-height:1.15;margin:9px 0 10px;overflow-wrap:anywhere}
+#resultsPanel p{color:#b7d2df;margin:0 0 clamp(12px,2vh,24px);font-size:clamp(13px,1.2vw,19px)}
+.resultLine{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;margin:clamp(10px,2.1vh,22px) 0}
+.resultLine span{font-size:clamp(14px,1.4vw,22px);line-height:1.3}
+.resultTrack{grid-row:2;grid-column:1/-1;height:clamp(9px,1.6vh,18px);border-radius:99px;background:#29465a;overflow:hidden}
 .resultTrack i{height:100%;display:block;background:#7ce0c5;transition:width .3s}
-.resultLine b{font-size:23px;text-align:right}
-@media(max-width:580px){.resultLine{grid-template-columns:1fr 1fr 30px;gap:7px}.resultLine span{font-size:12px}}
+.resultLine b{grid-row:1;grid-column:2;font-size:clamp(17px,2vw,29px);text-align:right}
+@media(max-width:700px){#resultsOverlay{grid-template-columns:1fr;grid-template-rows:minmax(180px,40vh) auto;align-items:start}#resultsPanel{overflow:visible;max-height:none}}
 
 </style></head><body>
 <section id="map" aria-label="Classic classroom map"><img id="city" alt="Level Up Classic Opportunity City" src="https://pinalworkforce1-del.github.io/Level_Up_Portal/opportunity-city/alternate-city.webp"><span id="tag">Level Up Live · Classic · Connecting…</span><div id="heading"><small>LEVEL UP LIVE · CLASSIC JOURNEY</small><h1>Welcome to Opportunity City</h1><p>Watch the shared screen. Your facilitator will launch the next destination.</p></div></section>
-<iframe id="course" title="Classic Discovery classroom presentation" allow="autoplay; fullscreen"></iframe><section id="resultsOverlay" aria-live="polite"><div id="resultsPanel"><div class="eyebrow">Classic Discovery · Anonymous classroom results</div><h2 id="resultsTitle">Strengths in Action</h2><p id="resultsMeta">Participants responded</p><div id="resultsChart"></div></div></section>
+<iframe id="course" title="Classic Discovery classroom presentation" allow="autoplay; fullscreen"></iframe><section id="resultsOverlay" aria-live="polite"><figure id="resultsArtwork"><img id="resultsImage" alt="" referrerpolicy="no-referrer" hidden><span id="resultsImageStatus">Loading current illustration…</span></figure><div id="resultsPanel"><div class="eyebrow">Strengths in Action · Anonymous classroom results</div><h2 id="resultsTitle">Strengths in Action</h2><p id="resultsMeta">Participants responded</p><div id="resultsChart"></div></div></section>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';
 const params=new URLSearchParams(location.search),room=(params.get('room')||'').toUpperCase().replace(/[^A-Z2-9]/g,'');
 const supabase=createClient('https://dnijrzotfyvmmnmueknk.supabase.co','sb_publishable_qSEo4iczJBozMaSIvTKisw_BsJy-iPc',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 const map=document.getElementById('map'),frame=document.getElementById('course'),tag=document.getElementById('tag');
 const overlay=document.getElementById('resultsOverlay'),resultsTitle=document.getElementById('resultsTitle'),resultsMeta=document.getElementById('resultsMeta'),resultsChart=document.getElementById('resultsChart');
+const LENS_META={"build-teach":{"title":"Problem Solving & Teaching","imageKey":"problem-solving-teaching"},"listen-connect":{"title":"Listening & Communication","imageKey":"listening-communication"},"repair-persist":{"title":"Troubleshooting & Persistence","imageKey":"troubleshooting-persistence"},"create-design":{"title":"Creativity & Digital Skills","imageKey":"creativity-digital-skills"},"solve-together":{"title":"Teamwork & Technical Thinking","imageKey":"teamwork-technical-thinking"},"learn-help":{"title":"Helping, Learning & Patience","imageKey":"helping-learning-patience"},"show-up":{"title":"Dependability & Supporting Others","imageKey":"dependability-supporting-others"}};
+const resultsImage=document.getElementById('resultsImage'),imageStatus=document.getElementById('resultsImageStatus');
+let displayedLens=null,imageTimer=null;
+function clearResults(){
+ overlay.classList.remove('visible');
+ if(imageTimer!==null){clearInterval(imageTimer);imageTimer=null}
+ displayedLens=null;resultsImage.hidden=true;resultsImage.removeAttribute('src');imageStatus.hidden=false;
+}
+function refreshIllustration(){
+ if(!displayedLens)return;
+ const info=LENS_META[displayedLens];
+ try{
+  // Only reuse the matching illustration already authorized by the display's own course.
+  const doc=frame.contentDocument?.getElementById('course')?.contentDocument;
+  if(!doc)return;
+  const images=Array.from(doc.querySelectorAll('img[data-media-image="'+info.imageKey+'"]'));
+  const source=images.find(img=>img.classList.contains('dialogArt')&&img.getAttribute('src'))||images.find(img=>img.getAttribute('src'));
+  if(!source)return;
+  const src=source.currentSrc||source.src;
+  if(src&&resultsImage.getAttribute('src')!==src){
+   resultsImage.hidden=true;imageStatus.hidden=false;
+   imageStatus.textContent='Loading current illustration…';
+   resultsImage.alt=source.alt||info.title;resultsImage.src=src;
+  }
+ }catch(error){/* Course frame may still be loading; retry while results are visible. */}
+}
+resultsImage.addEventListener('load',()=>{if(displayedLens){resultsImage.hidden=false;imageStatus.hidden=true}});
+resultsImage.addEventListener('error',()=>{if(displayedLens){resultsImage.hidden=true;imageStatus.hidden=false;imageStatus.textContent='Waiting for the course illustration…'}});
 function showResults(payload){
  if(!payload||payload.room!==room||mode!=='discovery')return;
- if(!payload.visible){overlay.classList.remove('visible');return}
+ if(!payload.visible){clearResults();return}
  const labels=payload.labels,counts=payload.counts,total=payload.total,participants=payload.participants;
  if(!Array.isArray(labels)||labels.length!==4||!Array.isArray(counts)||counts.length!==4||!counts.every(x=>Number.isInteger(x)&&x>=0)||!Number.isInteger(total)||total<0)return;
- const index=['build-teach','listen-connect','repair-persist','create-design','solve-together','learn-help','show-up'].indexOf(payload.lensId);
- if(index<0)return;
- resultsTitle.textContent='Strengths in Action · Example '+(index+1)+' of 7';
+ if(!Object.hasOwn(LENS_META,payload.lensId))return;
+ const info=LENS_META[payload.lensId];
+ if(displayedLens!==payload.lensId){
+  displayedLens=payload.lensId;resultsImage.hidden=true;resultsImage.removeAttribute('src');
+  imageStatus.hidden=false;imageStatus.textContent='Loading current illustration…';
+ }
+ resultsTitle.textContent=info.title;
  resultsMeta.textContent=total+' of '+(Number.isInteger(participants)?participants:total)+' participants responded';
  resultsChart.replaceChildren();
  for(let i=0;i<4;i++){
@@ -47,13 +83,15 @@ function showResults(payload){
   const track=document.createElement('div');track.className='resultTrack';
   const fill=document.createElement('i');fill.style.width=(total?Math.round(100*counts[i]/total):0)+'%';track.append(fill);
   const num=document.createElement('b');num.textContent=String(counts[i]);
-  row.append(label,track,num);resultsChart.append(row);
+  row.append(label,num,track);resultsChart.append(row);
  }
  overlay.classList.add('visible');
+ refreshIllustration();
+ if(imageTimer===null)imageTimer=setInterval(refreshIllustration,500);
 }
 
 let mode='map',connected=false;
-function showMap(){overlay.classList.remove('visible');if(mode==='map')return;mode='map';frame.style.display='none';frame.removeAttribute('src');map.hidden=false;map.style.display='grid'}
+function showMap(){clearResults();if(mode==='map')return;mode='map';frame.style.display='none';frame.removeAttribute('src');map.hidden=false;map.style.display='grid'}
 function startDiscovery(){if(mode==='discovery')return;mode='discovery';const u=new URL('facilitator-classic-discovery-test.html',location.href);u.searchParams.set('room',room);u.searchParams.set('role','display');map.style.display='none';frame.style.display='block';frame.src=u.href}
 if(room.length<8){tag.textContent='Invalid classroom room code';throw Error('room required')}
 const channel=supabase.channel('levelup:facilitator:'+room,{config:{presence:{key:crypto.randomUUID()},broadcast:{self:false}}});
