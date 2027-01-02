@@ -7,13 +7,13 @@
 fieldset.q{min-inline-size:0;border:1px solid #365368}.q legend{font-weight:750;padding:0 6px}.q [hidden],#form[hidden],#lensHost[hidden]{display:none!important}.scenario{border-left:3px solid #80e4d2;padding:9px 12px;color:#d6eaf2;background:#0a192a}.secondary{background:#123049;color:#eefaff;border:1px solid #52788d;margin-top:8px}.onetImage{width:100%;max-height:160px;object-fit:contain;border-radius:9px}.interestScore{margin:15px 0}#mySnapshot summary{cursor:pointer;font-weight:750;color:#80e4d2}.snapshotItem{padding:10px 0;border-top:1px solid #365368}.snapshotItem summary{font-size:14px}.snapshotItem dt{color:#a7c2d4;font-size:12px;margin-top:8px}.snapshotItem dd{margin:3px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}.q h3{margin:4px 0 10px}.lensFit button{font-size:15px;min-height:44px}.lensFit+#sendPoll{margin-top:12px}#message{color:#f8d1b7}</style></head><body>
 <header><b>LEVEL UP <small>LIVE · CLASSIC DISCOVERY</small></b></header>
 <main><div class="status"><span class="badge" id="connection">Connecting to classroom…</span><span class="badge">Room <b id="room"></b></span></div>
-<section id="neutral" class="panel center"><div class="icon">👀</div><div class="kicker">You're connected</div><h1>Look at the shared screen</h1><p>Follow Nova and your facilitator. An activity will appear here when it's time for you to participate.</p><p class="help" style="margin-top:20px" id="hint">Your phone is ready.</p></section>
+<p id="cloudStatus" role="status" class="help">Connecting to your Level Up progress…</p><button id="retryCloud" class="secondary" type="button" hidden>Retry progress connection</button><section id="neutral" class="panel center"><div class="icon">👀</div><div class="kicker">You're connected</div><h1>Look at the shared screen</h1><p>Follow Nova and your facilitator. An activity will appear here when it's time for you to participate.</p><p class="help" style="margin-top:20px" id="hint">Your phone is ready.</p></section>
 <section id="activity" class="panel"><div class="kicker">Your activity</div><h2 id="heading"></h2><p id="intro" class="help"></p><div id="lensHost" hidden></div><form id="form"><div id="questions"></div><button id="submit" type="submit">Save my reflection</button><p id="message" role="status"></p></form></section>
-<details id="mySnapshot" class="panel"><summary>My private Discovery snapshot</summary><p class="help">Only you can see these responses on this device.</p><div id="snapshotResults"></div></details><p class="help" style="text-align:center">Classroom choices may be displayed as group results. Private reflections and interest profiles stay on this device; optional feedback ratings can be shared as group totals.</p>
+<details id="mySnapshot" class="panel"><summary>My private Discovery snapshot</summary><p class="help">Your saved individual responses and career interests are private. Drafts remain on this device until submitted.</p><div id="snapshotResults"></div></details><p class="help" style="text-align:center">Classroom choices may be displayed as group results. Private reflections and interest profiles are saved to your Level Up record, never shared on the classroom display. Optional feedback ratings can be shared as group totals.</p>
 </main>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';
-import {initFacilitatedIdentity} from './facilitated-identity.js?v=20270101classic';
+import {initFacilitatedIdentity} from './facilitated-identity.js?v=20270101-progress';
 import {CLASSROOM_ACTIVITIES as ACTIVITIES,CLASSROOM_POLLS as POLLS,CLASSROOM_REFLECTIONS as REFLECTIONS,CLASSROOM_SUPPORT_THEMES as SUPPORT,CLASSROOM_INTEREST_ITEMS as INTEREST,CLASSROOM_INTEREST_AREAS as AREAS,CLASSROOM_INTEREST_LABELS as SCALE,CLASSROOM_FEEDBACK as FEEDBACK} from './classic-classroom-catalog.js?v=20270101-full';
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
 const room=(params.get('room')||'').toUpperCase().replace(/[^A-Z2-9]/g,'');
@@ -22,13 +22,95 @@ $('room').textContent=room;
 const client=createClient('https://dnijrzotfyvmmnmueknk.supabase.co','sb_publishable_qSEo4iczJBozMaSIvTKisw_BsJy-iPc',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 let clientId=crypto.randomUUID();
 try{const k='levelup-classic-client:'+room;clientId=sessionStorage.getItem(k)||clientId;sessionStorage.setItem(k,clientId)}catch{}
-const store='levelup-live-classic-reflections:'+room;
-let saved={};try{saved=JSON.parse(localStorage.getItem(store)||'{}')||{}}catch{}
+let store='',queueStore='',saved={},pending=[],cloudReady=false,flushing=null,needsVerification=false;
 let identity=null,connected=false,active=null,pollId=null,lastRevision=-1,choices=[],interestPage=0,interestMedia=null,interestMediaPending=false;
 const channel=client.channel('levelup:facilitator:'+room,{config:{broadcast:{self:false},presence:{key:clientId}}});
 const own=(o,k)=>Object.hasOwn(o,k);
 const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
-function saveDevice(){try{localStorage.setItem(store,JSON.stringify(saved));if($('mySnapshot').open)renderSnapshot();return true}catch{report('Unable to save on this device. Check available storage.');return false}}
+function saveDevice(){if(!store)return false;try{localStorage.setItem(store,JSON.stringify(saved));if($('mySnapshot').open)renderSnapshot();return true}catch{report('Unable to save on this device. Check available storage.');return false}}
+function cloudStatus(message,retry=false,verify=false){$('cloudStatus').textContent=message;$('retryCloud').hidden=!retry;$('retryCloud').textContent=verify?'Verify my Level Up account':'Retry progress connection';needsVerification=verify}
+function cacheRead(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}}
+function persistQueue(){try{localStorage.setItem(queueStore,JSON.stringify(pending));return true}catch{return false}}
+function hydrate(snapshot){
+ if(!snapshot)return;
+ saved.durableCompleted=snapshot.completed||[];
+ for(const a of REFLECTIONS)if(saved.classroomReceipts?.[a.id]&&!saved.durableCompleted.includes(a.id))delete saved.classroomReceipts[a.id];
+ for(const a of REFLECTIONS){
+  const completed=snapshot.completed?.includes(a.id),record=completed?snapshot.answers?.[a.id]:snapshot.drafts?.[a.id];
+  if(record&&Object.keys(record).length&&(!saved[a.id]||completed&&!pending.some(x=>x.operation.kind==='reflection'&&x.operation.id===a.id)))saved[a.id]=record;
+ }
+ saved.strengthLens={visited:snapshot.exploredStrengths||[],fit:snapshot.strengthLensResponses||{}};
+ const practice=snapshot.practice||{},selections=snapshot.explorationSelections||{};
+ saved.classroomPolls??={};
+ // Restore already-saved classroom selections without treating them as a vote in this room.
+ const pages={'values-everyday':7,'values-themes':9,'purpose-moments':12,'purpose-themes':13};
+ for(const p of Object.values(POLLS)){
+  if(saved.classroomPolls[p.id])continue;
+  const [type,id]=p.id.split(':');let values=[];
+  if(type==='strength')values=[saved.strengthLens.fit[id]];
+  else if(type==='value')values=[practice.valueResponses?.[id]];
+  else if(type==='why')values=[practice.whyResponses?.[id]];
+  else if(type==='match')values=[practice.match?.[id]?.choice];
+  else if(type==='balance'&&Number.isInteger(practice.conflicts?.[id]))values=[p.options[practice.conflicts[id]]];
+  else if(pages[p.id]!=null)values=selections[pages[p.id]]||[];
+  const indices=values.map(v=>p.options.indexOf(v)).filter(i=>i>=0);
+  if(indices.length)saved.classroomPolls[p.id]={choices:indices,revision:-1};
+ }
+ if(!saved.supportThemes&&Array.isArray(selections[17]))saved.supportThemes={support_types:selections[17]};
+ if(snapshot.interest&&(!saved.interest||!pending.some(x=>x.operation.kind==='interest')))saved.interest=snapshot.interest;
+ if(practice.feedback?.status&&!saved.feedback)saved.feedback={...Object.fromEntries(practice.feedback.ratings.map((n,i)=>['rating'+i, n===1?'1 — Not yet':n===5?'5 — Strongly agree':String(n)])),comment:practice.feedback.comment};
+ saveDevice();
+}
+async function loadCloud(){
+ try{
+  const result=await identity.loadClassicDiscovery();if(!cloudReady&&store){saved=cacheRead(store,{});pending=cacheRead(queueStore,[]);if(!Array.isArray(pending))pending=[]}hydrate(result.snapshot);cloudReady=true;cloudStatus('Level Up progress connected.');await flushQueue();return cloudReady
+ }catch(error){cloudReady=false;cloudStatus(error.data?.verify_account?'Verify your existing Level Up account to access your private progress.':'Your Level Up progress could not be loaded. Retry to continue.',true,!!error.data?.verify_account);return false}
+}
+async function flushQueue(){
+ if(flushing)return flushing;
+ if(!cloudReady)return false;
+ flushing=(async()=>{
+  while(pending.length){
+   const item=pending[0];
+   try{
+    const result=await identity.saveClassicDiscovery(item.operation);
+    if(item.room===room&&item.operation.kind==='poll'){
+     const vote=saved.classroomPolls?.[item.operation.id];
+     if(vote&&JSON.stringify(vote.choices)===JSON.stringify(item.operation.choices)){vote.synced=true;if(active&&pollId===item.operation.id&&vote.revision===lastRevision)await sendVote(item.operation.id,vote.revision)}
+    }
+    saved.durableCompleted=result.snapshot?.completed||saved.durableCompleted||[];
+    if(item.room===room&&item.receipt){
+     const {id,revision,status}=item.receipt;saved.classroomReceipts??={};saved.classroomReceipts[id]={revision,status};
+     if(id==='interest'){saved.interest??={answers:{}};saved.interest.complete=status==='completed';saved.interest.deferred=status==='deferred'}
+     if(active===id&&revision===lastRevision)await sendReceipt(id,revision);
+    }
+    pending.shift();persistQueue();saveDevice();
+   }catch(error){
+    if(error.status===400||error.status===409&&!String(error.message).includes('Another device')){
+     // Keep the local draft but do not claim completion or let a rejected activity block the rest.
+     pending.shift();persistQueue();report(error.message);cloudStatus('Not saved: '+error.message);item.rejected=true;continue;
+    }
+    cloudReady=false;cloudStatus(error.data?.verify_account?'Verify your account to save your pending activities.':'Progress not yet synced. Your pending responses are on this device; retry when connected.',true,!!error.data?.verify_account);return false;
+   }
+  }
+  return true;
+ })().finally(()=>{flushing=null});
+ return flushing;
+}
+async function persistOperation(operation,receipt=null){
+ if(!cloudReady){cloudStatus('Reconnect to Level Up progress before saving this activity.',true,needsVerification);return false}
+ const item={operation,receipt,room};pending.push(item);
+ if(!persistQueue()){pending.pop();report('Unable to queue your response on this device. Try again.');return false}
+ cloudStatus('Saving to Level Up…');const ok=await flushQueue();
+ if(ok&&!item.rejected&&!pending.includes(item)){cloudStatus('Progress saved to Level Up.');return true}
+ return false;
+}
+$('retryCloud').onclick=async()=>{
+ if(!identity){location.reload();return}
+ if(needsVerification){try{await identity.verifyClassicAccount();cloudStatus('Check your email for your secure sign-in link. Open it on this device.')}catch(e){cloudStatus(e.message,true,true)}return}
+ if(await loadCloud()){if(active){if(currentPoll())showPoll();else if(active==='interest')showInterest();else showPrivateForm()}}
+};
+window.addEventListener('online',()=>{if(identity&&!cloudReady&&!needsVerification)void loadCloud()});
 function report(message){const target=$('phoneStatus')||$('message');if(target)target.textContent=message}
 function showNeutral(note='Your phone is ready.'){$('neutral').classList.remove('hidden');$('activity').classList.remove('active');$('hint').textContent=note}
 function openPanel(title,intro,html){
@@ -39,12 +121,12 @@ function openPanel(title,intro,html){
 function currentPoll(){return pollId&&own(POLLS,pollId)&&POLLS[pollId].activity===active?POLLS[pollId]:null}
 function receipt(){return saved.classroomReceipts?.[active]}
 async function transmit(event,payload){
- if(!connected){report('Saved on this device. Reconnecting to the classroom…');return false}
- try{const result=await channel.send({type:'broadcast',event,payload:{room,clientId,...payload}});if(result!=='ok')throw Error('Response update unavailable');return true}catch{report('Saved on this device. Response update unavailable; try again when connected.');return false}
+ if(!connected){report('Progress saved. Reconnecting to the classroom…');return false}
+ try{const result=await channel.send({type:'broadcast',event,payload:{room,clientId,...payload}});if(result!=='ok')throw Error('Response update unavailable');return true}catch{report('Progress saved. Response update unavailable; try again when connected.');return false}
 }
 async function sendVote(id=pollId,revision=lastRevision){
  const response=saved.classroomPolls?.[id];
- if(!response||response.revision!==revision||!Array.isArray(response.choices))return;
+ if(!response||response.revision!==revision||response.synced!==true||!Array.isArray(response.choices))return;
  const ok=await transmit('classic_poll_response',{pollId:id,revision,choices:response.choices});
  if(ok&&pollId===id&&lastRevision===revision)report('Response sent · watch the shared screen.');
 }
@@ -60,7 +142,7 @@ function showPoll(){
  const stored=saved.classroomPolls?.[p.id];
  const old=p.id.startsWith('strength:')?saved.strengthLens?.fit?.[p.id.slice(9)]:null;
  choices=(Array.isArray(stored?.choices)?stored.choices:old&&p.options.includes(old)?[p.options.indexOf(old)]:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<p.options.length);
- const selectedNow=stored?.revision===lastRevision;
+ const selectedNow=stored?.revision===lastRevision&&stored?.synced===true;
  openPanel(p.title,'Your classroom choice · responses may be shared as group totals. You may choose not to respond.',(p.context?'<p class="scenario">'+esc(p.context)+'</p>':'')+'<div class="q"><h3>'+esc(p.question)+'</h3><p class="help">'+(p.multi?'Choose any that apply, then send your selections.':'Choose one answer.')+'</p><div class="lensFit">'+p.options.map((text,i)=>'<button type="button" data-choice="'+i+'" aria-pressed="'+choices.includes(i)+'">'+esc(text)+'</button>').join('')+'</div>'+(p.multi?'<button type="button" id="sendPoll">Send selected responses</button>':'')+'<p id="phoneStatus" class="help" role="status">'+(selectedNow?'Response saved · waiting for the next question.':choices.length?'Previous selection · send your choice for this discussion.':'Look at the shared screen and select your response.')+'</p></div>');
  const buttons=[...$('lensHost').querySelectorAll('[data-choice]')];
  const sync=()=>{buttons.forEach(b=>b.setAttribute('aria-pressed',String(choices.includes(Number(b.dataset.choice)))));if($('sendPoll'))$('sendPoll').disabled=!choices.length};
@@ -70,21 +152,25 @@ function showPoll(){
   if(p.id.startsWith('strength:')){
    const id=p.id.slice(9),r=saved.strengthLens??={visited:[],fit:{},submitted:false};r.fit??={};r.visited??=[];r.fit[id]=p.options[choices[0]];if(!r.visited.includes(id))r.visited.push(id);
   }
-  if(!saveDevice())return;report('Sending response…');await sendVote();
+  if(!saveDevice())return;report('Saving response…');await persistOperation({kind:'poll',id:p.id,choices:[...choices]});
  }
  buttons.forEach(b=>b.onclick=()=>{const index=Number(b.dataset.choice);if(p.multi){choices=choices.includes(index)?choices.filter(i=>i!==index):[...choices,index];sync();report('Select all that apply, then send.')}else{choices=[index];sync();void submit()}});
  if($('sendPoll'))$('sendPoll').onclick=()=>void submit();sync();
  if(selectedNow&&connected)void sendVote();
 }
 function savedStatus(status,edit){
- openPanel(ACTIVITIES[active].label,'Your individual responses stay on this device. Only completion status and any opted-in feedback ratings are sent.','<div class="q"><h3>'+esc(status==='completed'?'✓ Activity saved':status==='deferred'?'Assessment deferred':'Feedback skipped')+'</h3><p>Look at the shared screen for the next lesson.</p><p id="phoneStatus" class="help" role="status">Saved on this device.</p><button type="button" id="editActivity">Edit / review</button></div>');
+ openPanel(ACTIVITIES[active].label,'Your individual responses are saved privately to Level Up. Only completion status and any opted-in feedback ratings are shared.','<div class="q"><h3>'+esc(status==='completed'?'✓ Activity saved':status==='deferred'?'Assessment deferred':'Feedback skipped')+'</h3><p>Look at the shared screen for the next lesson.</p><p id="phoneStatus" class="help" role="status">Saved to Level Up.</p><button type="button" id="editActivity">Edit / review</button></div>');
  $('editActivity').onclick=edit;
 }
 async function complete(status,edit,render=true){
  const id=active,revision=lastRevision;
- saved.classroomReceipts??={};saved.classroomReceipts[id]={revision,status};
- if(!saveDevice())return false;
- if(render)savedStatus(status,edit);await sendReceipt(id,revision);return true;
+ let operation;
+ if(id==='interest')operation={kind:'interest',status,answers:saved.interest?.answers||{},page:interestPage};
+ else if(id==='supportThemes')operation={kind:'supportThemes',choices:saved[id]?.support_types||[]};
+ else if(id==='feedback')operation={kind:'feedback',status,ratings:FEEDBACK.map((_,i)=>parseInt(saved[id]?.['rating'+i],10)),comment:saved[id]?.comment||''};
+ else operation={kind:'reflection',id,answers:saved[id]||{}};
+ if(!saveDevice()||!await persistOperation(operation,{id,revision,status}))return false;
+ if(render&&active===id&&lastRevision===revision)savedStatus(status,edit);return true;
 }
 function privateQuestions(id){
  if(id==='supportThemes')return [{id:'support_types',prompt:'Which kinds of support could make the path easier?',type:'multi',options:SUPPORT}];
@@ -96,7 +182,7 @@ function showPrivateForm(ignoreReceipt=false){
  const r=receipt();
  if(!ignoreReceipt&&r?.revision===lastRevision){savedStatus(r.status,()=>showPrivateForm(true));void sendReceipt();return}
  const qs=privateQuestions(id),record=saved[id]||{};
- $('heading').textContent=activity.label;$('intro').textContent=(REFLECTIONS.find(a=>a.id===id)?.intro||'Complete the activity below.')+' Your individual answers stay on this device; only completion status is sent unless you opt in to anonymous feedback ratings.';
+ $('heading').textContent=activity.label;$('intro').textContent=(REFLECTIONS.find(a=>a.id===id)?.intro||'Complete the activity below.')+' Your individual answers are saved privately to Level Up; only completion status is shared unless you opt in to anonymous feedback ratings.';
  $('lensHost').hidden=true;$('form').hidden=false;$('submit').textContent=id==='feedback'?'Save feedback':'Save my reflection';
  $('questions').innerHTML=qs.map(q=>{
   const v=record[q.id],values=Array.isArray(v)?v:v?[v]:[],options=[...(q.options||[]),...(q.allowOther?['Other']:[])];
@@ -150,9 +236,10 @@ function showPrivateForm(ignoreReceipt=false){
  $('skipFeedback')?.addEventListener('click',()=>{saved.feedbackSharing={revision:lastRevision,ratings:null};void complete('skipped',()=>showPrivateForm(true))});
 }
 function renderSnapshot(){
+ if(!cloudReady){$('snapshotResults').textContent='Connect to your Level Up progress to view your private snapshot.';return}
  const target=$('snapshotResults');if(!target)return;
  target.innerHTML=REFLECTIONS.map(act=>{
-  const record=saved[act.id],has=record&&Object.keys(record).length>0,done=saved.classroomReceipts?.[act.id]?.status==='completed';
+  const record=saved[act.id],has=record&&Object.keys(record).length>0,done=saved.durableCompleted?.includes(act.id);
   return '<details class="snapshotItem"><summary>'+esc(act.label)+' · '+(done?'Saved':has?'Draft':'Not yet answered')+'</summary>'+(has?'<dl>'+act.questions.map(q=>{const raw=record[q.id],list=Array.isArray(raw)?raw:raw?[raw]:[];const value=list.map(x=>x==='Other'?(record[q.id+'__other']||x):x).join(' • ');return '<dt>'+esc(q.prompt)+'</dt><dd>'+esc(value||'Not answered')+'</dd>'}).join('')+'</dl>':'<p class="help">Complete this reflection when the facilitator opens it.</p>')+'</details>';
  }).join('');
  if(saved.interest?.complete&&INTEREST.every((_,i)=>Number.isInteger(saved.interest.answers?.[i+1])&&saved.interest.answers[i+1]>=1&&saved.interest.answers[i+1]<=5)){
@@ -174,23 +261,23 @@ async function requestInterestImages(){
 function interestResults(){
  const a=interestAnswers(),valid=INTEREST.every((_,i)=>Number.isInteger(a[i+1])&&a[i+1]>=1&&a[i+1]<=5);if(!valid){showInterest(true);return}
  const {scores,top}=scoreInterest(a);
- openPanel('Your career interest snapshot','Private profile · interest is not ability or a career assignment.','<div class="q"><h3>Top three interest areas</h3><div class="lensChips">'+top.map(k=>'<span>'+esc(AREAS[k][0])+'</span>').join('')+'</div>'+Object.keys(AREAS).map(k=>'<div class="interestScore"><strong>'+esc(AREAS[k][0])+' · '+scores[k]+'/20</strong><div class="lensBar"><i style="width:'+scores[k]*5+'%"></i></div><p class="help">'+esc(AREAS[k][1])+'</p></div>').join('')+'<p id="phoneStatus" role="status" class="help">Your profile is saved on this device. Look at the shared screen.</p><button type="button" id="reviewInterest">Review my ratings</button></div>');
+ openPanel('Your career interest snapshot','Private profile · interest is not ability or a career assignment.','<div class="q"><h3>Top three interest areas</h3><div class="lensChips">'+top.map(k=>'<span>'+esc(AREAS[k][0])+'</span>').join('')+'</div>'+Object.keys(AREAS).map(k=>'<div class="interestScore"><strong>'+esc(AREAS[k][0])+' · '+scores[k]+'/20</strong><div class="lensBar"><i style="width:'+scores[k]*5+'%"></i></div><p class="help">'+esc(AREAS[k][1])+'</p></div>').join('')+'<p id="phoneStatus" role="status" class="help">Your profile is saved to Level Up. Look at the shared screen.</p><button type="button" id="reviewInterest">Review my ratings</button></div>');
  $('reviewInterest').onclick=()=>{interestPage=0;showInterest(true)};
  if(receipt()?.revision===lastRevision)void sendReceipt();
 }
 function showInterest(edit=false){
  const a=interestAnswers(),r=receipt();
  if(!edit&&r?.revision===lastRevision&&r.status==='deferred'){savedStatus('deferred',()=>showInterest(true));void sendReceipt();return}
- if(!edit&&saved.interest?.complete){interestResults();if(r?.revision!==lastRevision)void complete('completed',()=>showInterest(true),false);return}
+ if(!edit&&saved.interest?.complete){interestResults();if(r?.revision!==lastRevision){saved.classroomReceipts??={};saved.classroomReceipts.interest={revision:lastRevision,status:'completed'};saveDevice();void sendReceipt()}return}
  const count=INTEREST.filter((_,i)=>Number.isInteger(a[i+1])&&a[i+1]>=1&&a[i+1]<=5).length,indices=Array.from({length:6},(_,i)=>interestPage*6+i+1);
  openPanel('O*NET Interest Profiler','Consider the activity itself, not whether you already know how to do it. Your answers and scores stay private.',
   '<div class="lensProgress"><span>'+count+' / 30 answered</span><span>Page '+(interestPage+1)+' of 5</span></div><div class="lensBar"><i style="width:'+count/30*100+'%"></i></div>'+indices.map(i=>{
    const src=interestMedia?.['onet-'+String(i).padStart(2,'0')],img=typeof src==='string'&&src.startsWith('https://')?'<img class="onetImage" src="'+esc(src)+'" alt="" referrerpolicy="no-referrer">':'';
    return '<div class="q">'+img+'<h3>'+esc(INTEREST[i-1])+'</h3><div class="lensFit">'+SCALE.map((label,k)=>'<button type="button" data-item="'+i+'" data-score="'+(k+1)+'" aria-pressed="'+(a[i]===k+1)+'">'+esc(label)+'</button>').join('')+'</div></div>';
   }).join('')+'<div class="lensActions"><button type="button" id="prevInterest" '+(interestPage===0?'disabled':'')+'>Previous</button><button type="button" id="nextInterest" '+(interestPage<4?!indices.every(i=>a[i]>=1&&a[i]<=5)?'disabled':'':count!==30?'disabled':'')+'>'+(interestPage<4?'Next page':'Save interest profile')+'</button></div><button type="button" class="secondary" id="deferInterest">Defer for now</button><p id="phoneStatus" role="status" class="help"></p>');
- $('lensHost').querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>{a[Number(b.dataset.item)]=Number(b.dataset.score);saveDevice();const scroll=scrollY;showInterest(true);window.scrollTo(0,scroll)});
+ $('lensHost').querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>{a[Number(b.dataset.item)]=Number(b.dataset.score);saveDevice();void persistOperation({kind:'interest',status:'draft',answers:{[b.dataset.item]:Number(b.dataset.score)},page:interestPage});const scroll=scrollY;showInterest(true);window.scrollTo(0,scroll)});
  $('prevInterest').onclick=()=>{if(interestPage>0){interestPage--;showInterest(true);window.scrollTo(0,0)}};
- $('nextInterest').onclick=async()=>{if(interestPage<4){interestPage++;showInterest(true);window.scrollTo(0,0)}else if(count===30){saved.interest.complete=true;if(saveDevice()){await complete('completed',()=>showInterest(true),false);if(active==='interest')interestResults()}}};
+ $('nextInterest').onclick=async()=>{if(interestPage<4){interestPage++;showInterest(true);window.scrollTo(0,0)}else if(count===30){if(saveDevice()&&await complete('completed',()=>showInterest(true),false)){if(active==='interest')interestResults()}}};
  $('deferInterest').onclick=()=>void complete('deferred',()=>showInterest(true));void requestInterestImages();
 }
 function applyState(state){
@@ -199,12 +286,22 @@ function applyState(state){
  const nextPoll=id&&typeof state.pollId==='string'&&own(POLLS,state.pollId)&&POLLS[state.pollId].activity===id?state.pollId:null;
  if(state.revision===lastRevision&&id===active&&nextPoll===pollId)return;
  lastRevision=state.revision;active=id;pollId=nextPoll;
+ if(!cloudReady){showNeutral('Connect your Level Up progress to participate.');return}
  if(!id){showNeutral();return}
  if(ACTIVITIES[id].kind==='poll'){showPoll();return}
  if(ACTIVITIES[id].kind==='interest'){interestPage=0;showInterest();return}
  showPrivateForm();
 }
-try{identity=await initFacilitatedIdentity({room})}catch(error){$('connection').textContent='Identity connection unavailable';$('hint').textContent='Classroom identity unavailable. Reopen the participant link if needed.';console.warn('Facilitated identity unavailable',error)}
+try{
+ identity=await initFacilitatedIdentity({room});
+ if(!identity?.participant?.id)throw Error('Participant identity unavailable');
+ store='levelup-live-classic-reflections:v2:'+identity.participant.id+':'+room;
+ queueStore='levelup-live-classic-pending:v2:'+identity.participant.id;
+ // Do not display a prior device cache until the server has authorized this identity.
+ const result=await identity.loadClassicDiscovery();
+ saved=cacheRead(store,{});pending=cacheRead(queueStore,[]);if(!Array.isArray(pending))pending=[];
+ hydrate(result.snapshot);cloudReady=true;cloudStatus('Level Up progress connected.');void flushQueue();
+}catch(error){cloudReady=false;$('connection').textContent='Identity connection unavailable';cloudStatus(error.data?.verify_account?'Verify your existing Level Up account to continue.':'Unable to connect to Level Up progress. Retry to continue.',true,!!error.data?.verify_account)}
 channel.on('broadcast',{event:'classic_activity_state'},({payload})=>applyState(payload))
 .on('presence',{event:'sync'},()=>{
  const peers=Object.values(channel.presenceState()).flat();

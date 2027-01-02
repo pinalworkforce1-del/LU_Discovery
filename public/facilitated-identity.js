@@ -139,6 +139,9 @@ function api(room,data){
     recoveryCode:localStorage.getItem(RECOVERY_KEY)||'',
     progress:Array.isArray(data?.progress)?data.progress:[],
     async refresh(){const next=await call({action:'resume',room,token});saveIdentity(next);this.participant=next.participant;this.progress=next.progress||[];return next},
+    async loadClassicDiscovery(){const {data:{session}}=await authClient.auth.getSession();return call({action:'classic_discovery_load',room,token},session?.access_token||'')},
+    async saveClassicDiscovery(operation){const {data:{session}}=await authClient.auth.getSession();return call({action:'classic_discovery_save',room,token,operation},session?.access_token||'')},
+    async verifyClassicAccount(){const email=this.participant?.email;if(!email)throw Error('Reopen the classroom link and sign in.');const redirectTo=new URL(location.href);redirectTo.hash='';const {error}=await authClient.auth.signInWithOtp({email,options:{emailRedirectTo:redirectTo.toString(),shouldCreateUser:false}});if(error)throw error},
     async saveProgress(module_id,{journey_state={},xp=0,is_complete=false}={}){return call({action:'save_progress',room,token,module_id,journey_state,xp,is_complete})},
     async saveInsight(module_id,insight_key,insight_value,{insight_type='participant_priority',share_scope='participant'}={}){return call({action:'save_insight',room,token,module_id,insight_key,insight_value,insight_type,share_scope})}
   }

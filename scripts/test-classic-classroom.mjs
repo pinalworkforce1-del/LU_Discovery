@@ -45,7 +45,7 @@ const shared={ACTIVITIES,POLLS,CUES,FEEDBACK,REFLECTIONS,INTEREST,AREAS,SCALE,SU
 function baseEnv(d,m,role){
  const storage=new Map(),localStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)};
  const location={href:'https://test.local/page.html?room=TEST2345&role='+role,search:'?room=TEST2345&role='+role,origin:'https://test.local'};
- return {...shared,document:d.doc,location,localStorage,sessionStorage:localStorage,window:{addEventListener(){},open(){},scrollTo(){}},createClient:()=>({channel:()=>m.channel,removeChannel(){}}),initFacilitatedIdentity:async()=>({participant:{id:'test'}}),fetch:async()=>({ok:true,json:async()=>({})}),navigator:{clipboard:{}},setInterval:()=>1,clearInterval(){},scrollY:0,console};
+ return {...shared,document:d.doc,location,localStorage,sessionStorage:localStorage,window:{addEventListener(){},open(){},scrollTo(){}},createClient:()=>({channel:()=>m.channel,removeChannel(){}}),initFacilitatedIdentity:async()=>({participant:{id:'test'},loadClassicDiscovery:async()=>({snapshot:{completed:[],answers:{}}}),saveClassicDiscovery:async()=>({snapshot:{completed:[]}})}),fetch:async()=>({ok:true,json:async()=>({})}),navigator:{clipboard:{}},setInterval:()=>1,clearInterval(){},scrollY:0,console};
 }
 async function runModule(name,env,extra){
  const code=moduleScript(name);
