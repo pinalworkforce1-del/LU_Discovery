@@ -36,7 +36,8 @@ const lessonTitles=[
 'Explore your career interests','O*NET Interest Profiler','Your career interest snapshot',
 'Turn self-knowledge into action','What you have learned about yourself','Make your next step reachable','Choose your next step','Your Discovery snapshot and next steps'];
 let page=-1,connected=false,initialized=false,revision=0,lastRemoteRevision=-1,nonce=crypto.randomUUID(),snapshot={},ready=false;
-let activeActivity=null,activityRevision=Date.now();
+let activeActivity=null,activityRevision=Date.now(),lensFocus=null;
+const lensResponseCounts=new Map();
 const responseCounts=new Map();
 let classroomIdentity=null;
 let identityIssue='';
@@ -74,6 +75,12 @@ function showPage(){
 }
 function post(type,extra={}){$('course').contentWindow?.postMessage({channel:'levelup-dc-classic-v1',nonce,type,...extra},location.origin)}
 function loadFrame(){nonce=crypto.randomUUID();ready=false;initialized=false;$('course').src='classic-course.html#'+nonce}
+const LENS_IDS=['build-teach','listen-connect','repair-persist','create-design','solve-together','learn-help','show-up'];
+function setLensFocus(id){
+ if(!facilitator||!connected||activeActivity!=='strengthLens')return;
+ if(id!==null&&!LENS_IDS.includes(id)||id===lensFocus)return;
+ lensFocus=id;activityRevision=Date.now();renderActivity();void broadcastActivity();
+}
 function activityForPage(i){
  return ({3:'strengthLens',4:'strengths',11:'values',16:'purpose',21:'support',29:'nextQuest'})[i]||null;
 }
@@ -82,6 +89,7 @@ function syncClassroomActivity(i){
  const selected=activityForPage(i);
  if(selected===activeActivity)return;
  activeActivity=selected;
+ lensFocus=null;
  activityRevision=Date.now();
  if(selected){$('activityChoice').value=selected;responseCounts.set(selected,new Set());}
  else $('activityChoice').value='';
@@ -97,7 +105,7 @@ function advanceSharedLesson(i,source='remote'){
  }
  if(connected){
    revision++;
-   void channel.track({role:'facilitator',module:'classic-discovery',page,revision,activeActivity,activityRevision,online_at:new Date().toISOString()});
+   void channel.track({role:'facilitator',module:'classic-discovery',page,revision,activeActivity,activityRevision,lensFocus,online_at:new Date().toISOString()});
    void channel.send({type:'broadcast',event:'classic_discovery_page',payload:{room,page,revision}}).catch(console.warn);
    syncClassroomActivity(i);
  }
@@ -127,28 +135,28 @@ $('role').textContent=facilitator?'Facilitator · Classic Discovery test':'Parti
 $('instructions').textContent=facilitator?'Use Previous / Next to advance the classroom. The original course stays intact.':'Follow the facilitator. Complete your reflections privately in Classic Discovery.';
 $('previous').onclick=()=>goTo(page-1);$('next').onclick=()=>goTo(page+1);
 $('activityDock').hidden=!facilitator;
-function activityState(){return {room,activity:activeActivity,revision:activityRevision}}
+function activityState(){return {room,activity:activeActivity,revision:activityRevision,lensFocus}}
 function renderActivity(){
- const count=activeActivity?responseCounts.get(activeActivity)?.size||0:0;
- $('activityStatus').textContent=(activeActivity?'Open: '+$('activityChoice').selectedOptions[0]?.textContent+' · ':'No activity open · ')+count+' response'+(count===1?'':'s');
+ const count=activeActivity==='strengthLens'&&lensFocus?(lensResponseCounts.get(lensFocus)?.size||0):activeActivity?(responseCounts.get(activeActivity)?.size||0):0;
+ $('activityStatus').textContent=(activeActivity==='strengthLens'?(lensFocus?'Card '+(LENS_IDS.indexOf(lensFocus)+1)+' / 7 · ':'Flip a card to open the phone question · '):activeActivity?'Open: '+$('activityChoice').selectedOptions[0]?.textContent+' · ':'No activity open · ')+count+' response'+(count===1?'':'s');
  $('launchActivity').disabled=!connected||!$('activityChoice').value;
  $('closeActivity').disabled=!connected||!activeActivity;
 }
 async function broadcastActivity(){
  if(!facilitator||!connected)return;
- await channel.track({role:'facilitator',module:'classic-discovery',page,revision,activeActivity,activityRevision,online_at:new Date().toISOString()});
+ await channel.track({role:'facilitator',module:'classic-discovery',page,revision,activeActivity,activityRevision,lensFocus,online_at:new Date().toISOString()});
  await channel.send({type:'broadcast',event:'classic_activity_state',payload:activityState()});
 }
 $('activityChoice').onchange=renderActivity;
 $('launchActivity').onclick=async()=>{
  if(!facilitator||!connected||!$('activityChoice').value)return;
- activeActivity=$('activityChoice').value;activityRevision++;
+ activeActivity=$('activityChoice').value;lensFocus=null;activityRevision=Date.now();
  responseCounts.set(activeActivity,new Set());
  renderActivity();await broadcastActivity();
 };
 $('closeActivity').onclick=async()=>{
  if(!facilitator||!connected)return;
- activeActivity=null;activityRevision++;renderActivity();await broadcastActivity();
+ activeActivity=null;lensFocus=null;activityRevision=Date.now();renderActivity();await broadcastActivity();
 };
 renderActivity();
 if(!facilitator){$('previous').hidden=true;$('next').hidden=true;$('activityDock').hidden=true;$('sceneList').hidden=true}
@@ -160,6 +168,13 @@ window.addEventListener('message',async e=>{
  if(e.origin!==location.origin||e.source!==$('course').contentWindow)return;
  const m=e.data;if(!m||m.channel!=='levelup-dc-classic-v1'||m.nonce!==nonce)return;
  if(m.type==='ready'&&!initialized){initialized=true;ready=true;post('init',{snapshot:{...snapshot,page,classroomMode:true,classroomDisplay:display}});post('status',{sync:'local'});}
+ else if(m.type==='lens_focus'&&facilitator&&ready){setLensFocus(m.lensId===null?null:m.lensId);}
+ else if(m.type==='mirror_action'&&facilitator&&ready&&typeof m.action==='string'){
+   void channel.send({type:'broadcast',event:'classic_mirror_action',payload:{room,page,action:m.action}}).catch(console.warn);
+ }
+ else if(m.type==='mirror_scroll'&&facilitator&&ready){
+   void channel.send({type:'broadcast',event:'classic_mirror_scroll',payload:{room,page,scrollRatio:m.scrollRatio,dialogRatio:m.dialogRatio}}).catch(console.warn);
+ }
  else if(m.type==='page_changed'&&facilitator&&ready&&Number.isInteger(m.page)){
    advanceSharedLesson(m.page,'course');
  }
@@ -201,6 +216,16 @@ channel.on('broadcast',{event:'classic_discovery_page'},({payload})=>{
  if(facilitator&&connected)void channel.send({type:'broadcast',event:'classic_discovery_page',payload:{room,page,revision}});
 }).on('broadcast',{event:'classic_participant_hello'},()=>{
  if(facilitator&&connected)void broadcastActivity();
+}).on('broadcast',{event:'classic_mirror_action'},({payload})=>{
+ if(!display||payload?.room!==room||payload?.page!==page||typeof payload.action!=='string')return;
+ if(ready)post('mirror_action',{action:payload.action});
+}).on('broadcast',{event:'classic_mirror_scroll'},({payload})=>{
+ if(!display||payload?.room!==room||payload?.page!==page)return;
+ if(ready)post('mirror_scroll',{page,scrollRatio:payload.scrollRatio,dialogRatio:payload.dialogRatio});
+}).on('broadcast',{event:'classic_lens_response'},({payload})=>{
+ if(!facilitator||payload?.room!==room||!LENS_IDS.includes(payload.lensId)||typeof payload.clientId!=='string')return;
+ if(!lensResponseCounts.has(payload.lensId))lensResponseCounts.set(payload.lensId,new Set());
+ lensResponseCounts.get(payload.lensId).add(payload.clientId);renderActivity();
 }).on('broadcast',{event:'classic_activity_complete'},({payload})=>{
  if(!facilitator||!payload||payload.room!==room||payload.activity!==activeActivity||typeof payload.clientId!=='string')return;
  if(!responseCounts.has(activeActivity))responseCounts.set(activeActivity,new Set());
