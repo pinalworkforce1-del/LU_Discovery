@@ -12,10 +12,16 @@ body.displayView .panelHeading{display:none}
 body.displayView .sharedBody{padding:0;height:100dvh}
 body.displayView .course{height:100dvh;width:100vw;border:0;border-radius:0}
 body.displayView iframe.course{pointer-events:none}
-#code{font-weight:800;letter-spacing:.13em;font-size:16px}@media(max-width:700px){.course{height:calc(100dvh - 230px)}}
+.facilitatorCues{margin-top:12px;background:#f7f5ec;border:1px solid #d9d4bf;border-radius:12px;padding:15px;color:#18364b}.facilitatorCues h3{font-size:14px;margin:0 0 6px}.facilitatorCues p{margin:4px 0 10px;font-size:13px;line-height:1.5}.facilitatorResults{background:#edf5f8;border-left:5px solid #237b8b;border-radius:10px;padding:12px;margin-top:12px}.facilitatorResults strong{font-size:14px}.facilitatorResults button{margin-top:10px}.facilitatorResults .resultsInfo{font-size:12px;color:#536b78;margin-top:5px}.resultBars{margin-top:9px;display:grid;gap:8px}.resultRow{display:grid;grid-template-columns:minmax(0,2fr) 2fr 42px;gap:8px;align-items:center;font-size:12px}.resultBar{height:12px;border-radius:99px;background:#cfdee7;overflow:hidden}.resultBar i{height:100%;display:block;background:#398e8e;transition:width .2s}.facilitatorActionRow{display:flex;gap:8px;flex-wrap:wrap}.facilitatorActionRow button{background:#102d49;color:#fff;border:0;border-radius:9px;padding:9px 13px;font:inherit;font-size:13px;font-weight:750}.facilitatorActionRow button:disabled{opacity:.45}.facilitatorResults[hidden]{display:none}#code{font-weight:800;letter-spacing:.13em;font-size:16px}@media(max-width:700px){.course{height:calc(100dvh - 230px)}}
 </style></head><body>
 <div class="top"><div class="brand"><b>Level Up Live · Classic Discovery</b><small id="role">Classroom test</small></div><span class="chip" id="connection">Connecting…</span><span class="chip">Room: <span id="code"></span></span><a class="action" id="mapLink" href="level-up-live.html">Classroom Map</a></div>
-<main class="shell"><div class="classroomGrid"><section class="workspacePanel"><div class="panelHeading"><small>Shared presentation · Classic Discovery</small><h2 id="sharedTitle">Welcome to Discovery</h2></div><div class="sharedBody"><iframe id="course" class="course" title="Discovery Classic course" allow="autoplay; fullscreen"></iframe></div></section><aside class="remotePanel"><div class="panelHeading"><small>Facilitator console</small><h2>Classroom Remote</h2></div><div class="remoteBody"><section class="remoteSection"><h3>Classroom</h3><div class="remoteRoom" id="remoteRoom"></div><div>Participants online</div><div class="remoteBig" id="presence">0 participants online</div><div class="remoteHint">Presence is live while participant devices are connected.</div></section><section class="remoteSection"><h3>Participant entry</h3><div id="qrPreview" class="qrPreview">Preparing QR…</div><div class="links remoteJoin"><a id="joinLink" target="_blank" rel="noopener"></a></div><div class="remoteActions"><button id="copyJoin" type="button">Copy student link</button><button id="testJoin" type="button">Open student view</button><button id="openDisplay" type="button">Open shared display</button></div></section><section class="remoteSection"><h3>Lesson navigation</h3><div class="remoteToolbar"><button id="previous">← Previous</button><button id="next" class="gold">Next →</button></div><p id="lesson">Welcome to Discovery</p><div class="sceneList" id="sceneList"></div></section><section class="remoteSection"><h3>Participant interactions</h3><div class="activityDock" id="activityDock" hidden><label for="activityChoice">Classic reflection</label><select id="activityChoice"><option value="">Choose a Classic activity</option><option value="strengthLens">Strengths in Action · 7 examples</option><option value="strengths">Strengths</option><option value="values">Values</option><option value="purpose">Purpose</option><option value="support">Support</option><option value="nextQuest">Next Steps</option></select><button id="launchActivity" type="button" class="gold">Open on participant phones</button><button id="closeActivity" type="button">Return phones to shared screen</button><span id="activityStatus" class="stat" role="status">No activity open · 0 responses</span></div></section><div class="remoteMedia">Facilitator test: Nova and lesson media appear on the shared presentation. Participant reflections remain private and are not yet saved to permanent accounts.<p id="instructions" style="margin:8px 0 0">Use the classroom remote to advance lessons and launch participant reflections.</p></div></div></aside></div></main>
+<main class="shell"><div class="classroomGrid"><section class="workspacePanel"><div class="panelHeading"><small>Shared presentation · Classic Discovery</small><h2 id="sharedTitle">Welcome to Discovery</h2></div><div class="sharedBody"><iframe id="course" class="course" title="Discovery Classic course" allow="autoplay; fullscreen"></iframe>
+<div class="facilitatorCues" id="teachingPanel" hidden>
+<h3>Facilitator cue</h3><p id="teachingCue">Introduce Discovery and connect it to each participant's experience.</p>
+<div class="facilitatorResults"><strong id="facResponseHeadline">Participant interaction</strong><div class="resultsInfo" id="facResponseCount">Waiting for an activity</div>
+<div class="facilitatorActionRow"><button id="revealResults" type="button" disabled>Reveal anonymous results on shared screen</button><button id="hideResults" type="button" disabled>Hide shared results</button></div>
+<div class="resultBars" id="facResultsChart" hidden></div>
+</div></div></div></section><aside class="remotePanel"><div class="panelHeading"><small>Facilitator console</small><h2>Classroom Remote</h2></div><div class="remoteBody"><section class="remoteSection"><h3>Classroom</h3><div class="remoteRoom" id="remoteRoom"></div><div>Participants online</div><div class="remoteBig" id="presence">0 participants online</div><div class="remoteHint">Presence is live while participant devices are connected.</div></section><section class="remoteSection"><h3>Participant entry</h3><div id="qrPreview" class="qrPreview">Preparing QR…</div><div class="links remoteJoin"><a id="joinLink" target="_blank" rel="noopener"></a></div><div class="remoteActions"><button id="copyJoin" type="button">Copy student link</button><button id="testJoin" type="button">Open student view</button><button id="openDisplay" type="button">Open shared display</button></div></section><section class="remoteSection"><h3>Lesson navigation</h3><div class="remoteToolbar"><button id="previous">← Previous</button><button id="next" class="gold">Next →</button></div><p id="lesson">Welcome to Discovery</p><div class="sceneList" id="sceneList"></div></section><section class="remoteSection"><h3>Participant interactions</h3><div class="activityDock" id="activityDock" hidden><label for="activityChoice">Classic reflection</label><select id="activityChoice"><option value="">Choose a Classic activity</option><option value="strengthLens">Strengths in Action · 7 examples</option><option value="strengths">Strengths</option><option value="values">Values</option><option value="purpose">Purpose</option><option value="support">Support</option><option value="nextQuest">Next Steps</option></select><button id="launchActivity" type="button" class="gold">Open on participant phones</button><button id="closeActivity" type="button">Return phones to shared screen</button><span id="activityStatus" class="stat" role="status">No activity open · 0 responses</span></div></section><div class="remoteMedia">Facilitator test: Nova and lesson media appear on the shared presentation. Participant reflections remain private and are not yet saved to permanent accounts.<p id="instructions" style="margin:8px 0 0">Use the classroom remote to advance lessons and launch participant reflections.</p></div></div></aside></div></main>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';
 import {initFacilitatedIdentity} from './facilitated-identity.js?v=20270101classic';
@@ -37,8 +43,10 @@ const lessonTitles=[
 'Explore your career interests','O*NET Interest Profiler','Your career interest snapshot',
 'Turn self-knowledge into action','What you have learned about yourself','Make your next step reachable','Choose your next step','Your Discovery snapshot and next steps'];
 let page=-1,connected=false,initialized=false,revision=0,lastRemoteRevision=-1,nonce=crypto.randomUUID(),snapshot={},ready=false;
-let activeActivity=null,activityRevision=Date.now(),lensFocus=null;
+let activeActivity=null,activityRevision=Date.now(),lensFocus=null,revealed=false;
 const lensResponseCounts=new Map();
+const lensVotes=new Map();
+let participantTotal=0;
 const responseCounts=new Map();
 let classroomIdentity=null;
 let identityIssue='';
@@ -73,6 +81,7 @@ function showPage(){
  $('next').disabled=!facilitator||page>=30;
  const scene=$('sceneList');
  if(scene){scene.querySelectorAll('button[data-page]').forEach(b=>b.setAttribute('aria-current',Number(b.dataset.page)===page?'step':'false'));}
+ if(facilitator)renderFacilitatorCues();
 }
 function post(type,extra={}){$('course').contentWindow?.postMessage({channel:'levelup-dc-classic-v1',nonce,type,...extra},location.origin)}
 function loadFrame(){nonce=crypto.randomUUID();ready=false;initialized=false;$('course').src='classic-course.html#'+nonce}
@@ -80,7 +89,8 @@ const LENS_IDS=['build-teach','listen-connect','repair-persist','create-design',
 function setLensFocus(id){
  if(!facilitator||!connected||activeActivity!=='strengthLens')return;
  if(id!==null&&!LENS_IDS.includes(id)||id===lensFocus)return;
- lensFocus=id;activityRevision=Date.now();renderActivity();void broadcastActivity();
+ if(revealed)void broadcastResults(false);
+ lensFocus=id;revealed=false;activityRevision=Date.now();renderActivity();void broadcastActivity();
 }
 function activityForPage(i){
  return ({3:'strengthLens',4:'strengths',11:'values',16:'purpose',21:'support',29:'nextQuest'})[i]||null;
@@ -89,6 +99,7 @@ function syncClassroomActivity(i){
  if(!facilitator||!connected)return;
  const selected=activityForPage(i);
  if(selected===activeActivity)return;
+ if(revealed)void broadcastResults(false);revealed=false;
  activeActivity=selected;
  lensFocus=null;
  activityRevision=Date.now();
@@ -136,12 +147,61 @@ $('role').textContent=facilitator?'Facilitator · Classic Discovery test':'Parti
 $('instructions').textContent=facilitator?'Use Previous / Next to advance the classroom. The original course stays intact.':'Follow the facilitator. Complete your reflections privately in Classic Discovery.';
 $('previous').onclick=()=>goTo(page-1);$('next').onclick=()=>goTo(page+1);
 $('activityDock').hidden=!facilitator;
+const FIT_LABELS=['Yes — this feels like me','Sometimes — it depends on the situation',"Not yet — I haven't had much opportunity to use it","No — this doesn't really feel like me"];
+const CUES=[
+ {start:-1,end:-1,title:'Welcome',body:'Connect Discovery to real-life decisions. Invite participants to notice strengths and priorities without judging their past experiences.'},
+ {start:0,end:5,title:'Strengths',body:'Explain how everyday experiences reveal transferable strengths. For Strengths in Action, open one card on the shared screen, discuss the evidence, and allow each participant to respond before moving on.'},
+ {start:6,end:12,title:'Values',body:'Distinguish what matters to someone from what they are already skilled at. Discuss examples before opening the individual reflection.'},
+ {start:13,end:17,title:'Purpose',body:'Guide learners to identify meaningful patterns and motivations. Reinforce that purpose can develop over time.'},
+ {start:18,end:22,title:'Support',body:'Normalize practical needs and community resources. Keep participant circumstances and responses private.'},
+ {start:23,end:25,title:'Career interests',body:'Describe the O*NET Interest Profiler as exploration, not a permanent label. Give participants time for their own responses.'},
+ {start:26,end:30,title:'Next steps',body:'Help participants translate their discoveries into a realistic next step. Confirm that required reflections are finished before awarding completion.'}
+];
+function cueForPage(i){return CUES.find(c=>i>=c.start&&i<=c.end)||CUES[0]}
+function lensVoteCounts(id){
+ const votes=lensVotes.get(id)||new Map(),counts=[0,0,0,0];
+ for(const choice of votes.values())if(Number.isInteger(choice)&&choice>=0&&choice<4)counts[choice]++;
+ return {counts,total:votes.size};
+}
+function currentResults(){
+ const {counts,total}=lensVoteCounts(lensFocus);
+ return {room,visible:revealed&&activeActivity==='strengthLens'&&!!lensFocus,lensId:lensFocus,counts,total,participants:participantTotal,labels:FIT_LABELS};
+}
+async function broadcastResults(visible){
+ if(!facilitator||!connected)return;
+ const result=currentResults();result.visible=Boolean(visible)&&Boolean(lensFocus)&&activeActivity==='strengthLens';
+ await channel.send({type:'broadcast',event:'classic_results_reveal',payload:result});
+}
+function renderFacilitatorCues(){
+ if(!facilitator)return;
+ const cue=cueForPage(page);
+ $('teachingCue').textContent=cue.body;
+ const isLens=activeActivity==='strengthLens',hasCard=isLens&&!!lensFocus;
+ const votes=hasCard?lensVoteCounts(lensFocus):{counts:[0,0,0,0],total:0};
+ const count=hasCard?votes.total:(responseCounts.get(activeActivity)?.size||0);
+ $('facResponseHeadline').textContent=hasCard?'Strengths in Action · Example '+(LENS_IDS.indexOf(lensFocus)+1)+' of 7':activeActivity?'Participant responses':'Facilitator teaching';
+ $('facResponseCount').textContent=hasCard?count+' of '+participantTotal+' responded':activeActivity?count+' of '+participantTotal+' completed':'Phones are showing “Look at the shared screen.”';
+ $('revealResults').disabled=!hasCard||!connected;
+ $('hideResults').disabled=!revealed||!connected;
+ $('revealResults').textContent=revealed?'Refresh shared results':'Reveal anonymous results on shared screen';
+ const chart=$('facResultsChart');chart.hidden=!revealed||!hasCard;
+ if(!chart.hidden)chart.innerHTML=FIT_LABELS.map((label,i)=>'<div class="resultRow"><span>'+label+'</span><span class="resultBar"><i style="width:'+(votes.total?Math.round(100*votes.counts[i]/votes.total):0)+'%"></i></span><b>'+votes.counts[i]+'</b></div>').join('');
+}
+$('revealResults').onclick=async()=>{
+ if(!facilitator||!connected||activeActivity!=='strengthLens'||!lensFocus)return;
+ revealed=true;renderFacilitatorCues();await broadcastResults(true);
+};
+$('hideResults').onclick=async()=>{
+ if(!facilitator||!connected)return;
+ revealed=false;renderFacilitatorCues();await broadcastResults(false);
+};
 function activityState(){return {room,activity:activeActivity,revision:activityRevision,lensFocus}}
 function renderActivity(){
  const count=activeActivity==='strengthLens'&&lensFocus?(lensResponseCounts.get(lensFocus)?.size||0):activeActivity?(responseCounts.get(activeActivity)?.size||0):0;
  $('activityStatus').textContent=(activeActivity==='strengthLens'?(lensFocus?'Card '+(LENS_IDS.indexOf(lensFocus)+1)+' / 7 · ':'Flip a card to open the phone question · '):activeActivity?'Open: '+$('activityChoice').selectedOptions[0]?.textContent+' · ':'No activity open · ')+count+' response'+(count===1?'':'s');
  $('launchActivity').disabled=!connected||!$('activityChoice').value;
  $('closeActivity').disabled=!connected||!activeActivity;
+ if(facilitator)renderFacilitatorCues();
 }
 async function broadcastActivity(){
  if(!facilitator||!connected)return;
@@ -151,15 +211,16 @@ async function broadcastActivity(){
 $('activityChoice').onchange=renderActivity;
 $('launchActivity').onclick=async()=>{
  if(!facilitator||!connected||!$('activityChoice').value)return;
- activeActivity=$('activityChoice').value;lensFocus=null;activityRevision=Date.now();
+ if(revealed)await broadcastResults(false);revealed=false;activeActivity=$('activityChoice').value;lensFocus=null;activityRevision=Date.now();
  responseCounts.set(activeActivity,new Set());
  renderActivity();await broadcastActivity();
 };
 $('closeActivity').onclick=async()=>{
  if(!facilitator||!connected)return;
- activeActivity=null;lensFocus=null;activityRevision=Date.now();renderActivity();await broadcastActivity();
+ if(revealed)await broadcastResults(false);revealed=false;activeActivity=null;lensFocus=null;activityRevision=Date.now();renderActivity();await broadcastActivity();
 };
 renderActivity();
+$('teachingPanel').hidden=!facilitator;
 if(!facilitator){$('previous').hidden=true;$('next').hidden=true;$('activityDock').hidden=true;$('sceneList').hidden=true}
 if(display){$('role').textContent='Classroom display · Classic Discovery';$('instructions').textContent='This display follows the Classic Discovery facilitator.';document.querySelector('.toolbar')?.classList.add('display-mode')}
 if(room.length<8){$('connection').textContent='Missing room code';$('next').disabled=true;$('previous').disabled=true;throw Error('Valid Level Up Live room required')}
@@ -225,8 +286,13 @@ channel.on('broadcast',{event:'classic_discovery_page'},({payload})=>{
  if(ready)post('mirror_scroll',{page,scrollRatio:payload.scrollRatio,anchor:payload.anchor||null,dialogRatio:payload.dialogRatio});
 }).on('broadcast',{event:'classic_lens_response'},({payload})=>{
  if(!facilitator||payload?.room!==room||!LENS_IDS.includes(payload.lensId)||typeof payload.clientId!=='string')return;
+ if(!Number.isInteger(payload.choice)||payload.choice<0||payload.choice>3)return;
  if(!lensResponseCounts.has(payload.lensId))lensResponseCounts.set(payload.lensId,new Set());
- lensResponseCounts.get(payload.lensId).add(payload.clientId);renderActivity();
+ lensResponseCounts.get(payload.lensId).add(payload.clientId);
+ if(!lensVotes.has(payload.lensId))lensVotes.set(payload.lensId,new Map());
+ lensVotes.get(payload.lensId).set(payload.clientId,payload.choice);
+ renderActivity();
+ if(revealed&&lensFocus===payload.lensId)void broadcastResults(true);
 }).on('broadcast',{event:'classic_activity_complete'},({payload})=>{
  if(!facilitator||!payload||payload.room!==room||payload.activity!==activeActivity||typeof payload.clientId!=='string')return;
  if(!responseCounts.has(activeActivity))responseCounts.set(activeActivity,new Set());
@@ -234,6 +300,7 @@ channel.on('broadcast',{event:'classic_discovery_page'},({payload})=>{
 }).on('broadcast',{event:'classic_discovery_hello'},()=>{
  if(facilitator&&connected)void channel.send({type:'broadcast',event:'classic_discovery_page',payload:{room,page,revision}});
  if(facilitator&&connected&&ready)post('request_mirror_scroll');
+ if(facilitator&&connected&&revealed)void broadcastResults(true);
 }).on('presence',{event:'sync'},()=>{
  let count=0,latest=null;
  for(const peers of Object.values(channel.presenceState()))for(const peer of peers){
@@ -243,7 +310,8 @@ channel.on('broadcast',{event:'classic_discovery_page'},({payload})=>{
    }
  }
  $('presence').textContent=count+' participant'+(count===1?'':'s')+' online';
- if(facilitator)renderActivity();
+ participantTotal=count;
+ if(facilitator){renderActivity();renderFacilitatorCues();}
  if(latest)followRemote({room,page:latest.page,revision:latest.revision});
 }).subscribe(async status=>{
  connected=status==='SUBSCRIBED';
