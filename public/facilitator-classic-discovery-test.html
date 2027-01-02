@@ -122,7 +122,7 @@ $('joinLink').href=link.href;$('joinLink').textContent=link.href;
 $('remoteRoom').textContent=room;
 $('copyJoin').onclick=async()=>{try{await navigator.clipboard.writeText(link.href);$('copyJoin').textContent='Copied!'}catch{$('copyJoin').textContent='Use the student link above'}};
 $('testJoin').onclick=()=>window.open(link.href,'_blank','noopener');
-$('openDisplay').onclick=()=>{const view=new URL(location.href);view.searchParams.set('role','display');window.open(view.href,'levelup-classic-display','noopener')};
+$('openDisplay').onclick=()=>{const view=new URL('presenter-classic.html',location.href);view.searchParams.set('room',room);window.open(view.href,'levelup-classroom-display','noopener')};
 (async()=>{try{const QR=await import('https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm');const c=document.createElement('canvas');$('qrPreview').replaceChildren(c);await QR.toCanvas(c,link.href,{width:200,margin:2})}catch{$('qrPreview').textContent='Use the student link below'}})();
 const chapterStarts=new Set([0,6,13,18,23,26]);
 $('sceneList').innerHTML=[-1,...lessonTitles.map((_,i)=>i)].map(i=>{
@@ -250,7 +250,7 @@ channel.on('broadcast',{event:'classic_discovery_page'},({payload})=>{
  if(connected){
    await channel.track({role:facilitator?'facilitator':display?'display':'participant',module:'classic-discovery',...(facilitator?{page,revision}:{}),online_at:new Date().toISOString()});
    if(!facilitator)await channel.send({type:'broadcast',event:'classic_discovery_hello',payload:{room}});
-   else {renderActivity();await broadcastActivity();}
+   else {renderActivity();await broadcastActivity();await channel.send({type:'broadcast',event:'classic_discovery_page',payload:{room,page,revision}});}
  }
 });
 if(identityIssue){
