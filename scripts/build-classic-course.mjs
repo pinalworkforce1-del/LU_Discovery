@@ -9,7 +9,7 @@ replace(/<div class="previewbar"><button id="verify-media"[^\n]+<\/div>/,'<div c
 replace(/const storageKey="level-up-discovery-classic-media-test-v1:[^\n]+\n/,'');
 replace(/let state=fresh\(\),localOK=true;\ntry\{[^\n]+\n/,'let state=fresh(),localOK=true,syncLabel="Connecting…",initialized=false,seq=0;\nconst channel="levelup-dc-classic-v1",nonce=location.hash.slice(1);\nfunction send(type,extra={}){if(initialized||type==="ready")parent.postMessage({channel,nonce,type,...extra},location.origin)}\n');
 // Mirror facilitator presentation interactions without exposing private participant responses.
-replace("const a=el.dataset.action;handle(a);","const a=el.dataset.action;if(state.classroomMode&&!state.classroomDisplay&&/^(lens:|valueLens:|whyLens:|strengthFit:|valueFit:|whyFit:|close$)/.test(a))send('mirror_action',{action:a});handle(a);");
+replace("const a=el.dataset.action;handle(a);","const a=el.dataset.action;if(state.classroomMode&&!state.classroomDisplay){if(/^(lens:|valueLens:|whyLens:|strengthFit:|valueFit:|whyFit:|close$)/.test(a))send('mirror_action',{action:a});if(state.page===3&&a.startsWith('lens:'))send('lens_focus',{lensId:a.slice(5)});if(state.page===3&&a==='close')send('lens_focus',{lensId:null});}handle(a);");
 replace('window.addEventListener("pagehide",()=>{saveDraftInput();save()});',
 `let mirrorScrollPending=false;
 function reportMirrorScroll(){
