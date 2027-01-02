@@ -168,7 +168,7 @@ const channel=supabase.channel(channelName,{config:{broadcast:{self:false},prese
 window.addEventListener('message',async e=>{
  if(e.origin!==location.origin||e.source!==$('course').contentWindow)return;
  const m=e.data;if(!m||m.channel!=='levelup-dc-classic-v1'||m.nonce!==nonce)return;
- if(m.type==='ready'&&!initialized){initialized=true;ready=true;post('init',{snapshot:{...snapshot,page,classroomMode:true,classroomDisplay:display}});post('status',{sync:'local'});}
+ if(m.type==='ready'&&!initialized){initialized=true;ready=true;post('init',{snapshot:{...snapshot,page,classroomMode:true,classroomDisplay:display}});post('status',{sync:'local'});if(display&&connected)void channel.send({type:'broadcast',event:'classic_discovery_hello',payload:{room,displayReady:true}});}
  else if(m.type==='lens_focus'&&facilitator&&ready){setLensFocus(m.lensId===null?null:m.lensId);}
  else if(m.type==='mirror_action'&&facilitator&&ready&&typeof m.action==='string'){
    void channel.send({type:'broadcast',event:'classic_mirror_action',payload:{room,page,action:m.action}}).catch(console.warn);
