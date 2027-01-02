@@ -457,10 +457,10 @@ function handle(action){
  }}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-action]');if(el&&!el.disabled){const a=el.dataset.action;if(state.classroomMode&&!state.classroomDisplay){if(/^(lens:|valueLens:|whyLens:|strengthFit:|valueFit:|whyFit:|close$)/.test(a))send('mirror_action',{action:a});if(state.page===3&&a.startsWith('lens:'))send('lens_focus',{lensId:a.slice(5)});if(state.page===3&&a==='close')send('lens_focus',{lensId:null});}handle(a);if(!el.isConnected&&!a.startsWith('go:')&&!a.startsWith('q')&&a!=='close'){const root=$('dialog').open?$('dialog'):$('content');const target=[...root.querySelectorAll('[data-action]')].find(x=>x.dataset.action===a&&!x.disabled);target?.focus({preventScroll:true})}}});
 $('closeDialog').onclick=()=>$('dialog').close();$('coach').onclick=showSnapshot;$('showNav').onclick=()=>{let open=$('sidebar').classList.toggle('open');$('showNav').setAttribute('aria-expanded',String(open))};
-let mirrorScrollPending=false;
+let mirrorScrollPending=false,lastMirrorScrollAt=0;
 function reportMirrorScroll(){
- if(!initialized||!state.classroomMode||state.classroomDisplay||mirrorScrollPending)return;
- mirrorScrollPending=true;
+ if(!initialized||!state.classroomMode||state.classroomDisplay||mirrorScrollPending||Date.now()-lastMirrorScrollAt<90)return;
+ lastMirrorScrollAt=Date.now();mirrorScrollPending=true;
  requestAnimationFrame(()=>{
   mirrorScrollPending=false;
   const max=Math.max(1,document.documentElement.scrollHeight-innerHeight);
