@@ -36,7 +36,7 @@ const lessonTitles=[
 'Explore your career interests','O*NET Interest Profiler','Your career interest snapshot',
 'Turn self-knowledge into action','What you have learned about yourself','Make your next step reachable','Choose your next step','Your Discovery snapshot and next steps'];
 let page=-1,connected=false,initialized=false,revision=0,lastRemoteRevision=-1,nonce=crypto.randomUUID(),snapshot={},ready=false;
-let activeActivity=null,activityRevision=0;
+let activeActivity=null,activityRevision=Date.now();
 const responseCounts=new Map();
 let classroomIdentity=null;
 let identityIssue='';
@@ -74,23 +74,39 @@ function showPage(){
 }
 function post(type,extra={}){$('course').contentWindow?.postMessage({channel:'levelup-dc-classic-v1',nonce,type,...extra},location.origin)}
 function loadFrame(){nonce=crypto.randomUUID();ready=false;initialized=false;$('course').src='classic-course.html#'+nonce}
-function goTo(i,send=true){
- if(!Number.isInteger(i)||i < -1||i > 30)return;
- if(i===page && ready)return;
+function activityForPage(i){
+ return ({3:'strengthLens',4:'strengths',11:'values',16:'purpose',21:'support',29:'nextQuest'})[i]||null;
+}
+function syncClassroomActivity(i){
+ if(!facilitator||!connected)return;
+ const selected=activityForPage(i);
+ if(selected===activeActivity)return;
+ activeActivity=selected;
+ activityRevision=Date.now();
+ if(selected){$('activityChoice').value=selected;responseCounts.set(selected,new Set());}
+ else $('activityChoice').value='';
+ renderActivity();
+ void broadcastActivity();
+}
+function advanceSharedLesson(i,source='remote'){
+ if(!Number.isInteger(i)||i < -1||i > 30||!facilitator)return;
+ if(i===page)return;
  page=i;showPage();
- // Keep the Classic course's iframe and answers alive when navigating.
- if(ready)post('navigate',{page});else loadFrame();
- if(send&&facilitator&&connected){
-   // S04 is an interactive Classic lesson, not merely a narrated slide.
-   // Open the matching seven-example activity when the facilitator reaches it.
-   if(i===3){activeActivity='strengthLens';$('activityChoice').value='strengthLens';responseCounts.set(activeActivity,new Set());activityRevision++;renderActivity();void broadcastActivity();}
-   else if(activeActivity==='strengthLens'){activeActivity=null;activityRevision++;renderActivity();void broadcastActivity();}
+ if(source==='remote'){
+   if(ready)post('navigate',{page});else loadFrame();
+ }
+ if(connected){
    revision++;
    void channel.track({role:'facilitator',module:'classic-discovery',page,revision,activeActivity,activityRevision,online_at:new Date().toISOString()});
-   void channel.send({type:'broadcast',event:'classic_discovery_page',payload:{room,page,revision}}).then(result=>{
-     if(result!=='ok')console.warn('Classic page broadcast status',result);
-   }).catch(error=>console.warn('Classic page broadcast failed',error));
+   void channel.send({type:'broadcast',event:'classic_discovery_page',payload:{room,page,revision}}).catch(console.warn);
+   syncClassroomActivity(i);
  }
+}
+function goTo(i,send=true){
+ if(facilitator){advanceSharedLesson(i,'remote');return;}
+ if(!Number.isInteger(i)||i < -1||i > 30||i===page)return;
+ page=i;showPage();
+ if(ready)post('navigate',{page});else loadFrame();
 }
 const link=new URL('join-classic-discovery.html',location.href);link.searchParams.set('room',room);
 $('joinLink').href=link.href;$('joinLink').textContent=link.href;
@@ -144,6 +160,9 @@ window.addEventListener('message',async e=>{
  if(e.origin!==location.origin||e.source!==$('course').contentWindow)return;
  const m=e.data;if(!m||m.channel!=='levelup-dc-classic-v1'||m.nonce!==nonce)return;
  if(m.type==='ready'&&!initialized){initialized=true;ready=true;post('init',{snapshot:{...snapshot,page,classroomMode:true,classroomDisplay:display}});post('status',{sync:'local'});}
+ else if(m.type==='page_changed'&&facilitator&&ready&&Number.isInteger(m.page)){
+   advanceSharedLesson(m.page,'course');
+ }
  else if(m.type==='media_request'&&ready){
    const requestId=m.requestId,lessonId=m.lessonId;
    if((staffView?!staffToken:!classroomIdentity)||typeof requestId!=='string'||!/^DC_[A-Z0-9]{3,8}$/.test(String(lessonId)))return;
