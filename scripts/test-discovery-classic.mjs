@@ -47,3 +47,6 @@ new vm.Script(html.match(/<script>([\s\S]*?)<\/script>/)[1]);
 assert(!html.includes('id="reset"'));assert(!html.includes('id="verify-media"'));assert(!html.includes('level-up-discovery-classic-media-test-v1'));
 assert(html.includes('levelup-dc-classic-v1'));assert(html.includes('Return to Opportunity City'));
 console.log('PASS: shared reflection IDs, single awards, legacy completion/points, mode reconciliation, interest gating/scoring/retakes, invalid payload rejection, approved media parity, live HTML syntax.');
+
+// Guard the shared Immersive participant join script against parse and routing regressions.
+await import('./test-immersive-join.mjs');
