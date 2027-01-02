@@ -40,6 +40,10 @@ replace('async function mediaRequest(code,force=false){',`async function mediaRe
       send('media_request',{requestId,lessonId:id});
     });
   }`);
+// Keep facilitator-led page selection in sync with the shared room when the facilitator
+// clicks an in-course lesson button rather than the external classroom remote.
+replace("state.page=i;state.visited=uniq([...state.visited,i]);save();render();",
+"state.page=i;state.visited=uniq([...state.visited,i]);save();if(state.classroomMode)send('page_changed',{page:i});render();");
 replace('const xp=()=>100*(validCompleted().length+validLenses().length);','const xp=()=>Math.max(Number(state.pointsFloor)||0,100*(validCompleted().length+validLenses().length));');
 replace('function save(){try{localStorage.setItem(storageKey,JSON.stringify(state));localOK=true}catch{localOK=false}updateHUD()}','function save(){if(!initialized)return;send("save",{seq:++seq,snapshot:state});updateHUD()}');
 replace("(localOK?'Device saved':'Device save unavailable')","syncLabel");
