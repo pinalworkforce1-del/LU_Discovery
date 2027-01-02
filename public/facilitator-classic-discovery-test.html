@@ -174,7 +174,7 @@ window.addEventListener('message',async e=>{
    void channel.send({type:'broadcast',event:'classic_mirror_action',payload:{room,page,action:m.action}}).catch(console.warn);
  }
  else if(m.type==='mirror_scroll'&&facilitator&&ready){
-   void channel.send({type:'broadcast',event:'classic_mirror_scroll',payload:{room,page,scrollRatio:m.scrollRatio,dialogRatio:m.dialogRatio}}).catch(console.warn);
+   void channel.send({type:'broadcast',event:'classic_mirror_scroll',payload:{room,page,scrollRatio:m.scrollRatio,anchor:m.anchor||null,dialogRatio:m.dialogRatio}}).catch(console.warn);
  }
  else if(m.type==='page_changed'&&facilitator&&ready&&Number.isInteger(m.page)){
    advanceSharedLesson(m.page,'course');
@@ -222,7 +222,7 @@ channel.on('broadcast',{event:'classic_discovery_page'},({payload})=>{
  if(ready)post('mirror_action',{action:payload.action});
 }).on('broadcast',{event:'classic_mirror_scroll'},({payload})=>{
  if(!display||payload?.room!==room||payload?.page!==page)return;
- if(ready)post('mirror_scroll',{page,scrollRatio:payload.scrollRatio,dialogRatio:payload.dialogRatio});
+ if(ready)post('mirror_scroll',{page,scrollRatio:payload.scrollRatio,anchor:payload.anchor||null,dialogRatio:payload.dialogRatio});
 }).on('broadcast',{event:'classic_lens_response'},({payload})=>{
  if(!facilitator||payload?.room!==room||!LENS_IDS.includes(payload.lensId)||typeof payload.clientId!=='string')return;
  if(!lensResponseCounts.has(payload.lensId))lensResponseCounts.set(payload.lensId,new Set());
@@ -233,6 +233,7 @@ channel.on('broadcast',{event:'classic_discovery_page'},({payload})=>{
  responseCounts.get(activeActivity).add(payload.clientId);renderActivity();
 }).on('broadcast',{event:'classic_discovery_hello'},()=>{
  if(facilitator&&connected)void channel.send({type:'broadcast',event:'classic_discovery_page',payload:{room,page,revision}});
+ if(facilitator&&connected&&ready)post('request_mirror_scroll');
 }).on('presence',{event:'sync'},()=>{
  let count=0,latest=null;
  for(const peers of Object.values(channel.presenceState()))for(const peer of peers){
