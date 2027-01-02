@@ -8,6 +8,25 @@ replace('<button id="reset">Reset test</button>','');
 replace(/<div class="previewbar"><button id="verify-media"[^\n]+<\/div>/,'<div class="previewbar" id="syncStatus" role="status">Connecting to your Level Up account…</div>');
 replace(/const storageKey="level-up-discovery-classic-media-test-v1:[^\n]+\n/,'');
 replace(/let state=fresh\(\),localOK=true;\ntry\{[^\n]+\n/,'let state=fresh(),localOK=true,syncLabel="Connecting…",initialized=false,seq=0;\nconst channel="levelup-dc-classic-v1",nonce=location.hash.slice(1);\nfunction send(type,extra={}){if(initialized||type==="ready")parent.postMessage({channel,nonce,type,...extra},location.origin)}\n');
+// Mirror facilitator presentation interactions without exposing private participant responses.
+replace("const a=el.dataset.action;handle(a);","const a=el.dataset.action;if(state.classroomMode&&!state.classroomDisplay&&/^(lens:|valueLens:|whyLens:|strengthFit:|valueFit:|whyFit:|close$)/.test(a))send('mirror_action',{action:a});handle(a);");
+replace('window.addEventListener("pagehide",()=>{saveDraftInput();save()});',
+\`let mirrorScrollPending=false;
+function reportMirrorScroll(){
+ if(!initialized||!state.classroomMode||state.classroomDisplay||mirrorScrollPending)return;
+ mirrorScrollPending=true;
+ requestAnimationFrame(()=>{
+  mirrorScrollPending=false;
+  const max=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+  const dialog=$('dialog'),inside=$('dialogBody');
+  send('mirror_scroll',{page:state.page,scrollRatio:Math.max(0,Math.min(1,scrollY/max)),dialogOpen:dialog.open,dialogRatio:inside?.scrollHeight>inside?.clientHeight?inside.scrollTop/(inside.scrollHeight-inside.clientHeight):0});
+ });
+}
+window.addEventListener('scroll',reportMirrorScroll,{passive:true});
+$('dialog').addEventListener('scroll',reportMirrorScroll,{passive:true});
+$('dialogBody').addEventListener('scroll',reportMirrorScroll,{passive:true});
+$('dialog').addEventListener('close',()=>{if(state.classroomMode&&!state.classroomDisplay)send('mirror_action',{action:'close'})});
+window.addEventListener("pagehide",()=>{saveDraftInput();save()});\`);
 // In classroom mode the facilitator may lead lessons in order without awarding
 // unearned participant reflections or altering individual completion gates.
 replace('function accessiblePage(i){if(i===INTRO_PAGE)return true;', 'function accessiblePage(i){if(state.classroomMode && Number.isInteger(i) && i>=INTRO_PAGE && i<lessons.length)return true;if(i===INTRO_PAGE)return true;');
@@ -73,7 +92,7 @@ replace('render();setupQA();',`if(window.parent!==window && /^[a-zA-Z0-9-]{16,80
    }else if(m.type==="status"){
      syncLabel=m.sync==="saved"?"Account saved":m.sync==="saving"?"Saving…":m.sync==="error"?"Device saved · cloud sync needs attention":"Device saved";
      $('syncStatus').textContent=syncLabel+(state.legacyComplete&&!allComplete()?" · Prior Discovery completion preserved":"");renderNav();
-   }else if(m.type==="navigate"&&initialized&&state.classroomMode&&Number.isInteger(m.page)&&m.page>=INTRO_PAGE&&m.page<lessons.length){saveDraftInput();go(m.page);}else if(m.type==="flush"){saveDraftInput();save();send("flushed",{requestId:m.requestId});}
+   }else if(m.type==="navigate"&&initialized&&state.classroomMode&&Number.isInteger(m.page)&&m.page>=INTRO_PAGE&&m.page<lessons.length){saveDraftInput();go(m.page);}else if(m.type==="mirror_action"&&initialized&&state.classroomDisplay&&typeof m.action==="string"&&/^(lens:|valueLens:|whyLens:|strengthFit:|valueFit:|whyFit:|close$)/.test(m.action)){if(m.action==='close'){if($('dialog').open)$('dialog').close()}else handle(m.action);}else if(m.type==="mirror_scroll"&&initialized&&state.classroomDisplay&&m.page===state.page){const ratio=Math.max(0,Math.min(1,Number(m.scrollRatio)||0));window.scrollTo({top:ratio*Math.max(0,document.documentElement.scrollHeight-innerHeight),behavior:'instant'});const body=$('dialogBody');if($('dialog').open&&body)body.scrollTop=Math.max(0,Math.min(1,Number(m.dialogRatio)||0))*Math.max(0,body.scrollHeight-body.clientHeight);}else if(m.type==="flush"){saveDraftInput();save();send("flushed",{requestId:m.requestId});}
  });
  send("ready");const readyRetry=setInterval(()=>{if(initialized)clearInterval(readyRetry);else send("ready")},500);
 }else{$('syncStatus').textContent="Open Discovery from Opportunity City to access your account.";$('content').innerHTML='<article class="panel"><h1>Discovery Classic</h1><p>Open Discovery from Opportunity City to continue your saved learning journey.</p><a href="'+MEDIA_LOGIN+'">Go to Opportunity City</a></article>';}
