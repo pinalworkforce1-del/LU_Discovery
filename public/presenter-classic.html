@@ -24,30 +24,31 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#050
 .resultTrack{grid-row:2;grid-column:1/-1;height:clamp(9px,1.6vh,18px);border-radius:99px;background:#29465a;overflow:hidden}
 .resultTrack i{height:100%;display:block;background:#7ce0c5;transition:width .3s}
 .resultLine b{grid-row:1;grid-column:2;font-size:clamp(17px,2vw,29px);text-align:right}
+#resultsOverlay.noArt{grid-template-columns:minmax(0,1fr);justify-items:center}#resultsOverlay.noArt #resultsArtwork{display:none}#resultsOverlay.noArt #resultsPanel{max-width:1050px}#resultsOverlay.wideResults #resultsPanel{max-width:1440px}#resultsOverlay.wideResults #resultsChart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;row-gap:0}#resultsQuestion{font-weight:760;color:#eef8ff!important;margin-bottom:8px!important}#resultsContext{font-size:clamp(13px,1.15vw,18px)!important;margin-bottom:10px!important}#resultsExplanation{border-top:1px solid #3a6177;padding-top:12px;margin:12px 0 0!important;color:#a5eedb!important}#resultsPanel [hidden]{display:none!important}.ratingDetail{grid-column:1/-1;font-size:clamp(12px,1.1vw,16px);color:#b7d2df}.bestMatch span{color:#a5eedb;font-weight:750}.bestMatch .resultTrack i{background:#80e4d2}
+@media(max-width:700px){#resultsOverlay.noArt{grid-template-rows:auto}#resultsOverlay.wideResults #resultsChart{grid-template-columns:1fr}}
 @media(max-width:700px){#resultsOverlay{grid-template-columns:1fr;grid-template-rows:minmax(180px,40vh) auto;align-items:start}#resultsPanel{overflow:visible;max-height:none}}
 
 </style></head><body>
 <section id="map" aria-label="Classic classroom map"><img id="city" alt="Level Up Classic Opportunity City" src="https://pinalworkforce1-del.github.io/Level_Up_Portal/opportunity-city/alternate-city.webp"><span id="tag">Level Up Live · Classic · Connecting…</span><div id="heading"><small>LEVEL UP LIVE · CLASSIC JOURNEY</small><h1>Welcome to Opportunity City</h1><p>Watch the shared screen. Your facilitator will launch the next destination.</p></div></section>
-<iframe id="course" title="Classic Discovery classroom presentation" allow="autoplay; fullscreen"></iframe><section id="resultsOverlay" aria-live="polite"><figure id="resultsArtwork"><img id="resultsImage" alt="" referrerpolicy="no-referrer" hidden><span id="resultsImageStatus">Loading current illustration…</span></figure><div id="resultsPanel"><div class="eyebrow">Strengths in Action · Anonymous classroom results</div><h2 id="resultsTitle">Strengths in Action</h2><p id="resultsMeta">Participants responded</p><div id="resultsChart"></div></div></section>
+<iframe id="course" title="Classic Discovery classroom presentation" allow="autoplay; fullscreen"></iframe><section id="resultsOverlay" aria-live="polite"><figure id="resultsArtwork"><img id="resultsImage" alt="" referrerpolicy="no-referrer" hidden><span id="resultsImageStatus">Loading current illustration…</span></figure><div id="resultsPanel"><div class="eyebrow" id="resultsEyebrow">Anonymous classroom results</div><h2 id="resultsTitle">Strengths in Action</h2><p id="resultsMeta">Participants responded</p><p id="resultsContext" hidden></p><p id="resultsQuestion" hidden></p><div id="resultsChart"></div><p id="resultsExplanation" hidden></p></div></section>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';
+import {CLASSROOM_ACTIVITIES as ACTIVITIES,CLASSROOM_POLLS as POLLS, CLASSROOM_FEEDBACK as FEEDBACK} from './classic-classroom-catalog.js?v=20270101-full';
 const params=new URLSearchParams(location.search),room=(params.get('room')||'').toUpperCase().replace(/[^A-Z2-9]/g,'');
 const supabase=createClient('https://dnijrzotfyvmmnmueknk.supabase.co','sb_publishable_qSEo4iczJBozMaSIvTKisw_BsJy-iPc',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 const map=document.getElementById('map'),frame=document.getElementById('course'),tag=document.getElementById('tag');
 const overlay=document.getElementById('resultsOverlay'),resultsTitle=document.getElementById('resultsTitle'),resultsMeta=document.getElementById('resultsMeta'),resultsChart=document.getElementById('resultsChart');
-const LENS_META={"build-teach":{"title":"Problem Solving & Teaching","imageKey":"problem-solving-teaching"},"listen-connect":{"title":"Listening & Communication","imageKey":"listening-communication"},"repair-persist":{"title":"Troubleshooting & Persistence","imageKey":"troubleshooting-persistence"},"create-design":{"title":"Creativity & Digital Skills","imageKey":"creativity-digital-skills"},"solve-together":{"title":"Teamwork & Technical Thinking","imageKey":"teamwork-technical-thinking"},"learn-help":{"title":"Helping, Learning & Patience","imageKey":"helping-learning-patience"},"show-up":{"title":"Dependability & Supporting Others","imageKey":"dependability-supporting-others"}};
-const resultsImage=document.getElementById('resultsImage'),imageStatus=document.getElementById('resultsImageStatus');
-let displayedLens=null,imageTimer=null;
+const resultsImage=document.getElementById('resultsImage'),imageStatus=document.getElementById('resultsImageStatus'),resultsQuestion=document.getElementById('resultsQuestion'),resultsContext=document.getElementById('resultsContext'),resultsExplanation=document.getElementById('resultsExplanation'),resultsEyebrow=document.getElementById('resultsEyebrow');
+let displayedPoll=null,imageTimer=null,lastResultRevision=-1;
 function clearResults(){
- overlay.classList.remove('visible');
+ overlay.classList.remove('visible','noArt','wideResults');
  if(imageTimer!==null){clearInterval(imageTimer);imageTimer=null}
- displayedLens=null;resultsImage.hidden=true;resultsImage.removeAttribute('src');imageStatus.hidden=false;
+ displayedPoll=null;resultsImage.hidden=true;resultsImage.removeAttribute('src');imageStatus.hidden=false;
 }
 function refreshIllustration(){
- if(!displayedLens)return;
- const info=LENS_META[displayedLens];
+ const info=displayedPoll?POLLS[displayedPoll]:null;if(!info?.imageKey)return;
  try{
-  // Only reuse the matching illustration already authorized by the display's own course.
+  // Use the matching illustration already authorized by this display's course frame.
   const doc=frame.contentDocument?.getElementById('course')?.contentDocument;
   if(!doc)return;
   const images=Array.from(doc.querySelectorAll('img[data-media-image="'+info.imageKey+'"]'));
@@ -55,39 +56,78 @@ function refreshIllustration(){
   if(!source)return;
   const src=source.currentSrc||source.src;
   if(src&&resultsImage.getAttribute('src')!==src){
-   resultsImage.hidden=true;imageStatus.hidden=false;
-   imageStatus.textContent='Loading current illustration…';
+   resultsImage.hidden=true;imageStatus.hidden=false;imageStatus.textContent='Loading current illustration…';
    resultsImage.alt=source.alt||info.title;resultsImage.src=src;
   }
- }catch(error){/* Course frame may still be loading; retry while results are visible. */}
+ }catch(error){/* Frame may still be loading; retry while results are displayed. */}
 }
-resultsImage.addEventListener('load',()=>{if(displayedLens){resultsImage.hidden=false;imageStatus.hidden=true}});
-resultsImage.addEventListener('error',()=>{if(displayedLens){resultsImage.hidden=true;imageStatus.hidden=false;imageStatus.textContent='Waiting for the course illustration…'}});
+resultsImage.addEventListener('load',()=>{if(displayedPoll){resultsImage.hidden=false;imageStatus.hidden=true}});
+resultsImage.addEventListener('error',()=>{if(displayedPoll){resultsImage.hidden=true;imageStatus.hidden=false;imageStatus.textContent='Waiting for the course illustration…'}});
 function showResults(payload){
- if(!payload||payload.room!==room||mode!=='discovery')return;
+ if(!payload||payload.room!==room||mode!=='discovery'||!Number.isSafeInteger(payload.resultRevision)||payload.resultRevision<lastResultRevision)return;
+ lastResultRevision=payload.resultRevision;
  if(!payload.visible){clearResults();return}
- const labels=payload.labels,counts=payload.counts,total=payload.total,participants=payload.participants;
- if(!Array.isArray(labels)||labels.length!==4||!Array.isArray(counts)||counts.length!==4||!counts.every(x=>Number.isInteger(x)&&x>=0)||!Number.isInteger(total)||total<0)return;
- if(!Object.hasOwn(LENS_META,payload.lensId))return;
- const info=LENS_META[payload.lensId];
- if(displayedLens!==payload.lensId){
-  displayedLens=payload.lensId;resultsImage.hidden=true;resultsImage.removeAttribute('src');
-  imageStatus.hidden=false;imageStatus.textContent='Loading current illustration…';
- }
- resultsTitle.textContent=info.title;
- resultsMeta.textContent=total+' of '+(Number.isInteger(participants)?participants:total)+' participants responded';
+ if(!Object.hasOwn(ACTIVITIES,payload.activity))return;
+ const activity=ACTIVITIES[payload.activity],participants=payload.participants;
+ if(!Number.isInteger(participants)||participants<0)return;
+ let labels,counts,total,info=null;
+ if(payload.kind==='poll'){
+  info=Object.hasOwn(POLLS,payload.pollId)?POLLS[payload.pollId]:null;
+  if(!info||info.activity!==payload.activity||activity.kind!=='poll')return;
+  labels=info.options;counts=payload.counts;total=payload.total;
+  if(!Number.isInteger(total)||total<0||total>participants||!Array.isArray(counts)||counts.length!==labels.length||!counts.every(x=>Number.isInteger(x)&&x>=0&&x<=total))return;
+  if(!info.multi&&counts.reduce((a,b)=>a+b,0)!==total)return;
+  resultsEyebrow.textContent=activity.label+' · Anonymous classroom results';
+  resultsTitle.textContent=info.title;
+  resultsMeta.textContent=total+' of '+participants+' participants responded'+(info.multi?' · multiple choices per participant':'');
+  resultsQuestion.textContent=info.question;resultsQuestion.hidden=false;
+  resultsContext.textContent=info.context||'';resultsContext.hidden=!info.context;
+  resultsExplanation.textContent=Number.isInteger(info.correct)?'Best match: '+labels[info.correct]+'. '+info.explanation:info.explanation||'';
+  resultsExplanation.hidden=!resultsExplanation.textContent;
+ }else if(payload.kind==='feedback'&&activity.kind==='feedback'){
+  const completed=payload.completed,rows=payload.counts;
+  total=payload.total;
+  if(!Number.isInteger(completed)||completed<0||completed>participants||!Number.isInteger(total)||total<0||total>participants||!Array.isArray(rows)||rows.length!==FEEDBACK.length||!rows.every(r=>Array.isArray(r)&&r.length===5&&r.every(n=>Number.isInteger(n)&&n>=0)&&r.reduce((a,b)=>a+b,0)===total))return;
+  resultsEyebrow.textContent='Classic Discovery · Optional anonymous feedback';resultsTitle.textContent=activity.label;
+  resultsMeta.textContent=completed+' of '+participants+' participants completed · '+total+' shared ratings';
+  resultsQuestion.hidden=true;resultsContext.hidden=true;
+  resultsExplanation.textContent='1 = Not yet · 5 = Strongly agree. Written comments remain private.';resultsExplanation.hidden=false;
+  labels=FEEDBACK;counts=rows;
+ }else if(payload.kind==='completion'&&activity.kind!=='poll'){
+  const completed=payload.completed,deferred=payload.deferred;
+  if(!Number.isInteger(completed)||!Number.isInteger(deferred)||completed<0||deferred<0||completed+deferred>participants)return;
+  labels=['Completed',...(activity.kind==='interest'?['Deferred']:activity.kind==='feedback'?['Skipped']:[]),'Not yet completed'];
+  counts=[completed,...(labels.length===3?[deferred]:[]),Math.max(0,participants-completed-deferred)];total=participants;
+  resultsEyebrow.textContent='Classic Discovery · Classroom progress';
+  resultsTitle.textContent=activity.label;
+  resultsMeta.textContent=completed+' of '+participants+' participants completed';
+  resultsQuestion.hidden=true;resultsContext.hidden=true;
+  resultsExplanation.textContent='Individual answers and personal profiles remain private.';resultsExplanation.hidden=false;
+ }else return;
+ const nextPoll=info?.id||null;
+ if(displayedPoll!==nextPoll){displayedPoll=nextPoll;resultsImage.hidden=true;resultsImage.removeAttribute('src');imageStatus.hidden=false;imageStatus.textContent='Loading current illustration…'}
+ const withArt=Boolean(info?.imageKey);
+ overlay.classList.toggle('noArt',!withArt);
+ overlay.classList.toggle('wideResults',!withArt&&labels.length>6);
  resultsChart.replaceChildren();
- for(let i=0;i<4;i++){
+ for(let i=0;i<labels.length;i++){
   const row=document.createElement('div');row.className='resultLine';
-  const label=document.createElement('span');label.textContent=String(labels[i]);
+  const label=document.createElement('span');label.textContent=labels[i];
+  if(info?.correct===i){label.textContent+=' ✓';row.classList.add('bestMatch')}
+  if(payload.kind==='feedback'){
+   const ratings=counts[i],avg=total?ratings.reduce((sum,n,j)=>sum+n*(j+1),0)/total:0;
+   const num=document.createElement('b');num.textContent=total?avg.toFixed(1)+'/5':'—';
+   const track=document.createElement('div');track.className='resultTrack';const fill=document.createElement('i');fill.style.width=avg/5*100+'%';track.append(fill);
+   const detail=document.createElement('div');detail.className='ratingDetail';detail.textContent=ratings.map((n,j)=>(j+1)+': '+n).join('   ·   ');
+   row.append(label,num,track,detail);resultsChart.append(row);continue;
+  }
   const track=document.createElement('div');track.className='resultTrack';
   const fill=document.createElement('i');fill.style.width=(total?Math.round(100*counts[i]/total):0)+'%';track.append(fill);
-  const num=document.createElement('b');num.textContent=String(counts[i]);
-  row.append(label,num,track);resultsChart.append(row);
+  const num=document.createElement('b');num.textContent=String(counts[i]);row.append(label,num,track);resultsChart.append(row);
  }
  overlay.classList.add('visible');
- refreshIllustration();
- if(imageTimer===null)imageTimer=setInterval(refreshIllustration,500);
+ if(withArt){refreshIllustration();if(imageTimer===null)imageTimer=setInterval(refreshIllustration,500)}
+ else if(imageTimer!==null){clearInterval(imageTimer);imageTimer=null}
 }
 
 let mode='map',connected=false;

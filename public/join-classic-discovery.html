@@ -4,204 +4,218 @@
 
 /* Classic S04: the same seven visual explorations, redesigned for a phone viewport. */
 .lensIntro{margin:0 0 13px;color:#b8d6df}.lensProgress{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#a1e9db;font-weight:750;margin:12px 0}.lensBar{height:7px;background:#263c50;border-radius:99px;overflow:hidden}.lensBar i{display:block;background:#80e4d2;height:100%;transition:width .2s}.lensGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:17px 0}.lensCard{appearance:none;text-align:left;display:block;width:100%;padding:0;overflow:hidden;border:1px solid #36566a;border-radius:13px;background:#10243a;color:#eefaff;transition:transform .18s,border-color .2s}.lensCard:focus-visible{outline:3px solid #f3c779;outline-offset:2px}.lensCard:active{transform:scale(.97)}.lensCard.seen{border-color:#6ecfb9;background:#163b3a}.lensPhoto{display:block;width:100%;aspect-ratio:1.22;object-fit:cover;background:#21384c}.lensTitle{display:block;font-weight:790;padding:10px 10px 3px;line-height:1.25;font-size:13px}.lensFlag{display:block;font-size:11px;padding:0 10px 11px;color:#f2c884}.lensCard.seen .lensFlag{color:#80e4d2}.lensDetail{margin:15px 0;border:2px solid #80e4d2;border-radius:15px;padding:16px;background:#08192b;animation:lensFlip .28s ease-out}.lensDetail[hidden],#lensHost[hidden]{display:none}.lensDetail img{width:100%;border-radius:10px;max-height:260px;object-fit:cover;background:#1e3c53}.lensDetail h3{font-size:22px;margin:12px 0}.lensDetail h4{font-size:13px;color:#80e4d2;margin:15px 0 3px}.lensDetail p{font-size:14px;color:#d4e5ee}.lensChips{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}.lensChips span{border:1px solid #5b8392;border-radius:99px;padding:5px 8px;font-size:12px}.lensFit{display:grid;gap:7px}.lensFit button{font-size:13px;text-align:left;background:#123049;color:#eefaff;border:1px solid #52788d}.lensFit button[aria-pressed="true"]{background:#185c53;border-color:#80e4d2}.lensActions{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0}.lensActions button{flex:1;min-width:110px}.lensNotice{font-size:13px;color:#b6d6e2;margin:10px 0}#lensHost{margin-top:15px}#lensHost button{cursor:pointer}@keyframes lensFlip{from{opacity:.45;transform:rotateY(-13deg) scale(.98)}to{opacity:1;transform:rotateY(0) scale(1)}}@media(max-width:370px){.lensGrid{gap:8px}.lensTitle{font-size:12px}.lensFlag{font-size:10px}}
-</style></head><body>
+fieldset.q{min-inline-size:0;border:1px solid #365368}.q legend{font-weight:750;padding:0 6px}.q [hidden],#form[hidden],#lensHost[hidden]{display:none!important}.scenario{border-left:3px solid #80e4d2;padding:9px 12px;color:#d6eaf2;background:#0a192a}.secondary{background:#123049;color:#eefaff;border:1px solid #52788d;margin-top:8px}.onetImage{width:100%;max-height:160px;object-fit:contain;border-radius:9px}.interestScore{margin:15px 0}#mySnapshot summary{cursor:pointer;font-weight:750;color:#80e4d2}.snapshotItem{padding:10px 0;border-top:1px solid #365368}.snapshotItem summary{font-size:14px}.snapshotItem dt{color:#a7c2d4;font-size:12px;margin-top:8px}.snapshotItem dd{margin:3px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}.q h3{margin:4px 0 10px}.lensFit button{font-size:15px;min-height:44px}.lensFit+#sendPoll{margin-top:12px}#message{color:#f8d1b7}</style></head><body>
 <header><b>LEVEL UP <small>LIVE · CLASSIC DISCOVERY</small></b></header>
 <main><div class="status"><span class="badge" id="connection">Connecting to classroom…</span><span class="badge">Room <b id="room"></b></span></div>
 <section id="neutral" class="panel center"><div class="icon">👀</div><div class="kicker">You're connected</div><h1>Look at the shared screen</h1><p>Follow Nova and your facilitator. An activity will appear here when it's time for you to participate.</p><p class="help" style="margin-top:20px" id="hint">Your phone is ready.</p></section>
 <section id="activity" class="panel"><div class="kicker">Your activity</div><h2 id="heading"></h2><p id="intro" class="help"></p><div id="lensHost" hidden></div><form id="form"><div id="questions"></div><button id="submit" type="submit">Save my reflection</button><p id="message" role="status"></p></form></section>
-<p class="help" style="text-align:center">Private classroom test: answers are stored only on this device. The facilitator sees completion counts, not your written reflections.</p>
+<details id="mySnapshot" class="panel"><summary>My private Discovery snapshot</summary><p class="help">Only you can see these responses on this device.</p><div id="snapshotResults"></div></details><p class="help" style="text-align:center">Classroom choices may be displayed as group results. Private reflections and interest profiles stay on this device; optional feedback ratings can be shared as group totals.</p>
 </main>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';
 import {initFacilitatedIdentity} from './facilitated-identity.js?v=20270101classic';
-import {CLASSIC_DISCOVERY_ACTIVITIES, CLASSIC_STRENGTH_LENS, CLASSIC_STRENGTH_FIT} from './classic-discovery-activities.js?v=20270101-flip';
+import {CLASSROOM_ACTIVITIES as ACTIVITIES,CLASSROOM_POLLS as POLLS,CLASSROOM_REFLECTIONS as REFLECTIONS,CLASSROOM_SUPPORT_THEMES as SUPPORT,CLASSROOM_INTEREST_ITEMS as INTEREST,CLASSROOM_INTEREST_AREAS as AREAS,CLASSROOM_INTEREST_LABELS as SCALE,CLASSROOM_FEEDBACK as FEEDBACK} from './classic-classroom-catalog.js?v=20270101-full';
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
 const room=(params.get('room')||'').toUpperCase().replace(/[^A-Z2-9]/g,'');
 if(room.length<8){$('connection').textContent='Invalid room link';throw Error('Room code missing')}
 $('room').textContent=room;
 const client=createClient('https://dnijrzotfyvmmnmueknk.supabase.co','sb_publishable_qSEo4iczJBozMaSIvTKisw_BsJy-iPc',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-const clientId=crypto.randomUUID();
-let identity=null,connected=false,active=null,completed=new Set(),lastRevision=-1;
-let lensMedia=null,lensMediaPromise=null,lensMediaError="",lensSelected=-1;
+let clientId=crypto.randomUUID();
+try{const k='levelup-classic-client:'+room;clientId=sessionStorage.getItem(k)||clientId;sessionStorage.setItem(k,clientId)}catch{}
 const store='levelup-live-classic-reflections:'+room;
 let saved={};try{saved=JSON.parse(localStorage.getItem(store)||'{}')||{}}catch{}
-function esc(v){return String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))}
+let identity=null,connected=false,active=null,pollId=null,lastRevision=-1,choices=[],interestPage=0,interestMedia=null,interestMediaPending=false;
+const channel=client.channel('levelup:facilitator:'+room,{config:{broadcast:{self:false},presence:{key:clientId}}});
+const own=(o,k)=>Object.hasOwn(o,k);
+const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+function saveDevice(){try{localStorage.setItem(store,JSON.stringify(saved));if($('mySnapshot').open)renderSnapshot();return true}catch{report('Unable to save on this device. Check available storage.');return false}}
+function report(message){const target=$('phoneStatus')||$('message');if(target)target.textContent=message}
 function showNeutral(note='Your phone is ready.'){$('neutral').classList.remove('hidden');$('activity').classList.remove('active');$('hint').textContent=note}
-
-function lensRecord(){
- const raw=saved.strengthLens||{};
- return {visited:Array.isArray(raw.visited)?raw.visited.filter(id=>CLASSIC_STRENGTH_LENS.some(x=>x.id===id)):[],fit:raw.fit&&typeof raw.fit==='object'?raw.fit:{},submitted:Boolean(raw.submitted)};
-}
-function saveLens(v){
- saved.strengthLens=v;
- try{localStorage.setItem(store,JSON.stringify(saved));return true}catch(e){lensMediaError='Unable to save exploration on this device';return false}
-}
-function signedLensImage(key){const u=lensMedia?.contextImages?.[key];return typeof u==='string'&&u.startsWith('https://')?u:null;}
-async function requestLensMedia(force=false){
- if(!identity||active!=='strengthLens')return;
- if(lensMedia&&!force){renderLensGrid();return;}
- if(lensMediaPromise)return lensMediaPromise;
- lensMediaError='';
- const token=localStorage.getItem('levelup-facilitated-access-v1');
- if(!token){lensMediaError='Your classroom connection needs to be restored to show the illustrations.';renderLensGrid();return}
- lensMediaPromise=(async()=>{
-  try{
-   const response=await fetch('https://dnijrzotfyvmmnmueknk.supabase.co/functions/v1/levelup-classic-facilitated-media',{
-    method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_qSEo4iczJBozMaSIvTKisw_BsJy-iPc'},
-    body:JSON.stringify({room,token,lessonId:'DC_S04'}),cache:'no-store'
-   });
-   const result=await response.json();
-   if(!response.ok||result.lessonId!=='DC_S04'||!result.contextImages)throw Error('Classroom illustrations are temporarily unavailable');
-   lensMedia=result;lensMediaError='';
-  }catch(error){console.warn('Strength lens illustrations unavailable',error);lensMediaError='Classroom images could not load. You can retry without losing progress.'}
-  finally{lensMediaPromise=null;if(active==='strengthLens')renderLensGrid()}
- })();
- return lensMediaPromise;
-}
-function renderLensGrid(){
- if(active!=='strengthLens')return;
- const v=lensRecord(),num=v.visited.length;
- $('heading').textContent='Strengths in Action';
- $('intro').textContent='Tap each illustrated example to explore the story, possible strengths, and where those strengths can show up at work.';
- $('form').hidden=true;$('lensHost').hidden=false;
- let markup='<div class="lensProgress"><span>'+num+' / 7 examples explored</span><span>'+num*100+' / 700 Learning Points</span></div><div class="lensBar"><i style="width:'+(num/7*100)+'%"></i></div>';
- if(lensMediaError)markup+='<p class="lensNotice" role="status">'+esc(lensMediaError)+' <button type="button" data-lens-retry>Retry images</button></p>';
- else if(!lensMedia)markup+='<p class="lensNotice" role="status">Loading the same Classic Discovery illustrations…</p>';
- markup+='<div class="lensGrid">'+CLASSIC_STRENGTH_LENS.map((x,i)=>{
-  const img=signedLensImage(x.imageKey);
-  return '<button type="button" class="lensCard '+(v.visited.includes(x.id)?'seen':'')+'" data-lens="'+i+'">'+(img?'<img class="lensPhoto" alt="" src="'+esc(img)+'">':'<span class="lensPhoto" style="display:grid;place-items:center">Illustration loading</span>')+'<span class="lensTitle">'+esc(x.title)+'</span><span class="lensFlag">'+(v.visited.includes(x.id)?'✓ Explored':'Explore · +100 Learning Points')+'</span></button>';
- }).join('')+'</div>';
- markup+='<div id="lensDetail" class="lensDetail" hidden></div>';
- markup+='<p class="lensNotice">Explore each example and consider which strengths feel familiar. Revisiting a card does not award additional points.</p>';
- markup+='<button type="button" id="lensFinish">Finish exploring · return to shared screen</button>';
- $('lensHost').innerHTML=markup;
- $('lensHost').querySelectorAll('[data-lens]').forEach(b=>b.onclick=()=>openLens(Number(b.dataset.lens)));
- $('lensHost').querySelector('[data-lens-retry]')?.addEventListener('click',()=>void requestLensMedia(true));
- $('lensFinish').onclick=()=>void finishLens();
- if(lensSelected>=0)renderLensDetail(lensSelected);
-}
-function renderLensDetail(i){
- if(active!=='strengthLens')return;
- const item=CLASSIC_STRENGTH_LENS[i],el=$('lensDetail');if(!el||!item)return;
- const v=lensRecord(),img=signedLensImage(item.imageKey);
- const selected=v.fit[item.id]||'';
- el.hidden=false;
- el.innerHTML='<div class="kicker">Strengths in action · '+(i+1)+' of 7</div>'+(img?'<img src="'+esc(img)+'" alt="'+esc(item.title)+'">':'')+
-  '<h3>'+esc(item.title)+'</h3><h4>What is happening?</h4><p>'+esc(item.happening)+'</p><h4>How do we know?</h4><p>'+esc(item.evidence)+'</p><h4>Possible strengths</h4><div class="lensChips">'+item.strengths.map(z=>'<span>'+esc(z)+'</span>').join('')+'</div><h4>Where can these show up at work?</h4><p>'+esc(item.careers)+'</p><h4>Do you notice a similar pattern in what engages you or comes naturally?</h4><div class="lensFit">'+CLASSIC_STRENGTH_FIT.map((z,j)=>'<button type="button" data-fit="'+j+'" aria-pressed="'+String(selected===z)+'">'+esc(z)+'</button>').join('')+'</div><div class="lensActions">'+(i?'<button type="button" data-lens-prev>← Previous</button>':'')+'<button type="button" data-lens-close>All examples</button>'+(i<6?'<button type="button" data-lens-next>Next example →</button>':'<button type="button" data-lens-close>Finish exploring</button>')+'</div>';
- el.querySelectorAll('[data-fit]').forEach(b=>b.onclick=()=>{
-  const state=lensRecord();state.fit[item.id]=CLASSIC_STRENGTH_FIT[Number(b.dataset.fit)];
-  saveLens(state);renderLensDetail(i);
- });
- el.querySelector('[data-lens-prev]')?.addEventListener('click',()=>openLens(i-1));
- el.querySelector('[data-lens-next]')?.addEventListener('click',()=>openLens(i+1));
- el.querySelectorAll('[data-lens-close]').forEach(b=>b.onclick=()=>{lensSelected=-1;renderLensGrid()});
-}
-function openLens(i){
- if(active!=='strengthLens'||i<0||i>=CLASSIC_STRENGTH_LENS.length)return;
- lensSelected=i;
- const state=lensRecord(),id=CLASSIC_STRENGTH_LENS[i].id;
- if(!state.visited.includes(id)){state.visited.push(id);saveLens(state)}
- renderLensGrid();
- $('lensDetail')?.scrollIntoView({behavior:'smooth',block:'start'});
-}
-async function finishLens(){
- const state=lensRecord();
- if(!state.submitted){
-  state.submitted=true;
-  if(!saveLens(state))return;
-  completed.add('strengthLens');
-  if(connected)try{await channel.send({type:'broadcast',event:'classic_activity_complete',payload:{room,activity:'strengthLens',clientId}})}catch(e){console.warn('Classroom response count update failed',e)}
- }
- lensSelected=-1;active=null;
- showNeutral('Your exploration is saved on this device. Look at the shared screen.');
-}
-let currentLensFocus=null;
-function showLensQuestion(lensId){
- if(!lensId){active=null;currentLensFocus=null;showNeutral('Look at the shared screen while your facilitator explores the examples.');return}
- const index=CLASSIC_STRENGTH_LENS.findIndex(x=>x.id===lensId);
- if(index<0)return;
- active='strengthLens';currentLensFocus=lensId;
- const item=CLASSIC_STRENGTH_LENS[index],stored=lensRecord().fit[lensId]||'';
- $('heading').textContent='Strengths in Action';
- $('intro').textContent='Example '+(index+1)+' of 7 · Look at the shared screen as your facilitator explains the scenario.';
- $('lensHost').hidden=false;$('form').hidden=true;
+function openPanel(title,intro,html){
+ $('heading').textContent=title;$('intro').textContent=intro;
+ $('form').hidden=true;$('lensHost').hidden=false;$('lensHost').innerHTML=html;
  $('neutral').classList.add('hidden');$('activity').classList.add('active');
- $('lensHost').innerHTML='<div class="q"><p style="font-weight:800;font-size:18px">Do you notice a similar pattern in what engages you or comes naturally?</p><div class="lensFit">'+CLASSIC_STRENGTH_FIT.map((v,i)=>'<button type="button" data-lens-choice="'+i+'" aria-pressed="'+String(v===stored)+'">'+esc(v)+'</button>').join('')+'</div><p class="help" id="lensResponseStatus">'+(stored?'Response saved · waiting for your facilitator.':'Select the answer that best reflects your experience.')+'</p></div>';
- $('lensHost').querySelectorAll('[data-lens-choice]').forEach(b=>b.onclick=async()=>{
-   if(active!=='strengthLens'||currentLensFocus!==lensId)return;
-   const value=CLASSIC_STRENGTH_FIT[Number(b.dataset.lensChoice)];
-   const state=lensRecord();state.fit[lensId]=value;
-   if(!state.visited.includes(lensId))state.visited.push(lensId);
-   if(!saveLens(state))return;
-   $('lensHost').querySelectorAll('[data-lens-choice]').forEach(control=>control.setAttribute('aria-pressed',String(control===b)));
-   $('lensResponseStatus').textContent='Response saved · look at the shared screen for the next example.';
-   if(connected)try{await channel.send({type:'broadcast',event:'classic_lens_response',payload:{room,lensId,clientId,choice:Number(b.dataset.lensChoice)}})}catch(error){console.warn('Classroom response count unavailable',error)}
- });
 }
-function showStrengthLens(){showLensQuestion(null);}
-
-
-function showActivity(id){
- if(id==='strengthLens'){showStrengthLens();return}
- const activity=CLASSIC_DISCOVERY_ACTIVITIES.find(x=>x.id===id);if(!activity){showNeutral();return}
- active=id;$('lensHost').hidden=true;$('form').hidden=false;$('heading').textContent=activity.label+' reflection';$('intro').textContent=activity.intro||'Complete this reflection on your device.';
- const answers=saved[id]||{};
- $('questions').innerHTML=activity.questions.map(q=>{
-   const inputId='q-'+q.id,selected=answers[q.id]||[];
-   let inner='';
-   if(q.type==='text')inner='<textarea class="field" rows="4" name="'+esc(q.id)+'" id="'+esc(inputId)+'">'+esc(selected)+'</textarea>';
-   else inner='<div class="options">'+q.options.map((o,i)=>{
-    const checked=(q.type==='multi'?Array.isArray(selected)&&selected.includes(o):selected===o);
-    return '<label class="option"><input type="'+(q.type==='multi'?'checkbox':'radio')+'" name="'+esc(q.id)+'" value="'+esc(o)+'" '+(checked?'checked':'')+'>'+esc(o)+'</label>';
-   }).join('')+'</div>';
-   return '<div class="q"><label for="'+esc(inputId)+'">'+esc(q.prompt)+'</label>'+inner+(q.max?'<p class="help">Select up to '+q.max+'.</p>':'')+'</div>';
- }).join('');
+function currentPoll(){return pollId&&own(POLLS,pollId)&&POLLS[pollId].activity===active?POLLS[pollId]:null}
+function receipt(){return saved.classroomReceipts?.[active]}
+async function transmit(event,payload){
+ if(!connected){report('Saved on this device. Reconnecting to the classroom…');return false}
+ try{const result=await channel.send({type:'broadcast',event,payload:{room,clientId,...payload}});if(result!=='ok')throw Error('Response update unavailable');return true}catch{report('Saved on this device. Response update unavailable; try again when connected.');return false}
+}
+async function sendVote(id=pollId,revision=lastRevision){
+ const response=saved.classroomPolls?.[id];
+ if(!response||response.revision!==revision||!Array.isArray(response.choices))return;
+ const ok=await transmit('classic_poll_response',{pollId:id,revision,choices:response.choices});
+ if(ok&&pollId===id&&lastRevision===revision)report('Response sent · watch the shared screen.');
+}
+async function sendReceipt(id=active,revision=lastRevision){
+ const r=saved.classroomReceipts?.[id];
+ if(!r||r.revision!==revision)return;
+ const ok=await transmit('classic_activity_complete',{activity:id,revision,status:r.status});
+ if(ok&&active===id&&lastRevision===revision)report(r.status==='completed'?'Saved · your facilitator has your completion count.': 'Saved · your facilitator has your status.');
+ if(id==='feedback'&&saved.feedbackSharing?.revision===revision)await transmit('classic_feedback_response',{revision,ratings:saved.feedbackSharing.ratings});
+}
+function showPoll(){
+ const p=currentPoll();if(!p){showNeutral('Follow your facilitator on the shared screen. A question will appear when they open an illustration.');return}
+ const stored=saved.classroomPolls?.[p.id];
+ const old=p.id.startsWith('strength:')?saved.strengthLens?.fit?.[p.id.slice(9)]:null;
+ choices=(Array.isArray(stored?.choices)?stored.choices:old&&p.options.includes(old)?[p.options.indexOf(old)]:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<p.options.length);
+ const selectedNow=stored?.revision===lastRevision;
+ openPanel(p.title,'Your classroom choice · responses may be shared as group totals. You may choose not to respond.',(p.context?'<p class="scenario">'+esc(p.context)+'</p>':'')+'<div class="q"><h3>'+esc(p.question)+'</h3><p class="help">'+(p.multi?'Choose any that apply, then send your selections.':'Choose one answer.')+'</p><div class="lensFit">'+p.options.map((text,i)=>'<button type="button" data-choice="'+i+'" aria-pressed="'+choices.includes(i)+'">'+esc(text)+'</button>').join('')+'</div>'+(p.multi?'<button type="button" id="sendPoll">Send selected responses</button>':'')+'<p id="phoneStatus" class="help" role="status">'+(selectedNow?'Response saved · waiting for the next question.':choices.length?'Previous selection · send your choice for this discussion.':'Look at the shared screen and select your response.')+'</p></div>');
+ const buttons=[...$('lensHost').querySelectorAll('[data-choice]')];
+ const sync=()=>{buttons.forEach(b=>b.setAttribute('aria-pressed',String(choices.includes(Number(b.dataset.choice)))));if($('sendPoll'))$('sendPoll').disabled=!choices.length};
+ async function submit(){
+  if(currentPoll()?.id!==p.id||!choices.length)return;
+  saved.classroomPolls??={};saved.classroomPolls[p.id]={choices:[...choices],revision:lastRevision};
+  if(p.id.startsWith('strength:')){
+   const id=p.id.slice(9),r=saved.strengthLens??={visited:[],fit:{},submitted:false};r.fit??={};r.visited??=[];r.fit[id]=p.options[choices[0]];if(!r.visited.includes(id))r.visited.push(id);
+  }
+  if(!saveDevice())return;report('Sending response…');await sendVote();
+ }
+ buttons.forEach(b=>b.onclick=()=>{const index=Number(b.dataset.choice);if(p.multi){choices=choices.includes(index)?choices.filter(i=>i!==index):[...choices,index];sync();report('Select all that apply, then send.')}else{choices=[index];sync();void submit()}});
+ if($('sendPoll'))$('sendPoll').onclick=()=>void submit();sync();
+ if(selectedNow&&connected)void sendVote();
+}
+function savedStatus(status,edit){
+ openPanel(ACTIVITIES[active].label,'Your individual responses stay on this device. Only completion status and any opted-in feedback ratings are sent.','<div class="q"><h3>'+esc(status==='completed'?'✓ Activity saved':status==='deferred'?'Assessment deferred':'Feedback skipped')+'</h3><p>Look at the shared screen for the next lesson.</p><p id="phoneStatus" class="help" role="status">Saved on this device.</p><button type="button" id="editActivity">Edit / review</button></div>');
+ $('editActivity').onclick=edit;
+}
+async function complete(status,edit,render=true){
+ const id=active,revision=lastRevision;
+ saved.classroomReceipts??={};saved.classroomReceipts[id]={revision,status};
+ if(!saveDevice())return false;
+ if(render)savedStatus(status,edit);await sendReceipt(id,revision);return true;
+}
+function privateQuestions(id){
+ if(id==='supportThemes')return [{id:'support_types',prompt:'Which kinds of support could make the path easier?',type:'multi',options:SUPPORT}];
+ if(id==='feedback')return [...FEEDBACK.map((prompt,i)=>({id:'rating'+i,prompt,type:'single',options:['1 — Not yet','2','3','4','5 — Strongly agree'],required:true})),{id:'comment',prompt:'Anything you would change? (optional)',type:'text'}];
+ return REFLECTIONS.find(a=>a.id===id)?.questions||[];
+}
+function showPrivateForm(ignoreReceipt=false){
+ const id=active,activity=ACTIVITIES[id];if(!activity)return;
+ const r=receipt();
+ if(!ignoreReceipt&&r?.revision===lastRevision){savedStatus(r.status,()=>showPrivateForm(true));void sendReceipt();return}
+ const qs=privateQuestions(id),record=saved[id]||{};
+ $('heading').textContent=activity.label;$('intro').textContent=(REFLECTIONS.find(a=>a.id===id)?.intro||'Complete the activity below.')+' Your individual answers stay on this device; only completion status is sent unless you opt in to anonymous feedback ratings.';
+ $('lensHost').hidden=true;$('form').hidden=false;$('submit').textContent=id==='feedback'?'Save feedback':'Save my reflection';
+ $('questions').innerHTML=qs.map(q=>{
+  const v=record[q.id],values=Array.isArray(v)?v:v?[v]:[],options=[...(q.options||[]),...(q.allowOther?['Other']:[])];
+  const opts=options.map(o=>'<label class="option"><input type="'+(q.type==='multi'?'checkbox':'radio')+'" name="'+esc(q.id)+'" value="'+esc(o)+'" '+(values.includes(o)?'checked':'')+'>'+esc(o)+'</label>').join('');
+  const guide=q.min&&q.min===q.max?'Choose exactly '+q.min+'.':q.max?'Choose up to '+q.max+'.':q.type==='multi'?'Choose any that apply.':'';
+  return '<fieldset class="q" data-question="'+esc(q.id)+'"><legend>'+esc(q.prompt)+'</legend>'+(q.type==='text'?'<textarea class="field" rows="4" maxlength="4000" name="'+esc(q.id)+'">'+esc(v||'')+'</textarea>':'<div class="options">'+opts+'</div>')+(guide?'<p class="help">'+guide+'</p>':'')+(q.allowOther?'<label class="help" data-other hidden>Tell us what you would add<input class="field" maxlength="500" name="'+esc(q.id)+'__other" value="'+esc(record[q.id+'__other']||'')+'"></label>':'')+'</fieldset>';
+ }).join('')+(id==='feedback'?'<div class="q"><label class="option"><input type="checkbox" id="shareFeedback" '+(Array.isArray(saved.feedbackSharing?.ratings)?'checked':'')+'>Share my 1–5 ratings as anonymous classroom totals (optional). My written comment stays private.</label></div><button type="button" class="secondary" id="skipFeedback">Skip feedback</button>':'');
  $('message').textContent='';$('neutral').classList.add('hidden');$('activity').classList.add('active');
+ function controls(q){return [...$('questions').querySelectorAll('[name="'+q.id+'"]')]}
+ function syncDependencies(){
+  for(const q of qs){
+   const wrap=$('questions').querySelector('[data-question="'+q.id+'"]'),other=wrap.querySelector('[data-other]');
+   if(other)other.hidden=!controls(q).some(c=>c.checked&&c.value==='Other');
+   if(q.id==='brightest_star'){
+    const stars=controls({id:'guiding_stars'}).filter(c=>c.checked).map(c=>c.value);
+    controls(q).forEach(c=>{c.parentElement.hidden=!stars.includes(c.value);if(c.parentElement.hidden)c.checked=false});
+   }
+  }
+ }
+ function collect(validate=false){
+  const answers={};
+  for(const q of qs){
+   const cs=controls(q),v=q.type==='multi'?cs.filter(c=>c.checked).map(c=>c.value):q.type==='single'?(cs.find(c=>c.checked)?.value||''):(cs[0]?.value.trim()||'');
+   const selected=Array.isArray(v)?v:v?[v]:[];
+   if(validate){
+    if((q.required||q.id==='brightest_star')&&!selected.length)throw Error('Please complete: '+q.prompt);
+    if(q.min&&selected.length<q.min||q.max&&selected.length>q.max)throw Error(q.min===q.max?'Choose exactly '+q.min+' for: '+q.prompt:'Check the number of choices for: '+q.prompt);
+    if(q.exclusive?.some(x=>selected.includes(x))&&selected.length!==1)throw Error('Choose the exclusive response on its own.');
+   }
+   answers[q.id]=v;
+   if(q.allowOther&&selected.includes('Other')){
+    const other=$('questions').querySelector('[name="'+q.id+'__other"]')?.value.trim()||'';
+    if(validate&&!other)throw Error('Please describe your Other response.');answers[q.id+'__other']=other;
+   }
+  }
+  return answers;
+ }
+ $('questions').onchange=e=>{
+  const q=qs.find(x=>x.id===e.target.name);
+  if(q?.type==='multi'&&e.target.checked){
+   const cs=controls(q);
+   if(q.exclusive?.includes(e.target.value))cs.forEach(c=>{if(c!==e.target)c.checked=false});
+   else cs.forEach(c=>{if(q.exclusive?.includes(c.value))c.checked=false});
+   if(q.max&&cs.filter(c=>c.checked).length>q.max){e.target.checked=false;$('message').textContent='Choose up to '+q.max+'.'}
+  }
+  syncDependencies();saved[id]=collect();saveDevice();
+ };
+ $('questions').oninput=e=>{if(e.target.matches('textarea,input.field')){saved[id]=collect();saveDevice()}};
+ syncDependencies();
+ $('form').onsubmit=async e=>{e.preventDefault();if(active!==id)return;try{saved[id]=collect(true);if(id==='feedback')saved.feedbackSharing={revision:lastRevision,ratings:$('shareFeedback').checked?FEEDBACK.map((_,i)=>parseInt(saved[id]['rating'+i],10)):null};if(saveDevice())await complete('completed',()=>showPrivateForm(true))}catch(error){$('message').textContent=error.message}};
+ $('skipFeedback')?.addEventListener('click',()=>{saved.feedbackSharing={revision:lastRevision,ratings:null};void complete('skipped',()=>showPrivateForm(true))});
+}
+function renderSnapshot(){
+ const target=$('snapshotResults');if(!target)return;
+ target.innerHTML=REFLECTIONS.map(act=>{
+  const record=saved[act.id],has=record&&Object.keys(record).length>0,done=saved.classroomReceipts?.[act.id]?.status==='completed';
+  return '<details class="snapshotItem"><summary>'+esc(act.label)+' · '+(done?'Saved':has?'Draft':'Not yet answered')+'</summary>'+(has?'<dl>'+act.questions.map(q=>{const raw=record[q.id],list=Array.isArray(raw)?raw:raw?[raw]:[];const value=list.map(x=>x==='Other'?(record[q.id+'__other']||x):x).join(' • ');return '<dt>'+esc(q.prompt)+'</dt><dd>'+esc(value||'Not answered')+'</dd>'}).join('')+'</dl>':'<p class="help">Complete this reflection when the facilitator opens it.</p>')+'</details>';
+ }).join('');
+ if(saved.interest?.complete&&INTEREST.every((_,i)=>Number.isInteger(saved.interest.answers?.[i+1])&&saved.interest.answers[i+1]>=1&&saved.interest.answers[i+1]<=5)){
+  const {scores,top}=scoreInterest(saved.interest.answers);
+  target.innerHTML+='<details class="snapshotItem"><summary>Career interests · Saved</summary><p>'+esc(top.map(k=>AREAS[k][0]).join(' · '))+'</p>'+Object.keys(AREAS).map(k=>'<p class="help">'+esc(AREAS[k][0])+' · '+scores[k]+'/20</p>').join('')+'</details>';
+ }else target.innerHTML+='<p class="help">Career interests · Not yet completed.</p>';
+}
+$('mySnapshot').addEventListener('toggle',()=>{if($('mySnapshot').open)renderSnapshot()});
+function interestAnswers(){saved.interest??={answers:{}};saved.interest.answers??={};return saved.interest.answers}
+function scoreInterest(answers){const scores={R:0,I:0,A:0,S:0,E:0,C:0};for(let i=0;i<30;i++)scores['RIASEC'[i%6]]+=answers[i+1]-1;const top=Object.keys(scores).sort((a,b)=>scores[b]-scores[a]||a.localeCompare(b)).slice(0,3);return {scores,top}}
+async function requestInterestImages(){
+ if(interestMediaPending||interestMedia||!identity)return;interestMediaPending=true;
+ try{
+  const token=localStorage.getItem('levelup-facilitated-access-v1');if(!token)return;
+  const r=await fetch('https://dnijrzotfyvmmnmueknk.supabase.co/functions/v1/levelup-classic-facilitated-media',{method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_qSEo4iczJBozMaSIvTKisw_BsJy-iPc'},body:JSON.stringify({room,token,lessonId:'DC_I02'}),cache:'no-store'});
+  const v=await r.json();if(r.ok&&v.lessonId==='DC_I02'&&v.contextImages){interestMedia=v.contextImages;if(active==='interest'&&!saved.interest?.complete&&receipt()?.status!=='deferred')showInterest(true)}
+ }catch{}finally{interestMediaPending=false}
+}
+function interestResults(){
+ const a=interestAnswers(),valid=INTEREST.every((_,i)=>Number.isInteger(a[i+1])&&a[i+1]>=1&&a[i+1]<=5);if(!valid){showInterest(true);return}
+ const {scores,top}=scoreInterest(a);
+ openPanel('Your career interest snapshot','Private profile · interest is not ability or a career assignment.','<div class="q"><h3>Top three interest areas</h3><div class="lensChips">'+top.map(k=>'<span>'+esc(AREAS[k][0])+'</span>').join('')+'</div>'+Object.keys(AREAS).map(k=>'<div class="interestScore"><strong>'+esc(AREAS[k][0])+' · '+scores[k]+'/20</strong><div class="lensBar"><i style="width:'+scores[k]*5+'%"></i></div><p class="help">'+esc(AREAS[k][1])+'</p></div>').join('')+'<p id="phoneStatus" role="status" class="help">Your profile is saved on this device. Look at the shared screen.</p><button type="button" id="reviewInterest">Review my ratings</button></div>');
+ $('reviewInterest').onclick=()=>{interestPage=0;showInterest(true)};
+ if(receipt()?.revision===lastRevision)void sendReceipt();
+}
+function showInterest(edit=false){
+ const a=interestAnswers(),r=receipt();
+ if(!edit&&r?.revision===lastRevision&&r.status==='deferred'){savedStatus('deferred',()=>showInterest(true));void sendReceipt();return}
+ if(!edit&&saved.interest?.complete){interestResults();if(r?.revision!==lastRevision)void complete('completed',()=>showInterest(true),false);return}
+ const count=INTEREST.filter((_,i)=>Number.isInteger(a[i+1])&&a[i+1]>=1&&a[i+1]<=5).length,indices=Array.from({length:6},(_,i)=>interestPage*6+i+1);
+ openPanel('O*NET Interest Profiler','Consider the activity itself, not whether you already know how to do it. Your answers and scores stay private.',
+  '<div class="lensProgress"><span>'+count+' / 30 answered</span><span>Page '+(interestPage+1)+' of 5</span></div><div class="lensBar"><i style="width:'+count/30*100+'%"></i></div>'+indices.map(i=>{
+   const src=interestMedia?.['onet-'+String(i).padStart(2,'0')],img=typeof src==='string'&&src.startsWith('https://')?'<img class="onetImage" src="'+esc(src)+'" alt="" referrerpolicy="no-referrer">':'';
+   return '<div class="q">'+img+'<h3>'+esc(INTEREST[i-1])+'</h3><div class="lensFit">'+SCALE.map((label,k)=>'<button type="button" data-item="'+i+'" data-score="'+(k+1)+'" aria-pressed="'+(a[i]===k+1)+'">'+esc(label)+'</button>').join('')+'</div></div>';
+  }).join('')+'<div class="lensActions"><button type="button" id="prevInterest" '+(interestPage===0?'disabled':'')+'>Previous</button><button type="button" id="nextInterest" '+(interestPage<4?!indices.every(i=>a[i]>=1&&a[i]<=5)?'disabled':'':count!==30?'disabled':'')+'>'+(interestPage<4?'Next page':'Save interest profile')+'</button></div><button type="button" class="secondary" id="deferInterest">Defer for now</button><p id="phoneStatus" role="status" class="help"></p>');
+ $('lensHost').querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>{a[Number(b.dataset.item)]=Number(b.dataset.score);saveDevice();const scroll=scrollY;showInterest(true);window.scrollTo(0,scroll)});
+ $('prevInterest').onclick=()=>{if(interestPage>0){interestPage--;showInterest(true);window.scrollTo(0,0)}};
+ $('nextInterest').onclick=async()=>{if(interestPage<4){interestPage++;showInterest(true);window.scrollTo(0,0)}else if(count===30){saved.interest.complete=true;if(saveDevice()){await complete('completed',()=>showInterest(true),false);if(active==='interest')interestResults()}}};
+ $('deferInterest').onclick=()=>void complete('deferred',()=>showInterest(true));void requestInterestImages();
 }
 function applyState(state){
- if(!state||state.room!==room||!Number.isInteger(state.revision)||state.revision<lastRevision)return;
- lastRevision=state.revision;
- if(state.activity==='strengthLens'){if(state.lensFocus!==currentLensFocus||active!=='strengthLens')showLensQuestion(state.lensFocus||null);}
- else if(state.activity&&CLASSIC_DISCOVERY_ACTIVITIES.some(a=>a.id===state.activity)){
-   if(active!==state.activity||!$('activity').classList.contains('active'))showActivity(state.activity);
- }else{active=null;currentLensFocus=null;showNeutral()}
+ if(!state||state.room!==room||!Number.isSafeInteger(state.revision)||state.revision<lastRevision)return;
+ const id=typeof state.activity==='string'&&own(ACTIVITIES,state.activity)?state.activity:null;
+ const nextPoll=id&&typeof state.pollId==='string'&&own(POLLS,state.pollId)&&POLLS[state.pollId].activity===id?state.pollId:null;
+ if(state.revision===lastRevision&&id===active&&nextPoll===pollId)return;
+ lastRevision=state.revision;active=id;pollId=nextPoll;
+ if(!id){showNeutral();return}
+ if(ACTIVITIES[id].kind==='poll'){showPoll();return}
+ if(ACTIVITIES[id].kind==='interest'){interestPage=0;showInterest();return}
+ showPrivateForm();
 }
-const channel=client.channel('levelup:facilitator:'+room,{config:{broadcast:{self:false},presence:{key:clientId}}});
-$('form').onsubmit=async event=>{
- event.preventDefault();if(!active)return;
- const activity=CLASSIC_DISCOVERY_ACTIVITIES.find(a=>a.id===active),answers={};
- for(const q of activity.questions){
-   const controls=[...$('form').querySelectorAll('[name="'+q.id+'"]')];
-   const value=q.type==='multi'?controls.filter(x=>x.checked).map(x=>x.value):q.type==='single'?(controls.find(x=>x.checked)?.value||''):(controls[0]?.value.trim()||'');
-   if(q.max&&Array.isArray(value)&&value.length>q.max){$('message').textContent='Choose no more than '+q.max+' for '+q.prompt;return}
-   if(q.required&&(!value||(Array.isArray(value)&&!value.length))){$('message').textContent='Please complete: '+q.prompt;return}
-   answers[q.id]=value;
- }
- saved[active]=answers;
- try{localStorage.setItem(store,JSON.stringify(saved))}catch(error){$('message').textContent='Unable to save on this device. Check available storage.';return}
- completed.add(active);
- if(connected)await channel.send({type:'broadcast',event:'classic_activity_complete',payload:{room,activity:active,clientId}}).catch(console.warn);
- $('message').textContent='Reflection saved on this device.';
- showNeutral('Reflection saved. Look at the shared screen for the next lesson.');
-};
-try{
- identity=await initFacilitatedIdentity({room});
-}catch(error){
- $('connection').textContent='Identity connection unavailable';
- $('hint').textContent='Your classroom sign-in could not be completed. Reopen the participant link.';
- console.warn('Facilitated identity unavailable',error);
-}
+try{identity=await initFacilitatedIdentity({room})}catch(error){$('connection').textContent='Identity connection unavailable';$('hint').textContent='Classroom identity unavailable. Reopen the participant link if needed.';console.warn('Facilitated identity unavailable',error)}
 channel.on('broadcast',{event:'classic_activity_state'},({payload})=>applyState(payload))
-.on('broadcast',{event:'classic_discovery_page'},()=>{if(!active)showNeutral()})
 .on('presence',{event:'sync'},()=>{
  const peers=Object.values(channel.presenceState()).flat();
- const facilitator=peers.filter(p=>p.role==='facilitator'&&p.module==='classic-discovery').sort((a,b)=>(b.revision||0)-(a.revision||0))[0];
- if(facilitator&&facilitator.activityRevision!==undefined)applyState({room,activity:facilitator.activeActivity||null,lensFocus:facilitator.lensFocus||null,revision:facilitator.activityRevision});
+ const facilitator=peers.filter(p=>p.role==='facilitator'&&p.module==='classic-discovery').sort((a,b)=>(b.activityRevision||0)-(a.activityRevision||0))[0];
+ if(facilitator&&facilitator.activityRevision!==undefined)applyState({room,activity:facilitator.activeActivity||null,pollId:facilitator.pollId||null,revision:facilitator.activityRevision});
 }).subscribe(async status=>{
  connected=status==='SUBSCRIBED';$('connection').textContent=connected?'Connected to live classroom':'Classroom: '+status;
  if(connected){
-  await channel.track({role:'participant',module:'classic-discovery',participant_id:identity?.participant?.id||null,online_at:new Date().toISOString()});
+  await channel.track({role:'participant',module:'classic-discovery',clientId,participant_id:identity?.participant?.id||null,online_at:new Date().toISOString()});
   await channel.send({type:'broadcast',event:'classic_participant_hello',payload:{room,clientId}});
+  if(currentPoll())void sendVote();else if(active)void sendReceipt();
  }
 });
 window.addEventListener('beforeunload',()=>{try{channel.untrack();client.removeChannel(channel)}catch{}});
