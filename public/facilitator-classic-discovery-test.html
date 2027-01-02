@@ -176,6 +176,10 @@ function followRemote(payload){
 }
 channel.on('broadcast',{event:'classic_discovery_page'},({payload})=>{
  followRemote(payload);
+}).on('broadcast',{event:'participant_hello'},()=>{
+ // Older Immersive participant tabs can still be connected to this room.
+ // Tell those tabs to switch to the active Classic classroom.
+ if(facilitator&&connected)void channel.send({type:'broadcast',event:'classic_discovery_page',payload:{room,page,revision}});
 }).on('broadcast',{event:'classic_participant_hello'},()=>{
  if(facilitator&&connected)void broadcastActivity();
 }).on('broadcast',{event:'classic_activity_complete'},({payload})=>{
