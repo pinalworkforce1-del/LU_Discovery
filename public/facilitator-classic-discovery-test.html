@@ -21,10 +21,11 @@ body.displayView iframe.course{pointer-events:none}
 <div class="facilitatorResults"><strong id="facResponseHeadline">Participant interaction</strong><div class="resultsInfo" id="facResponseCount">Waiting for an activity</div>
 <div class="facilitatorActionRow"><button id="revealResults" type="button" disabled>Reveal anonymous results on shared screen</button><button id="hideResults" type="button" disabled>Hide shared results</button></div>
 <div class="resultBars" id="facResultsChart" hidden></div>
-</div></div></div></section><aside class="remotePanel"><div class="panelHeading"><small>Facilitator console</small><h2>Classroom Remote</h2></div><div class="remoteBody"><section class="remoteSection"><h3>Classroom</h3><div class="remoteRoom" id="remoteRoom"></div><div>Participants online</div><div class="remoteBig" id="presence">0 participants online</div><div class="remoteHint">Presence is live while participant devices are connected.</div></section><section class="remoteSection"><h3>Participant entry</h3><div id="qrPreview" class="qrPreview">Preparing QR…</div><div class="links remoteJoin"><a id="joinLink" target="_blank" rel="noopener"></a></div><div class="remoteActions"><button id="copyJoin" type="button">Copy student link</button><button id="testJoin" type="button">Open student view</button><button id="openDisplay" type="button">Open shared display</button></div></section><section class="remoteSection"><h3>Lesson navigation</h3><div class="remoteToolbar"><button id="previous">← Previous</button><button id="next" class="gold">Next →</button></div><p id="lesson">Welcome to Discovery</p><div class="sceneList" id="sceneList"></div></section><section class="remoteSection"><h3>Participant interactions</h3><div class="activityDock" id="activityDock" hidden><label for="activityChoice">Classic reflection</label><select id="activityChoice"><option value="">Choose a Classic activity</option><option value="strengthLens">Strengths in Action · 7 examples</option><option value="strengths">Strengths</option><option value="values">Values</option><option value="purpose">Purpose</option><option value="support">Support</option><option value="nextQuest">Next Steps</option></select><button id="launchActivity" type="button" class="gold">Open on participant phones</button><button id="closeActivity" type="button">Return phones to shared screen</button><span id="activityStatus" class="stat" role="status">No activity open · 0 responses</span></div></section><div class="remoteMedia">Facilitator test: Nova and lesson media appear on the shared presentation. Participant reflections remain private and are not yet saved to permanent accounts.<p id="instructions" style="margin:8px 0 0">Use the classroom remote to advance lessons and launch participant reflections.</p></div></div></aside></div></main>
+</div></div></div></section><aside class="remotePanel"><div class="panelHeading"><small>Facilitator console</small><h2>Classroom Remote</h2></div><div class="remoteBody"><section class="remoteSection"><h3>Classroom</h3><div class="remoteRoom" id="remoteRoom"></div><div>Participants online</div><div class="remoteBig" id="presence">0 participants online</div><div class="remoteHint">Presence is live while participant devices are connected.</div></section><section class="remoteSection"><h3>Participant entry</h3><div id="qrPreview" class="qrPreview">Preparing QR…</div><div class="links remoteJoin"><a id="joinLink" target="_blank" rel="noopener"></a></div><div class="remoteActions"><button id="copyJoin" type="button">Copy student link</button><button id="testJoin" type="button">Open student view</button><button id="openDisplay" type="button">Open shared display</button></div></section><section class="remoteSection"><h3>Lesson navigation</h3><div class="remoteToolbar"><button id="previous">← Previous</button><button id="next" class="gold">Next →</button></div><p id="lesson">Welcome to Discovery</p><div class="sceneList" id="sceneList"></div></section><section class="remoteSection"><h3>Participant interactions</h3><div class="activityDock" id="activityDock" hidden><label for="activityChoice">Classroom activity</label><select id="activityChoice"><option value="">No phone activity on this lesson</option></select><button id="launchActivity" type="button" class="gold">Open on participant phones</button><button id="closeActivity" type="button">Return phones to shared screen</button><span id="activityStatus" class="stat" role="status">No activity open · 0 responses</span></div></section><div class="remoteMedia">Facilitator test: Nova and lesson media appear on the shared presentation. Classroom choices can be shared as group results. Private reflections and personal profiles stay on participant devices and are not yet saved to permanent accounts.<p id="instructions" style="margin:8px 0 0">Use the classroom remote to advance lessons and launch participant reflections.</p></div></div></aside></div></main>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';
 import {initFacilitatedIdentity} from './facilitated-identity.js?v=20270101classic';
+import {CLASSROOM_ACTIVITIES as ACTIVITIES, CLASSROOM_POLLS as POLLS, CLASSROOM_CUES as CUES, CLASSROOM_FEEDBACK as FEEDBACK} from './classic-classroom-catalog.js?v=20270101-full';
 const URL_ROOT='https://dnijrzotfyvmmnmueknk.supabase.co';
 const PUBLIC_KEY='sb_publishable_qSEo4iczJBozMaSIvTKisw_BsJy-iPc';
 const supabase=createClient(URL_ROOT,PUBLIC_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
@@ -43,11 +44,21 @@ const lessonTitles=[
 'Explore your career interests','O*NET Interest Profiler','Your career interest snapshot',
 'Turn self-knowledge into action','What you have learned about yourself','Make your next step reachable','Choose your next step','Your Discovery snapshot and next steps'];
 let page=-1,connected=false,initialized=false,revision=0,lastRemoteRevision=-1,nonce=crypto.randomUUID(),snapshot={},ready=false;
-let activeActivity=null,activityRevision=Date.now(),lensFocus=null,revealed=false;
-const lensResponseCounts=new Map();
-const lensVotes=new Map();
-let participantTotal=0;
-const responseCounts=new Map();
+let activeActivity=null,activityRevision=Date.now(),pollId=null,latestFocus=null,revealed=false,resultRevision=Date.now();
+const pollVotes=new Map(),completionVotes=new Map(),audiences=new Map(),feedbackVotes=new Map();
+let onlineIds=new Set(),participantTotal=0;
+const activityForPage=i=>Object.keys(ACTIVITIES).find(k=>ACTIVITIES[k].page===i)||null;
+const validPoll=(id,activity)=>typeof id==='string'&&Object.hasOwn(POLLS,id)&&POLLS[id].activity===activity;
+const currentKey=()=>pollId||activeActivity;
+function audience(key=currentKey()){
+ if(!key)return new Set();
+ if(!audiences.has(key))audiences.set(key,new Set());
+ const a=audiences.get(key);for(const id of onlineIds)a.add(id);return a;
+}
+function nextRevision(){activityRevision=Math.max(Date.now(),activityRevision+1)}
+function voteMap(key,storage){if(!storage.has(key))storage.set(key,new Map());return storage.get(key)}
+function hideShared(){if(revealed){revealed=false;void broadcastResults(false)}}
+
 let classroomIdentity=null;
 let identityIssue='';
 let staffToken='';
@@ -85,29 +96,25 @@ function showPage(){
 }
 function post(type,extra={}){$('course').contentWindow?.postMessage({channel:'levelup-dc-classic-v1',nonce,type,...extra},location.origin)}
 function loadFrame(){nonce=crypto.randomUUID();ready=false;initialized=false;$('course').src='classic-course.html#'+nonce}
-const LENS_TITLES={"build-teach":"Problem Solving & Teaching","listen-connect":"Listening & Communication","repair-persist":"Troubleshooting & Persistence","create-design":"Creativity & Digital Skills","solve-together":"Teamwork & Technical Thinking","learn-help":"Helping, Learning & Patience","show-up":"Dependability & Supporting Others"};
-const LENS_IDS=Object.keys(LENS_TITLES);
-function setLensFocus(id){
- if(!facilitator||!connected||activeActivity!=='strengthLens')return;
- if(id!==null&&!LENS_IDS.includes(id)||id===lensFocus)return;
- if(revealed)void broadcastResults(false);
- lensFocus=id;revealed=false;activityRevision=Date.now();renderActivity();void broadcastActivity();
+function setPollFocus(id,i){
+ if(!facilitator||i!==page)return;
+ const expected=activityForPage(page);
+ if(!expected||ACTIVITIES[expected].kind!=='poll'||(id!==null&&!validPoll(id,expected)))return;
+ latestFocus=id;
+ if(!connected||activeActivity!==expected||id===pollId)return;
+ hideShared();pollId=id;nextRevision();audience();renderActivity();void broadcastActivity();
 }
-function activityForPage(i){
- return ({3:'strengthLens',4:'strengths',11:'values',16:'purpose',21:'support',29:'nextQuest'})[i]||null;
+function setActivityMenu(id){
+ const opt=document.createElement('option');opt.value=id||'';opt.textContent=id?ACTIVITIES[id].label:'No phone activity on this lesson';
+ $('activityChoice').replaceChildren(opt);
 }
 function syncClassroomActivity(i){
- if(!facilitator||!connected)return;
+ if(!facilitator)return;
  const selected=activityForPage(i);
- if(selected===activeActivity)return;
- if(revealed)void broadcastResults(false);revealed=false;
- activeActivity=selected;
- lensFocus=null;
- activityRevision=Date.now();
- if(selected){$('activityChoice').value=selected;responseCounts.set(selected,new Set());}
- else $('activityChoice').value='';
- renderActivity();
- void broadcastActivity();
+ setActivityMenu(selected);
+ hideShared();
+ activeActivity=selected;latestFocus=selected?ACTIVITIES[selected].defaultPoll||null:null;pollId=latestFocus;
+ nextRevision();audience();renderActivity();if(connected)void broadcastActivity();
 }
 function advanceSharedLesson(i,source='remote'){
  if(!Number.isInteger(i)||i < -1||i > 30||!facilitator)return;
@@ -118,10 +125,9 @@ function advanceSharedLesson(i,source='remote'){
  }
  if(connected){
    revision++;
-   void channel.track({role:'facilitator',module:'classic-discovery',page,revision,activeActivity,activityRevision,lensFocus,online_at:new Date().toISOString()});
    void channel.send({type:'broadcast',event:'classic_discovery_page',payload:{room,page,revision}}).catch(console.warn);
-   syncClassroomActivity(i);
  }
+ syncClassroomActivity(i);
 }
 function goTo(i,send=true){
  if(facilitator){advanceSharedLesson(i,'remote');return;}
@@ -148,77 +154,80 @@ $('role').textContent=facilitator?'Facilitator · Classic Discovery test':'Parti
 $('instructions').textContent=facilitator?'Use Previous / Next to advance the classroom. The original course stays intact.':'Follow the facilitator. Complete your reflections privately in Classic Discovery.';
 $('previous').onclick=()=>goTo(page-1);$('next').onclick=()=>goTo(page+1);
 $('activityDock').hidden=!facilitator;
-const FIT_LABELS=['Yes — this feels like me','Sometimes — it depends on the situation',"Not yet — I haven't had much opportunity to use it","No — this doesn't really feel like me"];
-const CUES=[
- {start:-1,end:-1,title:'Welcome',body:'Connect Discovery to real-life decisions. Invite participants to notice strengths and priorities without judging their past experiences.'},
- {start:0,end:5,title:'Strengths',body:'Explain how everyday experiences reveal transferable strengths. For Strengths in Action, open one card on the shared screen, discuss the evidence, and allow each participant to respond before moving on.'},
- {start:6,end:12,title:'Values',body:'Distinguish what matters to someone from what they are already skilled at. Discuss examples before opening the individual reflection.'},
- {start:13,end:17,title:'Purpose',body:'Guide learners to identify meaningful patterns and motivations. Reinforce that purpose can develop over time.'},
- {start:18,end:22,title:'Support',body:'Normalize practical needs and community resources. Keep participant circumstances and responses private.'},
- {start:23,end:25,title:'Career interests',body:'Describe the O*NET Interest Profiler as exploration, not a permanent label. Give participants time for their own responses.'},
- {start:26,end:30,title:'Next steps',body:'Help participants translate their discoveries into a realistic next step. Confirm that required reflections are finished before awarding completion.'}
-];
-function cueForPage(i){return CUES.find(c=>i>=c.start&&i<=c.end)||CUES[0]}
-function lensVoteCounts(id){
- const votes=lensVotes.get(id)||new Map(),counts=[0,0,0,0];
- for(const choice of votes.values())if(Number.isInteger(choice)&&choice>=0&&choice<4)counts[choice]++;
- return {counts,total:votes.size};
-}
 function currentResults(){
- const {counts,total}=lensVoteCounts(lensFocus);
- return {room,visible:revealed&&activeActivity==='strengthLens'&&!!lensFocus,lensId:lensFocus,counts,total,participants:participantTotal,labels:FIT_LABELS};
+ const activity=activeActivity?ACTIVITIES[activeActivity]:null, key=currentKey(),poll=validPoll(pollId,activeActivity)?POLLS[pollId]:null;
+ if(!activity||!key||(!poll&&activity.kind==='poll'))return null;
+ const a=audience(key);
+ if(poll){
+  const votes=pollVotes.get(key)||new Map(),counts=poll.options.map(()=>0);
+  for(const [id,choices] of votes){a.add(id);for(const choice of choices)counts[choice]++}
+  return {room,kind:'poll',activity:activeActivity,pollId,counts,total:votes.size,participants:a.size};
+ }
+ const votes=completionVotes.get(key)||new Map();
+ let completed=0,deferred=0;
+ for(const [id,status] of votes){a.add(id);if(status==='completed')completed++;else if(status==='deferred'||status==='skipped')deferred++}
+ if(activity.kind==='feedback'){
+  const counts=FEEDBACK.map(()=>[0,0,0,0,0]);
+  for(const [id,ratings] of feedbackVotes){a.add(id);ratings.forEach((v,i)=>counts[i][v-1]++)}
+  return {room,kind:'feedback',activity:activeActivity,completed,deferred,total:feedbackVotes.size,participants:a.size,counts};
+ }
+ return {room,kind:'completion',activity:activeActivity,completed,deferred,total:completed+deferred,participants:a.size};
 }
 async function broadcastResults(visible){
  if(!facilitator||!connected)return;
- const result=currentResults();result.visible=Boolean(visible)&&Boolean(lensFocus)&&activeActivity==='strengthLens';
- await channel.send({type:'broadcast',event:'classic_results_reveal',payload:result});
+ const result=currentResults();resultRevision=Math.max(Date.now(),resultRevision+1);
+ await channel.send({type:'broadcast',event:'classic_results_reveal',payload:{...(result||{room}),visible:Boolean(visible&&result),resultRevision}}).catch(console.warn);
+}
+function appendFacBars(chart,labels,counts,total){
+ chart.replaceChildren();labels.forEach((label,i)=>{
+  const row=document.createElement('div');row.className='resultRow';
+  const name=document.createElement('span');name.textContent=label;
+  const bar=document.createElement('span');bar.className='resultBar';const fill=document.createElement('i');fill.style.width=(total?Math.round(100*counts[i]/total):0)+'%';bar.append(fill);
+  const num=document.createElement('b');num.textContent=counts[i];row.append(name,bar,num);chart.append(row);
+ });
 }
 function renderFacilitatorCues(){
  if(!facilitator)return;
- const cue=cueForPage(page);
- $('teachingCue').textContent=cue.body;
- const isLens=activeActivity==='strengthLens',hasCard=isLens&&!!lensFocus;
- const votes=hasCard?lensVoteCounts(lensFocus):{counts:[0,0,0,0],total:0};
- const count=hasCard?votes.total:(responseCounts.get(activeActivity)?.size||0);
- $('facResponseHeadline').textContent=hasCard?'Strengths in Action · '+LENS_TITLES[lensFocus]:activeActivity?'Participant responses':'Facilitator teaching';
- $('facResponseCount').textContent=hasCard?count+' of '+participantTotal+' responded':activeActivity?count+' of '+participantTotal+' completed':'Phones are showing “Look at the shared screen.”';
- $('revealResults').disabled=!hasCard||!connected;
+ const result=currentResults(),poll=result?.kind==='poll'?POLLS[result.pollId]:null,activity=activeActivity?ACTIVITIES[activeActivity]:null;
+ $('teachingCue').textContent=poll?.cue||CUES[page+1]||CUES[0];
+ $('facResponseHeadline').textContent=poll?activity.label+' · '+poll.title:activity?activity.label:'Facilitator teaching';
+ if(result?.kind==='poll')$('facResponseCount').textContent=result.total+' of '+result.participants+' responded'+(poll.multi?' · multiple selections allowed':'');
+ else if(result?.kind==='feedback')$('facResponseCount').textContent=result.completed+' of '+result.participants+' completed · '+result.total+' shared ratings';
+ else if(result)$('facResponseCount').textContent=result.completed+' of '+result.participants+' completed'+(result.deferred?' · '+result.deferred+' deferred / skipped':'')+' · answers private';
+ else $('facResponseCount').textContent=activity?'Open an illustration to start the phone question.':'Phones are showing “Look at the shared screen.”';
+ $('revealResults').disabled=!result||!connected;
  $('hideResults').disabled=!revealed||!connected;
- $('revealResults').textContent=revealed?'Refresh shared results':'Reveal anonymous results on shared screen';
- const chart=$('facResultsChart');chart.hidden=!revealed||!hasCard;
- if(!chart.hidden)chart.innerHTML=FIT_LABELS.map((label,i)=>'<div class="resultRow"><span>'+label+'</span><span class="resultBar"><i style="width:'+(votes.total?Math.round(100*votes.counts[i]/votes.total):0)+'%"></i></span><b>'+votes.counts[i]+'</b></div>').join('');
+ $('revealResults').textContent=revealed?'Refresh shared results':result?.kind==='completion'?'Show completion counts on shared screen':'Reveal anonymous results on shared screen';
+ const chart=$('facResultsChart');chart.hidden=!result;
+ if(result?.kind==='poll')appendFacBars(chart,poll.options,result.counts,result.total);
+ else if(result?.kind==='feedback'){const avg=result.counts.map(row=>result.total?row.reduce((sum,n,i)=>sum+n*(i+1),0)/result.total:0);appendFacBars(chart,FEEDBACK,avg.map(v=>v.toFixed(1)),5);}
+ else if(result)appendFacBars(chart,['Completed','Deferred / skipped','Not yet completed'],[result.completed,result.deferred,Math.max(0,result.participants-result.total)],result.participants);
+ else chart.replaceChildren();
 }
-$('revealResults').onclick=async()=>{
- if(!facilitator||!connected||activeActivity!=='strengthLens'||!lensFocus)return;
- revealed=true;renderFacilitatorCues();await broadcastResults(true);
-};
-$('hideResults').onclick=async()=>{
- if(!facilitator||!connected)return;
- revealed=false;renderFacilitatorCues();await broadcastResults(false);
-};
-function activityState(){return {room,activity:activeActivity,revision:activityRevision,lensFocus}}
+$('revealResults').onclick=async()=>{if(!facilitator||!connected||!currentResults())return;revealed=true;renderFacilitatorCues();await broadcastResults(true)};
+$('hideResults').onclick=async()=>{if(!facilitator||!connected)return;revealed=false;renderFacilitatorCues();await broadcastResults(false)};
+function activityState(){return {room,activity:activeActivity,revision:activityRevision,pollId}}
 function renderActivity(){
- const count=activeActivity==='strengthLens'&&lensFocus?(lensResponseCounts.get(lensFocus)?.size||0):activeActivity?(responseCounts.get(activeActivity)?.size||0):0;
- $('activityStatus').textContent=(activeActivity==='strengthLens'?(lensFocus?LENS_TITLES[lensFocus]+' · ':'Flip a card to open the phone question · '):activeActivity?'Open: '+$('activityChoice').selectedOptions[0]?.textContent+' · ':'No activity open · ')+count+' response'+(count===1?'':'s');
- $('launchActivity').disabled=!connected||!$('activityChoice').value;
+ const result=currentResults(),activity=activeActivity?ACTIVITIES[activeActivity]:null;
+ $('activityStatus').textContent=activity?(result?(result.kind==='poll'?result.total+' / '+result.participants+' responses':result.completed+' / '+result.participants+' completed'):'Open a card to start the phone question'):'No activity open';
+ $('launchActivity').disabled=!connected||!$('activityChoice').value||!!activeActivity;
  $('closeActivity').disabled=!connected||!activeActivity;
  if(facilitator)renderFacilitatorCues();
 }
 async function broadcastActivity(){
  if(!facilitator||!connected)return;
- await channel.track({role:'facilitator',module:'classic-discovery',page,revision,activeActivity,activityRevision,lensFocus,online_at:new Date().toISOString()});
- await channel.send({type:'broadcast',event:'classic_activity_state',payload:activityState()});
+ const state=activityState();
+ await channel.track({role:'facilitator',module:'classic-discovery',page,revision,activeActivity:state.activity,activityRevision:state.revision,pollId:state.pollId,online_at:new Date().toISOString()});
+ if(state.revision===activityRevision)await channel.send({type:'broadcast',event:'classic_activity_state',payload:state});
 }
-$('activityChoice').onchange=renderActivity;
 $('launchActivity').onclick=async()=>{
  if(!facilitator||!connected||!$('activityChoice').value)return;
- if(revealed)await broadcastResults(false);revealed=false;activeActivity=$('activityChoice').value;lensFocus=null;activityRevision=Date.now();
- responseCounts.set(activeActivity,new Set());
- renderActivity();await broadcastActivity();
+ hideShared();activeActivity=$('activityChoice').value;pollId=latestFocus;nextRevision();audience();renderActivity();await broadcastActivity();
+ if(ready)post('request_classroom_focus');
 };
 $('closeActivity').onclick=async()=>{
  if(!facilitator||!connected)return;
- if(revealed)await broadcastResults(false);revealed=false;activeActivity=null;lensFocus=null;activityRevision=Date.now();renderActivity();await broadcastActivity();
+ hideShared();activeActivity=null;pollId=null;nextRevision();renderActivity();await broadcastActivity();
 };
 renderActivity();
 $('teachingPanel').hidden=!facilitator;
@@ -230,8 +239,8 @@ const channel=supabase.channel(channelName,{config:{broadcast:{self:false},prese
 window.addEventListener('message',async e=>{
  if(e.origin!==location.origin||e.source!==$('course').contentWindow)return;
  const m=e.data;if(!m||m.channel!=='levelup-dc-classic-v1'||m.nonce!==nonce)return;
- if(m.type==='ready'&&!initialized){initialized=true;ready=true;post('init',{snapshot:{...snapshot,page,classroomMode:true,classroomDisplay:display}});post('status',{sync:'local'});if(display&&connected)void channel.send({type:'broadcast',event:'classic_discovery_hello',payload:{room,displayReady:true}});}
- else if(m.type==='lens_focus'&&facilitator&&ready){setLensFocus(m.lensId===null?null:m.lensId);}
+ if(m.type==='ready'&&!initialized){initialized=true;ready=true;post('init',{snapshot:{...snapshot,page,classroomMode:true,classroomDisplay:display}});post('status',{sync:'local'});if(display&&connected)void channel.send({type:'broadcast',event:'classic_discovery_hello',payload:{room,displayReady:true}});if(facilitator)post('request_classroom_focus');}
+ else if(m.type==='classroom_focus'&&facilitator&&ready){setPollFocus(m.pollId===null?null:m.pollId,m.page);}
  else if(m.type==='mirror_action'&&facilitator&&ready&&typeof m.action==='string'){
    void channel.send({type:'broadcast',event:'classic_mirror_action',payload:{room,page,action:m.action}}).catch(console.warn);
  }
@@ -285,34 +294,42 @@ channel.on('broadcast',{event:'classic_discovery_page'},({payload})=>{
 }).on('broadcast',{event:'classic_mirror_scroll'},({payload})=>{
  if(!display||payload?.room!==room||payload?.page!==page)return;
  if(ready)post('mirror_scroll',{page,scrollRatio:payload.scrollRatio,anchor:payload.anchor||null,dialogRatio:payload.dialogRatio});
-}).on('broadcast',{event:'classic_lens_response'},({payload})=>{
- if(!facilitator||payload?.room!==room||!LENS_IDS.includes(payload.lensId)||typeof payload.clientId!=='string')return;
- if(!Number.isInteger(payload.choice)||payload.choice<0||payload.choice>3)return;
- if(!lensResponseCounts.has(payload.lensId))lensResponseCounts.set(payload.lensId,new Set());
- lensResponseCounts.get(payload.lensId).add(payload.clientId);
- if(!lensVotes.has(payload.lensId))lensVotes.set(payload.lensId,new Map());
- lensVotes.get(payload.lensId).set(payload.clientId,payload.choice);
- renderActivity();
- if(revealed&&lensFocus===payload.lensId)void broadcastResults(true);
+}).on('broadcast',{event:'classic_poll_response'},({payload})=>{
+ if(!facilitator||payload?.room!==room||payload.revision!==activityRevision||payload.pollId!==pollId||!validPoll(pollId,activeActivity)||typeof payload.clientId!=='string'||!onlineIds.has(payload.clientId))return;
+ const poll=POLLS[pollId],choices=payload.choices;
+ if(!Array.isArray(choices)||choices.length<1||choices.length>(poll.multi?poll.options.length:1)||new Set(choices).size!==choices.length||!choices.every(c=>Number.isInteger(c)&&c>=0&&c<poll.options.length))return;
+ voteMap(pollId,pollVotes).set(payload.clientId,choices);audience().add(payload.clientId);renderActivity();if(revealed)void broadcastResults(true);
 }).on('broadcast',{event:'classic_activity_complete'},({payload})=>{
- if(!facilitator||!payload||payload.room!==room||payload.activity!==activeActivity||typeof payload.clientId!=='string')return;
- if(!responseCounts.has(activeActivity))responseCounts.set(activeActivity,new Set());
- responseCounts.get(activeActivity).add(payload.clientId);renderActivity();
+ if(!facilitator||payload?.room!==room||payload.activity!==activeActivity||payload.revision!==activityRevision||typeof payload.clientId!=='string'||!onlineIds.has(payload.clientId)||!activeActivity||ACTIVITIES[activeActivity].kind==='poll')return;
+ const status=payload.status,kind=ACTIVITIES[activeActivity].kind;
+ if(status!=='completed'&&!(status==='deferred'&&kind==='interest')&&!(status==='skipped'&&kind==='feedback'))return;
+ voteMap(activeActivity,completionVotes).set(payload.clientId,status);audience().add(payload.clientId);renderActivity();if(revealed)void broadcastResults(true);
+}).on('broadcast',{event:'classic_feedback_response'},({payload})=>{
+ if(!facilitator||activeActivity!=='feedback'||payload?.room!==room||payload.revision!==activityRevision||typeof payload.clientId!=='string'||!onlineIds.has(payload.clientId))return;
+ if(payload.ratings===null)feedbackVotes.delete(payload.clientId);
+ else if(Array.isArray(payload.ratings)&&payload.ratings.length===FEEDBACK.length&&payload.ratings.every(n=>Number.isInteger(n)&&n>=1&&n<=5))feedbackVotes.set(payload.clientId,payload.ratings);
+ else return;
+ audience().add(payload.clientId);renderActivity();if(revealed)void broadcastResults(true);
 }).on('broadcast',{event:'classic_discovery_hello'},()=>{
  if(facilitator&&connected)void channel.send({type:'broadcast',event:'classic_discovery_page',payload:{room,page,revision}});
- if(facilitator&&connected&&ready)post('request_mirror_scroll');
+ if(facilitator&&connected&&ready){
+  const focus=latestFocus;
+  const action=focus?.startsWith('strength:')?'lens:'+focus.slice(9):focus?.startsWith('value:')?'valueLens:'+focus.slice(6):focus?.startsWith('why:')?'whyLens:'+focus.slice(4):focus?.startsWith('match:')?'matchGo:'+focus.slice(6):focus?.startsWith('balance:')?'conflictGo:'+focus.slice(8):null;
+  if(action)void channel.send({type:'broadcast',event:'classic_mirror_action',payload:{room,page,action}});
+  post('request_mirror_scroll');
+ }
  if(facilitator&&connected&&revealed)void broadcastResults(true);
 }).on('presence',{event:'sync'},()=>{
- let count=0,latest=null;
- for(const peers of Object.values(channel.presenceState()))for(const peer of peers){
-   if(peer.role==='participant'&&peer.module==='classic-discovery')count++;
+ let latest=null;const ids=new Set();
+ for(const [key,peers] of Object.entries(channel.presenceState()))for(const peer of peers){
+   if(peer.role==='participant'&&peer.module==='classic-discovery')ids.add(peer.clientId||key);
    if(!facilitator&&peer.role==='facilitator'&&peer.module==='classic-discovery'&&Number.isInteger(peer.page)){
      if(!latest||(Number(peer.revision)||0)>(Number(latest.revision)||0))latest=peer;
    }
  }
- $('presence').textContent=count+' participant'+(count===1?'':'s')+' online';
- participantTotal=count;
- if(facilitator){renderActivity();renderFacilitatorCues();}
+ onlineIds=ids;participantTotal=ids.size;
+ $('presence').textContent=participantTotal+' participant'+(participantTotal===1?'':'s')+' online';
+ if(facilitator){audience();renderActivity();if(revealed)void broadcastResults(true);}
  if(latest)followRemote({room,page:latest.page,revision:latest.revision});
 }).subscribe(async status=>{
  connected=status==='SUBSCRIBED';
@@ -329,6 +346,6 @@ if(identityIssue){
  const msg=document.createElement('span');msg.textContent=identityIssue;$('instructions').append(msg);
  if(staffView){const go=document.createElement('a');go.href='coach-level-up.html';go.target='_blank';go.rel='noopener';go.textContent=' Open Coach View';$('instructions').append(go);}
 }
-showPage();loadFrame();
+setActivityMenu(activityForPage(page));showPage();loadFrame();
 window.addEventListener('beforeunload',()=>{try{channel.untrack();supabase.removeChannel(channel)}catch{}});
 </script></body></html>

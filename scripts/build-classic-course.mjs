@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {buildClassroomCatalog} from './build-classic-classroom-catalog.mjs';
 const root=new URL('../',import.meta.url);
 const source=fs.readFileSync(new URL('public/discovery-classic-media-test.html',root),'utf8');
 const data=JSON.parse(source.match(/^const DATA=(.*);$/m)[1]);
@@ -9,9 +10,20 @@ replace(/<div class="previewbar"><button id="verify-media"[^\n]+<\/div>/,'<div c
 replace(/const storageKey="level-up-discovery-classic-media-test-v1:[^\n]+\n/,'');
 replace(/let state=fresh\(\),localOK=true;\ntry\{[^\n]+\n/,'let state=fresh(),localOK=true,syncLabel="Connecting…",initialized=false,seq=0;\nconst channel="levelup-dc-classic-v1",nonce=location.hash.slice(1);\nfunction send(type,extra={}){if(initialized||type==="ready")parent.postMessage({channel,nonce,type,...extra},location.origin)}\n');
 // Mirror facilitator presentation interactions without exposing private participant responses.
-replace("const a=el.dataset.action;handle(a);","const a=el.dataset.action;if(state.classroomMode&&!state.classroomDisplay){if(/^(lens:|valueLens:|whyLens:|strengthFit:|valueFit:|whyFit:|close$)/.test(a))send('mirror_action',{action:a});if(state.page===3&&a.startsWith('lens:'))send('lens_focus',{lensId:a.slice(5)});if(state.page===3&&a==='close')send('lens_focus',{lensId:null});}handle(a);");
+replace("const a=el.dataset.action;handle(a);","const a=el.dataset.action;if(state.classroomMode&&!state.classroomDisplay&&/^(lens:|valueLens:|whyLens:|matchGo:|conflictGo:|life:)/.test(a))send('mirror_action',{action:a});handle(a);if(state.classroomMode&&!state.classroomDisplay&&/^(lens:|valueLens:|whyLens:)/.test(a))reportClassroomFocus();");
 replace('window.addEventListener("pagehide",()=>{saveDraftInput();save()});',
 `let mirrorScrollPending=false,lastMirrorScrollAt=0;
+function reportClassroomFocus(){
+ if(!initialized||!state.classroomMode||state.classroomDisplay)return;
+ let pollId;
+ if(state.page===3)pollId=$('dialog').open&&activeLens?'strength:'+activeLens:null;
+ else if(state.page===8)pollId='match:'+state.practice.matchIndex;
+ else if(state.page===9)pollId=$('dialog').open&&activeValue?'value:'+activeValue:'values-themes';
+ else if(state.page===10)pollId='balance:'+state.practice.conflictIndex;
+ else if(state.page===15)pollId=$('dialog').open&&activeWhy?'why:'+activeWhy:'purpose-themes';
+ else return;
+ send('classroom_focus',{page:state.page,pollId});
+}
 function mirrorAnchor(){
  const root=$('content');
  if(!root)return null;
@@ -79,6 +91,19 @@ replace('async function mediaRequest(code,force=false){',`async function mediaRe
       send('media_request',{requestId,lessonId:id});
     });
   }`);
+// Classroom teaching never requires the facilitator to submit personal responses or solve the example before advancing.
+replace("ans?.correct?'':'disabled'","(state.classroomMode||ans?.correct)?'':'disabled'");
+replace("Number.isInteger(a)?'':'disabled'","(state.classroomMode||Number.isInteger(a))?'':'disabled'");
+replace("let disabled=reflectionPages.includes(i)&&!done(ch)||id==='I02'&&!done(4);","let disabled=!state.classroomMode&&(reflectionPages.includes(i)&&!done(ch)||id==='I02'&&!done(4));");
+replace("if(reflectionHere){$('ans')?.addEventListener", "if(state.classroomMode&&!state.classroomDisplay)reportClassroomFocus();if(reflectionHere){$('ans')?.addEventListener");
+replace("function reflection(ch){const act=activityFor(ch),id=act.id;", "function reflection(ch){const act=activityFor(ch),id=act.id;if(state.classroomMode)return call('Complete this reflection on your device','Your facilitator can see how many participants finish, not your personal responses.')+'<div class=\"section summary\">'+act.questions.map(q=>'<div><strong>'+E(q.prompt)+'</strong></div>').join('')+'</div>';");
+replace("function interestBody(){", "function interestBody(){if(state.classroomMode)return call('Complete the interest profiler on your device','Rate all 30 activities according to how much you would enjoy doing them. Your answers and personal interest profile stay on your device. You may defer and return later.');");
+replace("function pageBody(i){const id=lessons[i][0],ch=chapterOf(i);switch(id){", `function pageBody(i){const id=lessons[i][0],ch=chapterOf(i);
+ if(state.classroomMode){
+  const recaps={S06:['Your strengths snapshot','Review the strength patterns you selected on your device. Consider one skill to develop.'],V07:['Your values snapshot','Review your five values and highest priority on your device. Use them to compare opportunities.'],P05:['Your purpose snapshot','Review the possible motivation you selected. Your purpose can evolve.'],U02:['What you already bring','Think about your strengths, values and purpose, and the people or resources that could help you move forward.'],U05:['Your support snapshot','Review your private support reflection. Consider one conversation with a career coach.'],I03:['Your career interest snapshot','Review your own interest profile on your device. These areas describe activities you may enjoy, not ability or career destiny.'],N02:['What you have learned about yourself','Review your private Discovery reflections: strengths, values, purpose, support and interests.'],N05:['Discovery wrap-up','Review your reflections and next step on your device. Optional feedback is available on your phone. Classroom activity progress does not change your individual account completion.']};
+  if(recaps[id])return call(recaps[id][0],recaps[id][1])+(id==='I03'?'<div class="section grid three">'+Object.values(interestAreas).map(x=>call(x[0],x[1])).join('')+'</div>':'');
+ }
+ switch(id){`);
 // Keep facilitator-led page selection in sync with the shared room when the facilitator
 // clicks an in-course lesson button rather than the external classroom remote.
 replace("state.page=i;state.visited=uniq([...state.visited,i]);save();render();",
@@ -112,7 +137,7 @@ replace('render();setupQA();',`if(window.parent!==window && /^[a-zA-Z0-9-]{16,80
    }else if(m.type==="status"){
      syncLabel=m.sync==="saved"?"Account saved":m.sync==="saving"?"Saving…":m.sync==="error"?"Device saved · cloud sync needs attention":"Device saved";
      $('syncStatus').textContent=syncLabel+(state.legacyComplete&&!allComplete()?" · Prior Discovery completion preserved":"");renderNav();
-   }else if(m.type==="navigate"&&initialized&&state.classroomMode&&Number.isInteger(m.page)&&m.page>=INTRO_PAGE&&m.page<lessons.length){saveDraftInput();go(m.page);}else if(m.type==="mirror_action"&&initialized&&state.classroomDisplay&&typeof m.action==="string"&&/^(lens:|valueLens:|whyLens:|strengthFit:|valueFit:|whyFit:|close$)/.test(m.action)){if(m.action==='close'){if($('dialog').open)$('dialog').close()}else handle(m.action);}else if(m.type==="mirror_scroll"&&initialized&&state.classroomDisplay&&m.page===state.page){const ratio=Math.max(0,Math.min(1,Number(m.scrollRatio)||0));let aligned=false;const anchor=m.anchor;if(anchor&&Array.isArray(anchor.path)&&anchor.path.length<=18){let target=$('content');for(const index of anchor.path){if(!Number.isInteger(index)||index<0||index>=target.children.length){target=null;break}target=target.children[index]}if(target){const rect=target.getBoundingClientRect();const within=Math.max(0,Math.min(1,Number(anchor.within)||0));const y=Math.max(0,Math.min(1,Number(anchor.at)||.48));window.scrollTo({top:scrollY+rect.top+rect.height*within-innerHeight*y,behavior:'instant'});aligned=true}}if(!aligned)window.scrollTo({top:ratio*Math.max(0,document.documentElement.scrollHeight-innerHeight),behavior:'instant'});const body=$('dialogBody');if($('dialog').open&&body)body.scrollTop=Math.max(0,Math.min(1,Number(m.dialogRatio)||0))*Math.max(0,body.scrollHeight-body.clientHeight);}else if(m.type==="request_mirror_scroll"&&initialized&&state.classroomMode&&!state.classroomDisplay){reportMirrorScroll(true);}else if(m.type==="flush"){saveDraftInput();save();send("flushed",{requestId:m.requestId});}
+   }else if(m.type==="navigate"&&initialized&&state.classroomMode&&Number.isInteger(m.page)&&m.page>=INTRO_PAGE&&m.page<lessons.length){saveDraftInput();go(m.page);}else if(m.type==="mirror_action"&&initialized&&state.classroomDisplay&&typeof m.action==="string"&&/^(lens:|valueLens:|whyLens:|matchGo:|conflictGo:|life:|close$)/.test(m.action)){if(m.action==='close'){if($('dialog').open)$('dialog').close()}else handle(m.action);}else if(m.type==="mirror_scroll"&&initialized&&state.classroomDisplay&&m.page===state.page){const ratio=Math.max(0,Math.min(1,Number(m.scrollRatio)||0));let aligned=false;const anchor=m.anchor;if(anchor&&Array.isArray(anchor.path)&&anchor.path.length<=18){let target=$('content');for(const index of anchor.path){if(!Number.isInteger(index)||index<0||index>=target.children.length){target=null;break}target=target.children[index]}if(target){const rect=target.getBoundingClientRect();const within=Math.max(0,Math.min(1,Number(anchor.within)||0));const y=Math.max(0,Math.min(1,Number(anchor.at)||.48));window.scrollTo({top:scrollY+rect.top+rect.height*within-innerHeight*y,behavior:'instant'});aligned=true}}if(!aligned)window.scrollTo({top:ratio*Math.max(0,document.documentElement.scrollHeight-innerHeight),behavior:'instant'});const body=$('dialogBody');if($('dialog').open&&body)body.scrollTop=Math.max(0,Math.min(1,Number(m.dialogRatio)||0))*Math.max(0,body.scrollHeight-body.clientHeight);}else if(m.type==="request_mirror_scroll"&&initialized&&state.classroomMode&&!state.classroomDisplay){reportMirrorScroll(true);}else if(m.type==="request_classroom_focus"&&initialized&&state.classroomMode&&!state.classroomDisplay){reportClassroomFocus();}else if(m.type==="flush"){saveDraftInput();save();send("flushed",{requestId:m.requestId});}
  });
  send("ready");const readyRetry=setInterval(()=>{if(initialized)clearInterval(readyRetry);else send("ready")},500);
 }else{$('syncStatus').textContent="Open Discovery from Opportunity City to access your account.";$('content').innerHTML='<article class="panel"><h1>Discovery Classic</h1><p>Open Discovery from Opportunity City to continue your saved learning journey.</p><a href="'+MEDIA_LOGIN+'">Go to Opportunity City</a></article>';}
@@ -124,5 +149,6 @@ replace('if(oldUser!==newUser){location.reload();return}','if(oldUser!==newUser)
 // Keep the displayed counters in sync with shared historical records. Filter out obsolete visual example ids.
 replace("(state.exploredVisuals[13]||[]).length","DATA.explorers[13].visualItems.filter(x=>(state.exploredVisuals[13]||[]).includes(x.id)).length");
 fs.writeFileSync(new URL('public/classic-course.html',root),html);
+buildClassroomCatalog(data,root);
 const compact=data.activities.map(a=>({id:a.id,questions:a.questions.map(({id,prompt,type,options,required,min,max,allowOther,exclusive})=>({id,prompt,type,options,required,min,max,allowOther,exclusive}))}));
 fs.writeFileSync(new URL('src/discovery-classic-questions.ts',root),'// Generated from the approved Discovery Classic course. Keep question IDs stable.\nexport type ClassicQuestion = { id:string; prompt:string; type:"single"|"multi"|"text"; options?:string[]; required?:boolean; min?:number; max?:number; allowOther?:boolean; exclusive?:string[] };\nexport const CLASSIC_QUESTIONS: {id:string; questions:ClassicQuestion[]}[] = '+JSON.stringify(compact,null,2)+';\n');
